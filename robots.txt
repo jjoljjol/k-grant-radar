@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jjoljjol.github.io/k-grant-radar/sitemap.xml

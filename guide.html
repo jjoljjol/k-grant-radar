@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사용법·판독 기준 — K-Grant Radar</title>
+<meta name="description" content="K-Grant Radar의 배지 판독 기준, 가점 계산 방식, 구비서류 발급처와 유효기간, 자주 묻는 질문을 정리했습니다.">
+<meta name="author" content="jjoljjol <jjoljjol@users.noreply.github.com>">
+<meta name="theme-color" content="#060c13">
+<meta name="google-adsense-account" content="ca-pub-9123074917105769">
+<link rel="canonical" href="https://jjoljjol.github.io/k-grant-radar/guide.html">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('kgr.theme.v1');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved === 'light' ? 'light' : saved === 'dark' ? 'dark' : (dark ? 'dark' : 'light');
+    } catch (e) {}
+  })();
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9123074917105769" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="./" aria-label="K-Grant Radar 홈">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span>
+        <span class="brand__name">K-Grant Radar</span>
+        <span class="brand__tag">정부지원사업 체크</span>
+      </span>
+    </a>
+    <div class="header-actions">
+      <a class="icon-btn" href="./">← 레이더로</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap docpage">
+  <a class="back" href="./">← K-Grant Radar로 돌아가기</a>
+  <h1>사용법과 판독 기준</h1>
+  <p class="meta-line">기준일 2026-12-09 · 데이터 버전 1.0.0</p>
+
+  <p>
+    K-Grant Radar는 정부·창업지원사업의 <strong>자격·중복 제한·가점·구비서류</strong>를 내 조건으로 판독하는
+    무료 도구입니다. 사업계획서 작성을 대신하지 않습니다. 대신 <em>지원할 수 있는 사업인지</em>,
+    <em>무엇을 떼야 하는지</em>, <em>언제까지 해야 하는지</em>를 한 화면에 정리합니다.
+  </p>
+
+  <h2>1. 3단계로 쓰는 방법</h2>
+  <ol>
+    <li><strong>내 조건 입력</strong> — 업력, 지역, 기업 형태, 매출, 고용, 보유 인증을 고릅니다. 왼쪽(모바일은 아래) `내 조건` 패널에서 바꾸면 레이더와 카드가 즉시 다시 계산됩니다.</li>
+    <li><strong>관심 키워드 선택</strong> — `AI`, `바이오`, `R&amp;D`, `수출`, `바우처` 같은 칩을 누르거나 직접 입력합니다. 키워드가 맞는 사업이 레이더 중심 쪽으로 올라옵니다.</li>
+    <li><strong>레이더에서 포착 → 카드에서 확인</strong> — 빛나는 점을 누르면 해당 사업 카드가 열리고, `자격·가점·구비서류 자세히`에서 가점을 계산하고 서류를 체크합니다.</li>
+  </ol>
+  <p class="subtle">
+    입력한 조건·키워드·관심 사업·체크 상태는 <strong>이 브라우저의 localStorage</strong>에만 저장됩니다.
+    서버로 전송하지 않으며 로그인도 없습니다. 브라우저 저장소를 지우면 함께 사라집니다.
+  </p>
+
+  <h2>2. 배지(판독 결과) 읽는 법</h2>
+  <table>
+    <thead><tr><th>배지</th><th>의미</th><th>다음 행동</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge--ok">지원 가능</span></td><td>업력·형태·매출 등 확인한 조건에서 걸리는 요건이 없습니다.</td><td>공고문에서 세부 요건과 평가방식을 확인하고 서류를 준비합니다.</td></tr>
+      <tr><td><span class="badge badge--cond">조건부 확인</span></td><td>입력하지 않았거나 공고문으로만 판정할 수 있는 조건이 남아 있습니다(예: 신산업 분야, 운영사 추천, 권역).</td><td>카드의 `자격·조건`과 공고문 `신청자격 및 요건`을 대조합니다.</td></tr>
+      <tr><td><span class="badge badge--warn">중복 주의</span></td><td>신청은 가능하지만, 선정되면 이후 신청이 막히거나 다른 사업과 동시 수행이 제한됩니다.</td><td>`연간 파이프라인`과 카드의 `일정·중복 유의`를 먼저 읽습니다.</td></tr>
+      <tr><td><span class="badge badge--no">제외·대상 아님</span></td><td>업력·형태·수혜 이력 등에서 명확히 대상이 아닙니다.</td><td>같은 단계의 다른 사업이나 다음 해 공고를 봅니다.</td></tr>
+    </tbody>
+  </table>
+  <p class="subtle">
+    판독은 <strong>공고문에 적힌 수치 기준</strong>(업력 연한, 매출 상한, 수혜 횟수 등)만으로 계산합니다.
+    심사위원 평가, 기술성, 사업계획의 완성도는 판독 대상이 아닙니다.
+  </p>
+
+  <h2>3. 레이더 배치 원리</h2>
+  <ul>
+    <li>점의 <strong>각도</strong>는 사업을 구분하기 위한 위치일 뿐, 순위가 아닙니다.</li>
+    <li><strong>중심에 가까울수록</strong> 내 조건 적합도와 마감 임박도가 높습니다.</li>
+    <li>가장자리로 갈수록 조건이 맞지 않거나 공고 시기가 멀다는 뜻입니다.</li>
+    <li>관심(★)으로 담은 사업은 필터와 관계없이 항상 레이더에 남습니다.</li>
+  </ul>
+
+  <h2>4. 가점 계산기와 서류 난이도</h2>
+  <p>
+    공고문에 <strong>배점이 명시된 가점 항목</strong>만 계산합니다. 항목을 체크하면 합계가 올라가고,
+    공고에 적힌 상한(예: 초기창업패키지 최대 3점, 혁신바우처 최대 5점)에서 멈춥니다.
+    배점이 공고 요약에서 확인되지 않은 항목은 `점수 미확인`으로 표시하고 합계에서 제외합니다.
+  </p>
+  <p class="subtle">
+    가점은 서류평가 점수에 더해지지만, <strong>평가 단계별 60점 미만이면 선정 대상에서 제외</strong>되는 등
+    하한 기준이 따로 있습니다. 가점이 높아도 기본 평가를 통과해야 합니다.
+  </p>
+  <p>
+    카드에는 <strong>심사 방식</strong>(대면 발표·인터뷰 여부)과 <strong>서류 난이도</strong>가 함께 표시됩니다.
+    서류 난이도는 공고문에 있는 값이 아니라, 이 도구가 <em>필요한 서류 종류 수</em>와
+    <em>발급에 시간이 걸리는 확인서·연구계획서·투자 증빙</em>을 가중해 매긴 자체 지표입니다(상·중·하).
+    판단의 출발점으로만 쓰고, 실제 준비 기간은 공고 일정에서 역산하세요.
+  </p>
+
+  <h2>5. 구비서류: 발급처와 유효기간</h2>
+  <p>카드마다 필요한 서류가 다르지만, 반복해서 쓰는 서류는 아래 다섯 가지입니다.</p>
+  <table>
+    <thead><tr><th>서류</th><th>발급처</th><th>유효기간</th><th>주의</th></tr></thead>
+    <tbody>
+      <tr><td>국세 납세증명서</td><td>홈택스 · 정부24</td><td>발급일부터 30일</td><td>고지된 세금이 있으면 납부기한까지로 단축될 수 있음</td></tr>
+      <tr><td>지방세 납세증명서</td><td>위택스 · 정부24</td><td>발급일부터 30일</td><td>국세와 별도 서류. 둘 다 요구하면 각각 발급</td></tr>
+      <tr><td>중소기업확인서</td><td>중소기업현황정보시스템</td><td>2026.4.1~2027.3.31</td><td>매년 갱신. 데이터바우처는 마감일까지 유효한 발급 이력 필요</td></tr>
+      <tr><td>창업기업확인서</td><td>창업기업확인시스템</td><td>3년(업력 7년 도달 시까지)</td><td>처리 10영업일. 서류평가 통과 후 요청되는 경우가 많음</td></tr>
+      <tr><td>벤처기업확인서</td><td>벤처확인종합관리시스템</td><td>3년</td><td>수수료 있음. 투자유형 30일·연구개발/혁신성장 45일 처리</td></tr>
+    </tbody>
+  </table>
+  <p class="subtle">
+    유효기간이 30일인 서류는 <strong>접수 마감 3~5일 전</strong>에 발급하는 것이 안전합니다.
+    공고가 `발급일 1개월 이내`처럼 별도 기준을 두면 그 기준이 우선합니다.
+  </p>
+
+  <h2>6. 중복 수혜 제한, 이것만은 확인하세요</h2>
+  <ul>
+    <li><strong>같은 해 2개 수행 불가</strong> — 예비·초기·도약·창업중심대학·재도전·청년창업사관학교·TIPS 등은 한 해에 하나만 수행할 수 있습니다.</li>
+    <li><strong>3회 제한</strong> — 초기창업패키지·창업도약패키지·창업중심대학은 중기부 창업사업화 사업 3회 이상 선정 이력이 있으면 신청할 수 없습니다.</li>
+    <li><strong>바우처 중복</strong> — 수출바우처는 부처(중기부/산업통상부) 중 하나만, 혁신바우처는 타 사업과 과업이 겹치면 신청할 수 없습니다.</li>
+    <li><strong>지자체 사업은 예외</strong> — 같은 해 중앙부처 사업을 수행 중이어도 지자체 지원사업은 신청할 수 있는 경우가 많습니다.</li>
+  </ul>
+
+  <h2>7. 자주 묻는 질문</h2>
+  <h3>Q. `지원 가능`이면 선정되는 건가요?</h3>
+  <p>아닙니다. 신청 자격을 충족한다는 뜻입니다. 선정은 평가(서류·발표·인터뷰)로 결정됩니다.</p>
+
+  <h3>Q. 금액이 실제 공고와 다를 수 있나요?</h3>
+  <p>네. 카드의 금액은 기준 연도 공고의 대표값입니다. 같은 사업도 유형(일반형·딥테크·투자연계형)과 평가 결과에 따라 달라집니다. 신청 전 공고문 원문을 확인하세요.</p>
+
+  <h3>Q. 사업계획서를 써 주나요?</h3>
+  <p>쓰지 않습니다. 이 도구는 자격·서류·일정만 정리합니다. 대신 어떤 서류를 언제 떼야 하는지, 어떤 가점을 챙길 수 있는지를 보여 줍니다.</p>
+
+  <h3>Q. 내 정보가 어디로 가나요?</h3>
+  <p>어디로도 가지 않습니다. 모든 계산은 브라우저에서 이루어지고, 입력값은 localStorage에만 남습니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 보세요.</p>
+
+  <h3>Q. 정부 공식 앱인가요?</h3>
+  <p>아닙니다. 개인이 만든 비공식 정보 도구입니다. 공고·자격의 최종 기준은 각 기관의 공고문과 요건검토 결과입니다.</p>
+
+  <h2>8. 데이터 출처</h2>
+  <p>
+    K-Startup(창업진흥원), 기업마당(중소벤처기업부), IRIS, 수출바우처, 소상공인시장진흥공단, 한국데이터산업진흥원,
+    혁신바우처플랫폼의 2026년 공고문과 기관 안내를 기준으로 정리했습니다. 각 사업 카드의 `출처`에 원문 링크가 있습니다.
+  </p>
+
+  <div class="ad-slot">
+    <div class="ad-slot__label">ADVERTISEMENT</div>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-9123074917105769" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="disclaimer">© 2026 AIorSI · MIT License · <a href="./">K-Grant Radar</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
+  </div>
+</footer>
+
+<script>(function(){try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){}})();</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="K-Grant Radar">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#0d2230"/>
+      <stop offset="1" stop-color="#050b11"/>
+    </radialGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3ee0a6" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#3ee0a6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke="#3ee0a6" stroke-opacity=".28">
+    <circle cx="256" cy="256" r="168"/>
+    <circle cx="256" cy="256" r="120"/>
+    <circle cx="256" cy="256" r="72"/>
+  </g>
+  <circle cx="256" cy="256" r="188" fill="none" stroke="#3ee0a6" stroke-opacity=".45"/>
+  <path d="M256 256 L256 68 A188 188 0 0 1 419 150 Z" fill="url(#sweep)"/>
+  <line x1="256" y1="256" x2="256" y2="70" stroke="#3ee0a6" stroke-opacity=".8" stroke-width="4"/>
+  <circle cx="256" cy="256" r="6" fill="#3ee0a6"/>
+  <circle cx="196" cy="196" r="12" fill="#3ee0a6"/>
+  <circle cx="196" cy="196" r="24" fill="none" stroke="#3ee0a6" stroke-opacity=".5" stroke-width="2"/>
+  <circle cx="330" cy="300" r="10" fill="#ffbd5c"/>
+  <circle cx="300" cy="180" r="8" fill="#3ee0a6" fill-opacity=".75"/>
+  <circle cx="180" cy="330" r="8" fill="#ff5c63" fill-opacity=".9"/>
+</svg>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K-Grant Radar — 정부지원사업 자격·가점·구비서류 체크</title>
+<meta name="description" content="내 업력·지역·매출·인증을 넣으면 예비창업패키지, 초기창업패키지, 창업도약패키지, TIPS, 수출바우처, 데이터바우처, 혁신바우처 등 정부지원사업의 자격·중복 제한·가점·구비서류를 한 화면에서 판독합니다. 무료, 로그인 없음.">
+<meta name="author" content="jjoljjol <jjoljjol@users.noreply.github.com>">
+<meta name="theme-color" content="#060c13" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://jjoljjol.github.io/k-grant-radar/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="K-Grant Radar — 정부지원사업 자격·가점·구비서류 체크">
+<meta property="og:description" content="내 조건으로 스캔하는 정부지원 레이더. 14개 사업의 자격·중복 제한·가점·서류를 1분 안에.">
+<meta property="og:url" content="https://jjoljjol.github.io/k-grant-radar/">
+<meta property="og:image" content="https://jjoljjol.github.io/k-grant-radar/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="google-adsense-account" content="ca-pub-9123074917105769">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="assets/app.css">
+<script>
+  /* 첫 페인트 전에 테마 결정 (깜빡임 방지) */
+  (function () {
+    try {
+      var saved = localStorage.getItem('kgr.theme.v1');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved === 'light' ? 'light' : saved === 'dark' ? 'dark' : (dark ? 'dark' : 'light');
+    } catch (e) { /* 저장소가 막혀 있으면 기본 다크 */ }
+  })();
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9123074917105769" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "K-Grant Radar",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "ko",
+  "url": "https://jjoljjol.github.io/k-grant-radar/",
+  "description": "정부·창업지원사업의 자격·중복 제한·가점·구비서류를 내 조건으로 판독하는 체크 도구",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "author": { "@type": "Organization", "name": "AIorSI", "url": "https://github.com/jjoljjol" }
+}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="./" aria-label="K-Grant Radar 홈">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span>
+        <span class="brand__name">K-Grant Radar</span>
+        <span class="brand__tag">정부지원사업 체크</span>
+      </span>
+    </a>
+    <div class="header-actions">
+      <a class="icon-btn" href="guide.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 7h8M8 11h6"/></svg>
+        사용법
+      </a>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="테마 바꾸기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+        <span id="themeLabel">라이트</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="heroTitle">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">RADAR-01 · 정부지원 스캔</p>
+        <h1 class="hero__title" id="heroTitle">내 조건으로 <em>스캔</em>하는<br>정부지원사업 레이더</h1>
+        <p class="hero__lede">
+          업력·지역·매출·인증을 넣으면 <strong>받을 수 있는 사업</strong>만 남습니다.
+          지원금 규모, 중복 수혜 제한, 가점, 구비서류의 발급처와 유효기간까지 한 화면에서 확인하세요.
+          <strong>로그인 없음, 서버 없음, 무료</strong>입니다.
+        </p>
+        <div class="hero__stats" aria-live="polite">
+          <span class="stat">수록 사업 <b id="statTotal">–</b></span>
+          <span class="stat stat--hot">접수중 <b id="statOpen">–</b></span>
+          <span class="stat">내게 맞음 <b id="statFit">–</b></span>
+          <span class="stat">관심 <b id="statSaved">–</b></span>
+        </div>
+        <ol class="steps">
+          <li><b>1</b>내 조건 입력</li>
+          <li><b>2</b>관심 키워드 선택</li>
+          <li><b>3</b>레이더 포착 → 카드</li>
+        </ol>
+      </div>
+
+      <div class="radar-card" id="radarCard">
+        <div class="radar-head">
+          <span class="radar-head__live">LIVE SCAN</span>
+          <span id="radarTimestamp">2026-12-09 기준</span>
+        </div>
+        <div class="radar-frame">
+          <svg class="radar-svg" id="radarSvg" viewBox="0 0 400 400" role="group" aria-labelledby="radarTitle radarDesc">
+            <title id="radarTitle">지원사업 레이더</title>
+            <desc id="radarDesc">적합도와 마감 임박도가 높은 사업일수록 레이더 중심에 가깝게 표시됩니다. 점을 선택하면 해당 사업 카드로 이동합니다.</desc>
+            <defs>
+              <radialGradient id="radarBg" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="var(--radar-bg-2)"/>
+                <stop offset="100%" stop-color="var(--radar-bg-1)"/>
+              </radialGradient>
+              <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="var(--radar-sweep)"/>
+                <stop offset="100%" stop-color="transparent"/>
+              </linearGradient>
+            </defs>
+            <circle cx="200" cy="200" r="196" fill="url(#radarBg)"/>
+            <g id="radarGrid" aria-hidden="true"></g>
+            <g id="radarSweepGroup" aria-hidden="true">
+              <g class="sweep">
+                <path class="sweep-wedge" d="M200 200 L200 8 A192 192 0 0 1 366.3 103.9 Z"/>
+                <line class="sweep-line" x1="200" y1="200" x2="200" y2="10"/>
+              </g>
+            </g>
+            <circle class="radar-core" cx="200" cy="200" r="3.4"/>
+            <g id="radarBlips"></g>
+          </svg>
+        </div>
+        <div class="radar-legend" aria-hidden="true">
+          <span><i></i>지원 가능</span>
+          <span><i class="lg-cond"></i>조건부</span>
+          <span><i class="lg-warn"></i>중복 주의</span>
+          <span><i class="lg-no"></i>대상 아님</span>
+        </div>
+        <div class="radar-foot">
+          <span id="radarCount">포착 –</span>
+          <span aria-hidden="true">·</span>
+          <span>중심에 가까울수록 적합·임박</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chipbar">
+      <div class="chipbar__label">
+        <span>관심 키워드</span>
+        <span class="subtle" id="chipHelp">칩을 누르면 레이더가 다시 스캔합니다</span>
+      </div>
+      <div class="chips" id="chipList" role="group" aria-label="관심 키워드"></div>
+      <div class="chips" style="margin-top:7px">
+        <div class="chip-input">
+          <input id="chipInput" type="text" placeholder="키워드 직접 입력 (예: 바이오)" aria-label="관심 키워드 직접 입력" maxlength="20" autocomplete="off">
+          <button id="chipAdd" type="button" aria-label="키워드 추가">+</button>
+        </div>
+        <span class="subtle" style="align-self:center">예: AI · 바이오 · R&amp;D · 수출 · 바우처 · 재창업</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <aside class="side" aria-label="내 조건">
+      <section class="panel" id="profilePanel">
+        <div class="panel__head">
+          <h2 class="panel__title"><b>내 조건</b> · PROFILE</h2>
+          <span class="subtle mono" id="profileStamp" style="margin-left:auto;font-size:.66rem">저장됨</span>
+        </div>
+        <div class="panel__body">
+          <div class="field">
+            <div class="field__label"><span>업력</span><b id="ageEcho">예비창업</b></div>
+            <div class="seg" role="group" aria-label="업력" data-field="age">
+              <button type="button" data-value="pre">예비</button>
+              <button type="button" data-value="lt3">3년↓</button>
+              <button type="button" data-value="lt7">7년↓</button>
+              <button type="button" data-value="gte7">7년↑</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span>지역</span></div>
+            <div class="seg" role="group" aria-label="지역" data-field="region">
+              <button type="button" data-value="capital">수도권</button>
+              <button type="button" data-value="noncapital">비수도권</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span>기업 형태</span></div>
+            <div class="seg" role="group" aria-label="기업 형태" data-field="companyType">
+              <button type="button" data-value="pre">예비</button>
+              <button type="button" data-value="sole">개인</button>
+              <button type="button" data-value="corp">법인</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span>연 매출</span></div>
+            <select class="select" id="revenueSelect" data-field="revenue" aria-label="연 매출"></select>
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span>고용 인원</span></div>
+            <select class="select" id="employeeSelect" data-field="employees" aria-label="고용 인원"></select>
+          </div>
+
+          <div class="field">
+            <div class="field__label"><span>보유 인증·해당</span><span class="subtle" style="font-size:.68rem">복수 선택</span></div>
+            <div class="mini-chips" id="certChips" role="group" aria-label="보유 인증">
+              <button type="button" class="mini-chip" data-cert="venture">벤처기업</button>
+              <button type="button" class="mini-chip" data-cert="innobiz">이노비즈</button>
+              <button type="button" class="mini-chip" data-cert="mainbiz">메인비즈</button>
+              <button type="button" class="mini-chip" data-cert="patent">특허</button>
+              <button type="button" class="mini-chip" data-cert="women">여성기업</button>
+              <button type="button" class="mini-chip" data-cert="youth">만 39세 이하</button>
+            </div>
+          </div>
+
+          <details id="advanced" style="margin-top:12px">
+            <summary class="subtle" style="cursor:pointer;font-size:.76rem">중복·제외 조건 입력 (정확도 ↑)</summary>
+            <div class="field" style="margin-top:10px">
+              <div class="field__label"><span>창업사업화 선정 이력</span></div>
+              <div class="seg" role="group" aria-label="창업사업화 선정 이력" data-field="history">
+                <button type="button" data-value="0">없음</button>
+                <button type="button" data-value="1">1회</button>
+                <button type="button" data-value="2">2회</button>
+                <button type="button" data-value="3">3회↑</button>
+              </div>
+            </div>
+            <div class="toggles">
+              <label class="toggle"><input type="checkbox" data-bool="running"> 올해 창업사업화 사업 수행 중</label>
+              <label class="toggle"><input type="checkbox" data-bool="taxDelinquent"> 국세·지방세 체납 있음</label>
+              <label class="toggle"><input type="checkbox" data-bool="onlyRental"> 부동산임대업만 영위</label>
+              <label class="toggle"><input type="checkbox" data-bool="newIndustry"> 신산업 분야 해당 <small>(업력 10년 인정)</small></label>
+            </div>
+          </details>
+        </div>
+        <div class="panel__foot">
+          <button class="btn btn--ghost" id="profileReset" type="button">조건 초기화</button>
+          <span class="subtle" style="align-self:center;font-size:.72rem" id="profileSummary">–</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="pipeTitle">
+        <div class="panel__head">
+          <h2 class="panel__title" id="pipeTitle"><b>연간 파이프라인</b> · 중복 경고</h2>
+        </div>
+        <div class="panel__body pipeline">
+          <div class="stage-track" id="pipelineTrack" aria-hidden="true"></div>
+          <div class="rule-list" id="pipelineRules"></div>
+        </div>
+      </section>
+
+      <div class="callout" style="margin-top:14px">
+        <span aria-hidden="true">ⓘ</span>
+        <span><b>작성 대행은 하지 않습니다.</b> 사업계획서를 대신 써 주는 대신, 무엇을 확인하고 무엇을 떼야(발급처·유효기간) 하는지만 정확히 보여 줍니다.</span>
+      </div>
+    </aside>
+
+    <section aria-labelledby="listTitle">
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          <input id="searchInput" type="search" placeholder="사업명·기관·키워드 검색" aria-label="지원사업 검색" autocomplete="off">
+        </div>
+        <div class="tabs" role="tablist" aria-label="목록 필터" id="tabs">
+          <button class="tab" role="tab" aria-selected="true" data-filter="all">전체 <span class="n" id="tabAllN">0</span></button>
+          <button class="tab" role="tab" aria-selected="false" data-filter="open">접수중 <span class="n" id="tabOpenN">0</span></button>
+          <button class="tab" role="tab" aria-selected="false" data-filter="fit">내게 맞음 <span class="n" id="tabFitN">0</span></button>
+          <button class="tab" role="tab" aria-selected="false" data-filter="saved">관심 <span class="n" id="tabSavedN">0</span></button>
+        </div>
+      </div>
+
+      <h2 class="sr-only" id="listTitle">지원사업 목록</h2>
+
+      <div class="result-line">
+        <span><b id="resultCount">0</b>건 · 기준일 <span class="mono" id="basisDate">2026-12-09</span></span>
+        <span class="sortwrap">
+          <label for="sortSelect" class="subtle">정렬</label>
+          <select id="sortSelect">
+            <option value="fit">적합도순</option>
+            <option value="deadline">마감임박순</option>
+            <option value="name">이름순</option>
+          </select>
+        </span>
+      </div>
+
+      <div class="grants" id="grants"></div>
+      <div class="empty" id="emptyState" hidden>
+        <b>조건에 맞는 사업이 없습니다</b>
+        필터를 `전체`로 바꾸거나 키워드를 지워 보세요.
+      </div>
+
+      <div class="ad-slot">
+        <div class="ad-slot__label">ADVERTISEMENT</div>
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-9123074917105769"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+      </div>
+
+      <p class="subtle" style="margin:16px 0 0;font-size:.76rem">
+        수록 데이터는 2026-12-09에 공고문·기관 안내를 확인해 정리했습니다. 금액·일정·자격은 매년 바뀌므로
+        신청 전 <strong>공고문 원문</strong>을 확인하세요. 각 카드의 `출처`에 원문 링크가 있습니다.
+      </p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__grid">
+    <div>
+      <h4>K-Grant Radar</h4>
+      <p class="disclaimer">
+        정부·창업지원사업의 자격·중복 제한·가점·구비서류를 내 조건으로 판독하는 무료 도구입니다.
+        서버로 아무것도 보내지 않으며, 입력한 조건은 이 브라우저의 localStorage에만 저장됩니다.
+        신청 자격의 최종 판단은 주관기관의 요건검토 결과를 따릅니다.
+      </p>
+      <p class="disclaimer" style="margin-top:10px">
+        © 2026 AIorSI · MIT License · made by <a href="https://github.com/jjoljjol">jjoljjol</a>
+      </p>
+    </div>
+    <div>
+      <h4>문서</h4>
+      <ul>
+        <li><a href="guide.html">사용법·판독 기준</a></li>
+        <li><a href="privacy.html">개인정보처리방침</a></li>
+        <li><a href="terms.html">이용약관</a></li>
+        <li><a href="https://github.com/jjoljjol/k-grant-radar">GitHub 저장소</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>바로가기</h4>
+      <ul>
+        <li><a href="https://www.k-startup.go.kr" target="_blank" rel="noopener">K-Startup</a></li>
+        <li><a href="https://www.bizinfo.go.kr" target="_blank" rel="noopener">기업마당</a></li>
+        <li><a href="https://www.iris.go.kr" target="_blank" rel="noopener">IRIS</a></li>
+        <li><a href="https://www.exportvoucher.com" target="_blank" rel="noopener">수출바우처</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="liveRegion" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="wrap" style="padding:20px 0">
+    <p>이 도구는 브라우저에서 자격을 계산합니다. JavaScript를 켜면 사용할 수 있습니다.</p>
+  </div>
+</noscript>
+
+<script src="assets/core.js"></script>
+<script src="assets/app.js"></script>
+<script>
+  (function () {
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  })();
+</script>
+</body>
+</html>

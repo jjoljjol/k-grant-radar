@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 — K-Grant Radar</title>
+<meta name="description" content="K-Grant Radar는 서버를 두지 않으며 입력한 조건을 전송하지 않습니다. localStorage 처리와 Google AdSense 광고 쿠키에 관한 안내입니다.">
+<meta name="author" content="jjoljjol <jjoljjol@users.noreply.github.com>">
+<meta name="theme-color" content="#060c13">
+<meta name="google-adsense-account" content="ca-pub-9123074917105769">
+<link rel="canonical" href="https://jjoljjol.github.io/k-grant-radar/privacy.html">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('kgr.theme.v1');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved === 'light' ? 'light' : saved === 'dark' ? 'dark' : (dark ? 'dark' : 'light');
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="./" aria-label="K-Grant Radar 홈">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span>
+        <span class="brand__name">K-Grant Radar</span>
+        <span class="brand__tag">정부지원사업 체크</span>
+      </span>
+    </a>
+    <div class="header-actions"><a class="icon-btn" href="./">← 레이더로</a></div>
+  </div>
+</header>
+
+<main class="wrap docpage">
+  <a class="back" href="./">← K-Grant Radar로 돌아가기</a>
+  <h1>개인정보처리방침</h1>
+  <p class="meta-line">시행일 2026-12-09 · 버전 1.0</p>
+
+  <p>
+    K-Grant Radar(이하 "서비스")는 운영자 <strong>AIorSI</strong>(GitHub <code>jjoljjol</code>)가 만든
+    비공식 정보 도구입니다. 서비스는 회원가입·로그인·서버 저장소를 두지 않으며,
+    이용자가 입력한 조건을 운영자나 제3자에게 전송하지 않습니다.
+  </p>
+
+  <h2>1. 처리하는 정보와 목적</h2>
+  <table>
+    <thead><tr><th>구분</th><th>항목</th><th>처리 목적</th><th>보관 위치·기간</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>이용자 입력값</td>
+        <td>업력, 지역, 기업 형태, 매출 구간, 고용 구간, 보유 인증, 창업사업화 수혜 이력, 체납·업종 등 플래그, 관심 키워드, 관심 사업, 가점·서류 체크 상태, 테마</td>
+        <td>자격 판독·레이더 표시·체크 상태 유지</td>
+        <td>이용자 브라우저의 localStorage. 서버로 전송되지 않으며, 브라우저 저장소를 지우면 삭제됩니다.</td>
+      </tr>
+      <tr>
+        <td>접속 기록</td>
+        <td>IP 주소, 브라우저 정보, 방문 페이지 등</td>
+        <td>정적 호스팅(GitHub Pages) 제공 및 보안</td>
+        <td>GitHub, Inc.의 정책에 따름</td>
+      </tr>
+      <tr>
+        <td>광고</td>
+        <td>쿠키·광고 식별자, 관심 기반 광고 데이터</td>
+        <td>Google AdSense 광고 게재 및 성과 측정</td>
+        <td>Google LLC의 정책에 따름</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. 서버 저장 없음</h2>
+  <p>
+    서비스는 정적 파일(HTML·CSS·JavaScript·JSON)로만 동작합니다. 이용자가 입력한 값은
+    기기 안에서 JavaScript로 계산되어 localStorage에 저장될 뿐, 어떤 API로도 전송되지 않습니다.
+    운영자는 이용자의 입력값을 열람할 수 없습니다.
+  </p>
+
+  <h2>3. 쿠키 및 광고</h2>
+  <ul>
+    <li>이 서비스는 Google AdSense를 통해 광고를 게재할 수 있습니다.</li>
+    <li>Google을 포함한 제3자 광고 사업자는 쿠키를 사용해 이용자의 이전 방문 기록에 기반한 광고를 게재할 수 있습니다.</li>
+    <li>Google의 광고 쿠키 사용에 대한 자세한 내용과 거부 방법은
+      <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">Google 광고 정책</a>에서 확인할 수 있습니다.</li>
+    <li>맞춤 광고를 원하지 않으면 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 해제할 수 있습니다.</li>
+    <li>이 서비스는 자체 분석 도구(예: 자체 서버 로그 분석)를 운영하지 않습니다.</li>
+  </ul>
+
+  <h2>4. 제3자 제공 및 처리 위탁</h2>
+  <p>
+    운영자는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 서비스 운영에 필요한 범위에서
+    다음과 같은 외부 서비스를 이용합니다.
+  </p>
+  <ul>
+    <li><strong>GitHub Pages</strong> — 정적 웹 호스팅</li>
+    <li><strong>Google AdSense</strong> — 광고 게재</li>
+  </ul>
+  <p>각 사업자의 개인정보 처리는 해당 사업자의 정책을 따릅니다.</p>
+
+  <h2>5. 이용자의 권리</h2>
+  <ul>
+    <li>브라우저 설정에서 쿠키를 삭제하거나 차단할 수 있습니다.</li>
+    <li>브라우저의 사이트 데이터 삭제 기능으로 localStorage에 저장된 입력값을 언제든 지울 수 있습니다.</li>
+    <li>서비스 내 `조건 초기화` 버튼으로 입력 조건을 즉시 되돌릴 수 있습니다.</li>
+  </ul>
+
+  <h2>6. 아동의 개인정보</h2>
+  <p>서비스는 만 14세 미만 아동을 대상으로 하지 않으며, 아동의 개인정보를 의도적으로 수집하지 않습니다.</p>
+
+  <h2>7. 고지의 의무</h2>
+  <p>본 방침이 변경되면 이 페이지에 변경 내용과 시행일을 게시합니다.</p>
+
+  <h2>8. 문의</h2>
+  <p>
+    개인정보 관련 문의는 GitHub 저장소의 이슈(<a href="https://github.com/jjoljjol/k-grant-radar/issues" target="_blank" rel="noopener">github.com/jjoljjol/k-grant-radar/issues</a>)로 남겨 주세요.
+  </p>
+
+  <p class="subtle" style="margin-top:26px">
+    본 서비스는 정부기관이 운영하는 공식 서비스가 아니며, 정부·공공기관과 제휴 관계가 없습니다.
+  </p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="disclaimer">© 2026 AIorSI · MIT License · <a href="./">K-Grant Radar</a> · <a href="guide.html">사용법</a> · <a href="terms.html">이용약관</a></p>
+  </div>
+</footer>
+</body>
+</html>

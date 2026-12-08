@@ -1,0 +1,50 @@
+name: Sync grant announcements
+
+# 이 파일은 예시입니다. GitHub App의 workflows 권한 제한 때문에
+# `.github/workflows/sync-grants.yml`로 옮기려면 저장소 관리자(사용자)가 직접 복사해야 합니다.
+#   cp docs/sync-workflow.yml .github/workflows/sync-grants.yml
+# 그리고 저장소 Settings → Secrets and variables → Actions 에
+#   DATA_GO_KR_KEY  (공공데이터포털 일반 인증키)
+#   BIZINFO_KEY     (기업마당 인증키, 선택)
+# 를 등록하세요.
+
+on:
+  schedule:
+    - cron: '0 22 * * *'   # 매일 07:00 KST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate curated data
+        run: python3 scripts/validate_data.py
+
+      - name: Fetch live announcements
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          BIZINFO_KEY: ${{ secrets.BIZINFO_KEY }}
+        run: python3 scripts/fetch_grants.py --source all --match
+
+      - name: Commit changes
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain data/live_announcements.json)" ]; then
+            git add data/live_announcements.json
+            git commit -m "chore(data): sync live grant announcements"
+            git push
+          else
+            echo "변경 없음"
+          fi

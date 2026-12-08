@@ -1,0 +1,408 @@
+/*!
+ * K-Grant Radar — core.js
+ * 자격 판독 · 가점 계산 · 레이더 배치를 담당하는 순수 로직.
+ * DOM에 의존하지 않아 브라우저와 테스트(node 없이 playwright)에서 같은 코드를 쓴다.
+ * (c) 2026 jjoljjol <jjoljjol@users.noreply.github.com> · MIT
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.KGR = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var STAGE_LABEL = {
+    pre: '예비창업',
+    lt3: '창업 3년 이내',
+    lt7: '창업 3년 초과 7년 이내',
+    gte7: '창업 7년 초과'
+  };
+
+  /* 매출 구간: [하한, 상한) 단위 억원 */
+  var REVENUE = [
+    { id: 'none', label: '매출 없음(예비)', lo: 0, hi: 0 },
+    { id: 'lt1', label: '1억 미만', lo: 0, hi: 1 },
+    { id: 'lt3', label: '1~3억', lo: 1, hi: 3 },
+    { id: 'lt10', label: '3~10억', lo: 3, hi: 10 },
+    { id: 'lt20', label: '10~20억', lo: 10, hi: 20 },
+    { id: 'lt50', label: '20~50억', lo: 20, hi: 50 },
+    { id: 'lt140', label: '50~140억', lo: 50, hi: 140 },
+    { id: 'gte140', label: '140억 이상', lo: 140, hi: Infinity }
+  ];
+
+  var EMPLOYEES = [
+    { id: 'none', label: '0명(대표만)' },
+    { id: 's1', label: '1~4명' },
+    { id: 's5', label: '5~9명' },
+    { id: 's10', label: '10~49명' },
+    { id: 's50', label: '50명 이상' }
+  ];
+
+  var AGE_IDS = ['pre', 'lt3', 'lt7', 'gte7'];
+  var COMPANY_TYPES = ['pre', 'sole', 'corp'];
+
+  function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+
+  function todayKST(now) {
+    var d = now instanceof Date ? now : new Date();
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(d);
+  }
+
+  /** 마감일(ISO)까지 남은 일수. 오늘=0, 지났으면 음수. */
+  function dday(iso, now) {
+    if (!iso) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+    if (!m) return null;
+    var t = todayKST(now).split('-').map(Number);
+    var target = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var today = Date.UTC(t[0], t[1] - 1, t[2]);
+    return Math.round((target - today) / 86400000);
+  }
+
+  /** 카드·레이다에 쓰는 마감 상태 */
+  function deadlineInfo(grant, now) {
+    var c = (grant && grant.cycle) || {};
+    if (c.status === 'rolling') return { kind: 'rolling', label: '예산 소진 시까지', dday: null, urgent: false };
+    if (c.status === 'expected') return { kind: 'expected', label: '공고 대기', dday: null, urgent: false };
+    var d = dday(c.deadline, now);
+    if (d === null) return { kind: c.status || 'closed', label: '일정 확인', dday: null, urgent: false };
+    if (c.status === 'open' && d >= 0) {
+      return {
+        kind: 'open',
+        label: d === 0 ? '오늘 마감' : 'D-' + d,
+        dday: d,
+        urgent: d <= 7
+      };
+    }
+    if (c.status === 'open' && d < 0) return { kind: 'closed', label: '마감', dday: d, urgent: false };
+    return { kind: 'closed', label: d >= 0 ? 'D-' + d : '마감', dday: d, urgent: false };
+  }
+
+  function stageText(ages) {
+    if (!ages || !ages.length) return '';
+    if (ages.length === 1) return STAGE_LABEL[ages[0]] || ages[0];
+    var names = ages.map(function (a) { return STAGE_LABEL[a] || a; });
+    if (ages[0] === 'pre') return '예비창업 ~ ' + STAGE_LABEL[ages[ages.length - 1]];
+    return names[0] + ' ~ ' + names[names.length - 1];
+  }
+
+  function revenueOf(id) {
+    for (var i = 0; i < REVENUE.length; i++) if (REVENUE[i].id === id) return REVENUE[i];
+    return REVENUE[0];
+  }
+
+  /**
+   * 자격 판독.
+   * @returns {{level:'ok'|'cond'|'warn'|'no', label:string, reasons:Array}}
+   *   reasons: [{type:'ok'|'cond'|'warn'|'no', text}]
+   */
+  function evaluate(grant, profile) {
+    var r = (grant && grant.rules) || {};
+    var p = profile || {};
+    var reasons = [];
+    var hard = false, cond = false, dup = false;
+
+    function no(text) { hard = true; reasons.push({ type: 'no', text: text }); }
+    function wait(text) { cond = true; reasons.push({ type: 'cond', text: text }); }
+    function warn(text) { dup = true; reasons.push({ type: 'warn', text: text }); }
+    function ok(text) { reasons.push({ type: 'ok', text: text }); }
+
+    /* 기업 형태 */
+    if (r.companyTypes && COMPANY_TYPES.indexOf(p.companyType) !== -1 && r.companyTypes.indexOf(p.companyType) === -1) {
+      if (p.companyType === 'pre') {
+        no('이 사업은 사업자등록·법인설립을 마친 기업만 신청할 수 있습니다.');
+      } else if (r.companyTypes.length === 1 && r.companyTypes[0] === 'pre') {
+        no('예비창업자(사업자등록 전)만 신청할 수 있습니다.');
+      } else {
+        no('이 사업의 신청 대상 기업 형태가 아닙니다.');
+      }
+    } else if (r.companyTypes && r.companyTypes.indexOf(p.companyType) !== -1) {
+      ok('기업 형태: 신청 대상에 해당합니다.');
+    }
+
+    /* 업력 */
+    var ageOk = Array.isArray(r.age) && r.age.indexOf(p.age) !== -1;
+    if (!ageOk) {
+      if (r.newIndustryAge && p.newIndustry && p.age === 'gte7') {
+        wait('업력 기준을 넘지만 신산업 분야에 해당하면 창업 ' + r.newIndustryAge + '년 이내까지 인정됩니다.');
+      } else if (r.age && r.age.indexOf('pre') !== -1 && p.age !== 'pre' && r.age.length > 1) {
+        no('업력: 이 사업은 ' + stageText(r.age) + ' 대상입니다(현재 ' + (STAGE_LABEL[p.age] || p.age) + ').');
+      } else {
+        no('업력: 이 사업은 ' + stageText(r.age) + ' 대상입니다(현재 ' + (STAGE_LABEL[p.age] || p.age) + ').');
+      }
+    } else {
+      ok('업력: ' + stageText(r.age) + ' 대상에 해당합니다.');
+    }
+
+    /* 만 39세 이하 */
+    var isYouth = p.youth === true || (Array.isArray(p.certs) && p.certs.indexOf('youth') !== -1);
+    if (r.youthOnly && !isYouth) {
+      no('만 39세 이하 대표자만 신청할 수 있습니다.');
+    } else if (r.youthOnly && isYouth) {
+      ok('만 39세 이하 조건을 충족합니다(공고일 기준 생년월일로 확인).');
+    }
+
+    /* 지역 */
+    if (r.region === 'noncapital' && p.region === 'capital') {
+      no('비수도권 소재 기업만 신청할 수 있습니다(투자연계형 등).');
+    }
+
+    /* 매출 */
+    if (typeof r.revenueMaxEok === 'number') {
+      var rev = revenueOf(p.revenue);
+      if (rev.lo >= r.revenueMaxEok) {
+        no('매출: 직전 매출 ' + r.revenueMaxEok + '억원 미만 기준을 넘습니다(현재 ' + rev.label + ').');
+      } else if (rev.hi > r.revenueMaxEok) {
+        wait('매출 구간이 기준선(' + r.revenueMaxEok + '억원)에 걸쳐 있어 결산 확정 후 확인이 필요합니다.');
+      } else {
+        ok('매출: ' + rev.label + '으로 기준(' + r.revenueMaxEok + '억원 미만) 이내입니다.');
+      }
+    }
+
+    /* 창업사업화 수혜 이력 */
+    if (typeof r.maxGrantHistory === 'number' && typeof p.history === 'number') {
+      if (p.history >= r.maxGrantHistory) {
+        no('창업사업화 지원사업 ' + r.maxGrantHistory + '회 이상 선정 이력이 있어 신청할 수 없습니다.');
+      } else if (p.history === r.maxGrantHistory - 1) {
+        warn('창업사업화 ' + p.history + '회 수혜 — 이번에 선정되면 ' + r.maxGrantHistory + '회가 되어 이후 이 사업군 신청이 막힙니다.');
+      } else if (p.history === 0) {
+        ok('창업사업화 수혜 이력이 없습니다.');
+      }
+    }
+
+    /* 같은 해 수행 중 */
+    if (r.blocksConcurrent && p.running) {
+      no('올해 중앙부처 창업사업화 지원사업을 수행 중이면 신청할 수 없습니다(지자체 사업은 예외).');
+    }
+
+    /* 세금 체납 */
+    if (r.excludesTaxDelinquent && p.taxDelinquent) {
+      no('국세·지방세 체납 중이면 제외됩니다(징수유예·체납처분 유예 등 예외 요건 확인).');
+    }
+
+    /* 업종 */
+    if (r.excludesRentalOnly && p.onlyRental) {
+      wait('부동산임대업만 영위하는 개인사업자는 이종업종 창업 계획 등 예외 요건을 충족해야 합니다.');
+    }
+
+    /* 운영사 추천 등 전제 조건 */
+    if (r.recommendation) {
+      wait(r.recommendation);
+    }
+
+    /* 공고별 조건부 확인 사항(rules.conditional)은 카드의 '자격·조건'에 그대로 보여 준다.
+       배지 판독에는 입력값으로 판정할 수 있는 조건만 반영한다. */
+
+    var level = 'ok';
+    if (hard) level = 'no';
+    else if (dup) level = 'warn';
+    else if (cond) level = 'cond';
+
+    var label = { ok: '지원 가능', cond: '조건부 확인', warn: '중복 주의', no: '제외·대상 아님' }[level];
+    return { level: level, label: label, reasons: reasons };
+  }
+
+  /** 가점 합계 */
+  function pointsTotal(grant, checked) {
+    var points = (grant && grant.points) || [];
+    var set = checked || {};
+    var sum = 0, unknown = 0, count = 0;
+    points.forEach(function (pt) {
+      if (!set[pt.id]) return;
+      count += 1;
+      if (typeof pt.score === 'number') sum += pt.score;
+      else unknown += 1;
+    });
+    var cap = typeof grant.maxPoints === 'number' ? grant.maxPoints : null;
+    var capped = cap === null ? sum : Math.min(sum, cap);
+    return { sum: sum, capped: capped, cap: cap, unknown: unknown, count: count, achievable: points.some(function (p) { return typeof p.score === 'number'; }) };
+  }
+
+  /** 검색어·키워드 일치 점수 */
+  function keywordHit(grant, keywords) {
+    if (!keywords || !keywords.length) return { score: 55, matched: [] };
+    var hay = [grant.name, grant.summary, grant.category, grant.ministry, grant.agency]
+      .concat(grant.keywords || []).join(' ').toLowerCase();
+    var matched = [];
+    keywords.forEach(function (kw) {
+      var k = String(kw).trim().toLowerCase();
+      if (!k) return;
+      if (hay.indexOf(k) !== -1) matched.push(kw);
+    });
+    var denom = Math.max(1, Math.min(keywords.length, 3));
+    var score = clamp(Math.round(100 * matched.length / denom), 0, 100);
+    return { score: score, matched: matched };
+  }
+
+  /** 레이터 배치용 적합도 (0~100) */
+  function score(grant, profile, keywords, bookmarks, now) {
+    var ev = evaluate(grant, profile);
+    var ki = keywordHit(grant, keywords);
+    var dl = deadlineInfo(grant, now);
+    var elig = { ok: 100, cond: 72, warn: 50, no: 16 }[ev.level];
+    var urgency;
+    if (dl.kind === 'open') urgency = dl.dday <= 7 ? 100 : dl.dday <= 21 ? 88 : dl.dday <= 45 ? 70 : 55;
+    else if (dl.kind === 'rolling') urgency = 60;
+    else if (dl.kind === 'expected') urgency = 48;
+    else urgency = 20;
+    var fit = Math.round(0.55 * elig + 0.28 * ki.score + 0.17 * urgency);
+    var saved = !!(bookmarks && bookmarks[grant.id]);
+    if (saved) fit = Math.max(fit, 88);
+    var combined = Math.round(0.7 * fit + 0.3 * urgency);
+    return {
+      fit: fit, combined: combined, urgency: urgency, elig: elig,
+      level: ev.level, label: ev.label, saved: saved,
+      matchedKeywords: ki.matched
+    };
+  }
+
+  function hash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+
+  /**
+   * 원형 레이더 좌표.
+   * 적합도+마감임박도가 높을수록 중심에 가깝다.
+   * @param {Array<{id:string, combined:number}>} items
+   */
+  function radarPoints(items, cx, cy, rMax) {
+    var n = items.length || 1;
+    var sorted = items.slice().sort(function (a, b) {
+      if (b.combined !== a.combined) return b.combined - a.combined;
+      return String(a.id).localeCompare(String(b.id));
+    });
+    return sorted.map(function (item, i) {
+      var jitter = (hash(item.id) % 13) - 6; /* -6~+6도 */
+      var deg = -90 + (360 / n) * i + jitter / n;
+      var rad = (deg * Math.PI) / 180;
+      var norm = 0.14 + (1 - clamp(item.combined, 0, 100) / 100) * 0.82;
+      var r = rMax * norm;
+      return {
+        id: item.id,
+        angle: deg,
+        radius: r,
+        x: cx + Math.cos(rad) * r,
+        y: cy + Math.sin(rad) * r,
+        cos: Math.cos(rad),
+        sin: Math.sin(rad)
+      };
+    });
+  }
+
+  /** 서류 체크 진척 */
+  function docProgress(grant, docState) {
+    var docs = (grant && grant.documents) || [];
+    var set = docState || {};
+    var done = docs.filter(function (id) { return !!set[id]; }).length;
+    return { done: done, total: docs.length, pct: docs.length ? Math.round(100 * done / docs.length) : 0 };
+  }
+
+  /**
+   * 서류 준비 난이도 — 공고문에 없는 우리 자체 지표.
+   * 서류 종류 수 + 확인서·연구계획서 같은 발급 대기 서류를 가중한다.
+   */
+  function docDifficulty(grant) {
+    var docs = (grant && grant.documents) || [];
+    var heavy = ['startup-confirm', 'venture-confirm', 'research-plan', 'investment', 'export-perf'];
+    var extra = docs.filter(function (id) { return heavy.indexOf(id) !== -1; }).length * 0.8;
+    var score = docs.length + extra;
+    var level = score >= 8.6 ? '상' : score >= 6.4 ? '중' : '하';
+    var notes = [];
+    if (docs.indexOf('startup-confirm') !== -1) notes.push('창업기업확인서 발급(10영업일)');
+    if (docs.indexOf('research-plan') !== -1) notes.push('연구개발계획서 작성');
+    if (docs.indexOf('investment') !== -1) notes.push('투자 증빙');
+    return { level: level, count: docs.length, note: notes.join(' · '), score: Math.round(score * 10) / 10 };
+  }
+
+  /** 대면 평가 여부 한 줄 */
+  function evaluationLabel(grant) {
+    var e = (grant && grant.evaluation) || {};
+    if (e.inPerson === true) return '대면 발표·인터뷰';
+    if (e.inPerson === false) return '서면·심사 중심';
+    return '공고 확인';
+  }
+
+  /** 프로필 요약 문자열 */
+  function profileSummary(profile) {
+    var p = profile || {};
+    var bits = [];
+    bits.push(STAGE_LABEL[p.age] || '업력 미선택');
+    if (p.region === 'capital') bits.push('수도권');
+    else if (p.region === 'noncapital') bits.push('비수도권');
+    if (p.companyType === 'pre') bits.push('예비');
+    else if (p.companyType === 'sole') bits.push('개인사업자');
+    else if (p.companyType === 'corp') bits.push('법인');
+    var rev = revenueOf(p.revenue);
+    if (p.revenue && p.revenue !== 'none') bits.push('매출 ' + rev.label);
+    var certs = p.certs || [];
+    if (certs.indexOf('youth') !== -1) bits.push('청년');
+    if (certs.indexOf('venture') !== -1) bits.push('벤처');
+    return bits.join(' · ');
+  }
+
+  /** 필터·정렬 */
+  function visibleGrants(grants, profile, keywords, bookmarks, state, now) {
+    var q = (state.q || '').trim().toLowerCase();
+    var filter = state.filter || 'all';
+    var rows = grants.map(function (g) {
+      var ev = evaluate(g, profile);
+      var sc = score(g, profile, keywords, bookmarks, now);
+      var dl = deadlineInfo(g, now);
+      return { grant: g, ev: ev, sc: sc, dl: dl };
+    });
+    rows = rows.filter(function (row) {
+      var g = row.grant;
+      if (q) {
+        var hay = [g.name, g.summary, g.agency, g.category].concat(g.keywords || []).join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      if (filter === 'open') return row.dl.kind === 'open' || row.dl.kind === 'rolling';
+      if (filter === 'fit') return row.ev.level === 'ok' || row.ev.level === 'cond';
+      if (filter === 'saved') return !!bookmarks[g.id];
+      return true;
+    });
+    var sort = state.sort || 'fit';
+    rows.sort(function (a, b) {
+      if (sort === 'deadline') {
+        var da = a.dl.dday === null ? 9999 : a.dl.dday;
+        var db = b.dl.dday === null ? 9999 : b.dl.dday;
+        if (a.dl.kind === 'open' && b.dl.kind !== 'open') return -1;
+        if (b.dl.kind === 'open' && a.dl.kind !== 'open') return 1;
+        if (da !== db) return da - db;
+      }
+      if (sort === 'name') return a.grant.name.localeCompare(b.grant.name, 'ko');
+      if (b.sc.fit !== a.sc.fit) return b.sc.fit - a.sc.fit;
+      return a.grant.name.localeCompare(b.grant.name, 'ko');
+    });
+    return rows;
+  }
+
+  return {
+    STAGE_LABEL: STAGE_LABEL,
+    REVENUE: REVENUE,
+    EMPLOYEES: EMPLOYEES,
+    todayKST: todayKST,
+    dday: dday,
+    deadlineInfo: deadlineInfo,
+    stageText: stageText,
+    revenueOf: revenueOf,
+    evaluate: evaluate,
+    pointsTotal: pointsTotal,
+    keywordHit: keywordHit,
+    score: score,
+    radarPoints: radarPoints,
+    docProgress: docProgress,
+    docDifficulty: docDifficulty,
+    evaluationLabel: evaluationLabel,
+    profileSummary: profileSummary,
+    visibleGrants: visibleGrants,
+    hash: hash
+  };
+});

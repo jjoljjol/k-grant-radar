@@ -1,0 +1,1650 @@
+{
+  "meta": {
+    "title": "K-Grant Radar",
+    "version": "1.0.0",
+    "checkedAt": "2026-12-09",
+    "timezone": "Asia/Seoul",
+    "note": "2026년 공고문과 기관 안내를 기준으로 정리한 참고 데이터입니다. 사업별 자격·금액·일정은 매년 공고문에서 다시 확인해야 하며, 이 앱은 신청 자격을 확정하지 않습니다.",
+    "disclaimer": "본 서비스는 공고문을 읽기 쉽게 정리한 정보 도구입니다. 지원 가능 여부의 최종 판단은 주관기관의 요건검토 결과를 따릅니다.",
+    "author": "jjoljjol <jjoljjol@users.noreply.github.com>",
+    "brand": "AIorSI"
+  },
+  "stages": [
+    {
+      "id": "pre",
+      "label": "예비창업",
+      "desc": "사업자등록·법인설립 전",
+      "range": "0년"
+    },
+    {
+      "id": "lt3",
+      "label": "초기",
+      "desc": "창업 3년 이내",
+      "range": "0~3년"
+    },
+    {
+      "id": "lt7",
+      "label": "도약",
+      "desc": "창업 3년 초과 7년 이내",
+      "range": "3~7년"
+    },
+    {
+      "id": "gte7",
+      "label": "성숙",
+      "desc": "창업 7년 초과",
+      "range": "7년~"
+    }
+  ],
+  "pipeline": {
+    "note": "중소벤처기업부 창업사업화 지원사업은 단계별로 이어지지만, 같은 해에 두 사업을 동시에 수행할 수 없습니다. 아래 조합은 2026년 공고문에 명시된 동시수행 불가 목록을 요약한 것입니다.",
+    "concurrentBan": [
+      "예비창업패키지",
+      "초기창업패키지(일반형·딥테크 특화형·투자연계형)",
+      "창업도약패키지(일반형·딥테크 특화형·투자연계형)",
+      "창업중심대학",
+      "재도전성공패키지",
+      "청년창업사관학교·글로벌창업사관학교·딥테크창업사관학교",
+      "민관공동창업자발굴육성(TIPS·프리팁스·포스트팁스)",
+      "초격차 스타트업 프로젝트(DIPS·Global DIPS)"
+    ],
+    "rules": [
+      {
+        "title": "같은 해 창업사업화 2개 수행 불가",
+        "detail": "공고 기간이 겹쳐 2개 이상 선정되면 1개만 선택해야 합니다. 최초로 '협약체결확약서'를 낸 사업만 수행할 수 있고, 확약서를 내면 다른 사업의 선정 절차에서는 제외됩니다."
+      },
+      {
+        "title": "창업사업화 3회 제한",
+        "detail": "초기창업패키지·창업도약패키지·창업중심대학은 중소벤처기업부 창업사업화 지원사업에 총 3회 이상 선정되어 협약한 이력이 있으면 신청할 수 없습니다(중단·중도포기 포함)."
+      },
+      {
+        "title": "예비 → 초기 → 도약 순서",
+        "detail": "예비창업패키지는 예비창업자만, 초기창업패키지는 창업 3년 이내, 창업도약패키지는 3년 초과 7년 이내(신산업 10년)가 대상입니다. 같은 사업을 업력만 바꿔 다시 받는 구조가 아닙니다."
+      },
+      {
+        "title": "수출바우처는 부처 하나만",
+        "detail": "중기부(중진공)와 산업통상부(KOTRA) 수출바우처는 같은 누리집에서 신청하지만 한 부처 공고만 골라야 하고, 다른 부처 수출바우처와 중복 지원되지 않습니다."
+      },
+      {
+        "title": "혁신바우처 5회 제한",
+        "detail": "중소기업 혁신바우처를 총 5회 이상 지원받은 기업은 신청할 수 없고, 같은 해에 이미 선정된 기업도 제외됩니다. 타 정부지원사업과 과업 내용이 겹쳐도 신청할 수 없습니다."
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "tax-national",
+      "name": "국세 납세증명서(국세완납증명)",
+      "where": "홈택스 · 정부24",
+      "url": "https://www.hometax.go.kr",
+      "validity": "발급일부터 30일",
+      "note": "국세징수법 시행령 제96조. 발급일 현재 고지된 국세가 있으면 그 납부기한까지로 단축될 수 있습니다."
+    },
+    {
+      "id": "tax-local",
+      "name": "지방세 납세증명서",
+      "where": "위택스 · 정부24",
+      "url": "https://www.wetax.go.kr",
+      "validity": "발급일부터 30일",
+      "note": "국세와 별도 서류입니다. 공고가 '국세·지방세 완납증명'을 요구하면 두 장을 각각 발급합니다."
+    },
+    {
+      "id": "sme-confirm",
+      "name": "중소기업확인서(소기업·소상공인 포함)",
+      "where": "중소기업현황정보시스템",
+      "url": "https://sminfo.mss.go.kr",
+      "validity": "직전 사업연도 말일+3개월 ~ 1년 (2026년분: 2026.4.1~2027.3.31)",
+      "note": "매년 새로 발급합니다. 데이터바우처처럼 '신청 마감일까지 유효한 발급 이력'을 요구하는 사업이 있습니다."
+    },
+    {
+      "id": "startup-confirm",
+      "name": "창업기업확인서",
+      "where": "창업기업확인시스템(K-Startup)",
+      "url": "https://cert.k-startup.go.kr",
+      "validity": "3년 (업력 7년까지)",
+      "note": "처리기한 10일(영업일). 초기·도약·창업중심대학은 서류평가 통과 후 제출을 요청하므로 미리 발급해 두면 안전합니다."
+    },
+    {
+      "id": "venture-confirm",
+      "name": "벤처기업확인서",
+      "where": "벤처확인종합관리시스템",
+      "url": "https://www.smes.go.kr/venturein",
+      "validity": "3년",
+      "note": "수수료가 있고, 투자유형 30일·연구개발/혁신성장유형 45일 이내 처리. 만료 6개월 전부터 재확인 신청이 가능합니다."
+    },
+    {
+      "id": "financials",
+      "name": "표준재무제표증명(최근 3개년)",
+      "where": "홈택스",
+      "url": "https://www.hometax.go.kr",
+      "validity": "공고에서 정한 기준연도",
+      "note": "매출 구간과 지원 비율(혁신바우처 등)을 가르는 핵심 서류입니다."
+    },
+    {
+      "id": "vat",
+      "name": "부가가치세 과세표준증명",
+      "where": "홈택스",
+      "url": "https://www.hometax.go.kr",
+      "validity": "공고에서 정한 기준연도",
+      "note": "재무제표를 제출할 수 없는 간편장부·단순경비율 기업이 매출 증빙으로 씁니다."
+    },
+    {
+      "id": "biz-reg",
+      "name": "사업자등록증명",
+      "where": "홈택스 · 정부24",
+      "url": "https://www.gov.kr",
+      "validity": "발급일 기준",
+      "note": "업력(개업연월일)과 업종 코드(제조업 C 여부)를 함께 확인합니다."
+    },
+    {
+      "id": "corp-reg",
+      "name": "법인등기사항전부증명서",
+      "where": "인터넷등기소",
+      "url": "https://www.iros.go.kr",
+      "validity": "발급일 기준",
+      "note": "법인의 업력은 회사성립연월일로 판단합니다."
+    },
+    {
+      "id": "insurance",
+      "name": "4대보험 사업장 가입자명부",
+      "where": "4대보험 정보연계센터",
+      "url": "https://www.4insure.or.kr",
+      "validity": "발급일 기준(공고별 상이)",
+      "note": "고용 인원과 고용 증가율(신성장 분야) 확인에 쓰입니다."
+    },
+    {
+      "id": "closed",
+      "name": "폐업사실증명",
+      "where": "홈택스 · 정부24",
+      "url": "https://www.hometax.go.kr",
+      "validity": "발급일 기준",
+      "note": "재도전성공패키지·청년창업사관학교(경험창업자)는 폐업 이력 증빙이 필수입니다."
+    },
+    {
+      "id": "resident",
+      "name": "주민등록등본",
+      "where": "정부24",
+      "url": "https://www.gov.kr",
+      "validity": "발급일 기준",
+      "note": "청년창업사관학교·창업중심대학은 주소지로 신청 권역을 판정합니다."
+    },
+    {
+      "id": "id-card",
+      "name": "신분증 사본 · (해당 시) 공동대표 동의서",
+      "where": "본인 준비",
+      "url": "",
+      "validity": "-",
+      "note": "공동대표·각자대표 기업은 대표자 전원이 자격을 충족해야 하고 전원 서류를 냅니다."
+    },
+    {
+      "id": "business-plan",
+      "name": "사업계획서(공고 첨부 양식)",
+      "where": "공고문 첨부파일",
+      "url": "https://www.k-startup.go.kr",
+      "validity": "-",
+      "note": "공고에 첨부된 양식을 쓰지 않으면 평가대상에서 제외됩니다. 앱은 작성 대행을 하지 않고, 준비물만 체크합니다."
+    },
+    {
+      "id": "research-plan",
+      "name": "연구개발계획서",
+      "where": "IRIS(범부처통합연구지원시스템)",
+      "url": "https://www.iris.go.kr",
+      "validity": "-",
+      "note": "접수마감일 18시까지 IRIS 제출이 완료되어야 평가대상에 포함됩니다."
+    },
+    {
+      "id": "investment",
+      "name": "투자계약서 · 주주명부 · 입금증",
+      "where": "본인 보관",
+      "url": "",
+      "validity": "-",
+      "note": "TIPS는 운영사 추천과 선투자 사실이 전제입니다."
+    },
+    {
+      "id": "export-perf",
+      "name": "수출실적증명서",
+      "where": "한국무역협회",
+      "url": "https://www.kita.net",
+      "validity": "공고에서 정한 기준연도",
+      "note": "수출바우처는 전년도 수출액 구간으로 트랙과 한도가 갈립니다."
+    },
+    {
+      "id": "credit-consent",
+      "name": "신용정보 조회 및 정보제공 동의서",
+      "where": "접수 시스템에서 온라인 동의",
+      "url": "",
+      "validity": "-",
+      "note": "혁신바우처 등은 플랫폼에서 온라인으로 동의합니다."
+    },
+    {
+      "id": "factory-reg",
+      "name": "(해당 시) 공장등록증 · 조정후수입금액명세서",
+      "where": "지자체 · 홈택스",
+      "url": "",
+      "validity": "공고에서 정한 기준연도",
+      "note": "제조업 여부와 매출 구간을 확인하는 보조 서류입니다."
+    }
+  ],
+  "grants": [
+    {
+      "id": "pre-startup-package",
+      "name": "예비창업패키지",
+      "agency": "창업진흥원",
+      "ministry": "중소벤처기업부",
+      "category": "창업사업화",
+      "summary": "혁신적인 기술과 사업모델을 가진 예비창업자에게 사업화 자금과 창업 프로그램을 지원합니다. 사업자등록 전 단계에서 쓸 수 있는 대표 사업입니다.",
+      "support": {
+        "type": "사업화 자금",
+        "amount": "평균 4,000만원",
+        "detail": "1단계 2,000만원 + 중간평가 후 2단계 50% 내외 추가. 시제품 제작·지재권·마케팅 등에 사용",
+        "selfFunding": "정부지원 100% (자기부담 없음)"
+      },
+      "scale": "300명 내외(일반 110 · 여성 70 · 소셜벤처 70 · 사내벤처 50팀)",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-03-06",
+        "deadline": "2026-03-26T18:00:00+09:00",
+        "label": "2026년 2차 모집 마감",
+        "nextWindow": "2027년 2~3월 공고 예상",
+        "nextBasis": "2026년 1차 2.27 공고 · 2차 3.6~3.26 접수",
+        "basis": "중소벤처기업부 공고 제2026-207호"
+      },
+      "rules": {
+        "age": [
+          "pre"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "pre"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": true,
+        "excludesTaxDelinquent": true,
+        "excludesRentalOnly": true,
+        "conditional": [
+          "공고일 기준 사업자등록·법인등기이 없어야 합니다(2026년 2차 기준일 1.22, 1.23 이후 등록은 신청 가능).",
+          "부동산임대업만 영위하는 개인사업자는 협약종료 2개월 전까지 이종업종 법인 창업이 가능한 경우에만 예외로 인정됩니다."
+        ]
+      },
+      "exclusions": [
+        "채무불이행 규제 중이거나 국세·지방세 체납 중인 자",
+        "창업진흥원 환수금 반환이 끝나지 않은 자",
+        "일반유흥주점업(56211)·무도유흥주점업(56212)·카지노(91242)·기타 사행시설(91249) 등 창업제외 업종",
+        "예비창업패키지·초기창업패키지·창업도약패키지 사업화지원·청년창업사관학교·창업중심대학 등에 선정되어 협약한 이력(중단·포기 포함)",
+        "2026년 중앙정부·공공기관 창업사업화 지원사업 수행 중",
+        "고용노동부 체불사업주 명단 공개 대상자, 보조금법 수행배제 대상자"
+      ],
+      "notes": [
+        "예비창업패키지 수혜 후 '최우수' 성과평가를 받고 만 39세 이하이면 다시 신청할 수 없습니다.",
+        "사업계획서 중복률 검토에서 동일·유사 아이템으로 걸리면 탈락할 수 있고, 표절·도용 시 3년 참여제한과 환수 대상이 됩니다."
+      ],
+      "points": [],
+      "pointsNote": "2026년 공고에는 별도 가점 항목이 없습니다. 대신 여성·소셜벤처·사내벤처는 별도 특화분야로 모집합니다.",
+      "documents": [
+        "business-plan",
+        "id-card",
+        "credit-consent"
+      ],
+      "keywords": [
+        "창업",
+        "예비창업",
+        "사업화",
+        "아이디어",
+        "MVP"
+      ],
+      "related": [
+        "early-startup-package"
+      ],
+      "sources": [
+        {
+          "title": "2026 예비창업패키지 수정 모집공고(2차), 중기부 공고 제2026-207호",
+          "url": "https://www.k-startup.go.kr/afile/fileDownload/1j9Ln"
+        },
+        {
+          "title": "정부24 보조금24 — 예비창업패키지",
+          "url": "https://www.gov.kr/portal/rcvfvrSvc/dtlEx/999000000074"
+        }
+      ],
+      "evaluation": {
+        "stages": [
+          "서류평가",
+          "인큐베이팅",
+          "발표평가"
+        ],
+        "inPerson": true,
+        "note": "발표 및 질의응답(2026년 공고)"
+      }
+    },
+    {
+      "id": "early-startup-package",
+      "name": "초기창업패키지 (일반형)",
+      "agency": "창업진흥원",
+      "ministry": "중소벤처기업부",
+      "category": "창업사업화",
+      "summary": "창업 3년 이내 기업의 사업 안정화와 성장을 위해 사업화 자금 최대 1억원과 창업 프로그램을 지원합니다.",
+      "support": {
+        "type": "사업화 자금",
+        "amount": "최대 1억원",
+        "detail": "400개사 내외, 협약기간 10개월(2026년 4월~2027년 1월)",
+        "selfFunding": "총사업비의 정부지원 70% 이하 + 자기부담 30% 이상(현금 10%·현물 20%)"
+      },
+      "scale": "400개사(일반형) · 딥테크 특화형 100개사 · 투자연계형 68개사",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-01-23",
+        "deadline": "2026-02-13T16:00:00+09:00",
+        "label": "2026년 모집 마감",
+        "nextWindow": "2027년 1월 공고·2월 접수 예상",
+        "nextBasis": "2026년 1.23 공고 · 2.13 접수 마감",
+        "basis": "중소벤처기업부 공고 제2026-38호"
+      },
+      "rules": {
+        "age": [
+          "lt3"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": 3,
+        "blocksConcurrent": true,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "모집공고일 기준 창업 3년 이내여야 합니다(2026년 기준 2023.1.23~2026.1.22 개업·설립).",
+          "본점 소재지 권역의 주관기관 1곳만 선택할 수 있습니다.",
+          "지자체 지원사업은 협약기간과 관계없이 신청할 수 있지만, 같은 해 중앙부처 창업사업화 사업은 수행 중이면 제외됩니다."
+        ]
+      },
+      "exclusions": [
+        "금융기관 채무불이행·국세·지방세 체납",
+        "창업진흥원 환수금 미종결",
+        "창업제외 업종(유흥주점·카지노·사행시설 등)",
+        "중소벤처기업부 창업사업화 지원사업에 총 3회 이상 선정되어 협약한 이력(중단·중도포기 포함)",
+        "예비창업패키지·창업도약패키지 사업화지원 등 공고 붙임4-2 사업 선정 이력",
+        "2026년 창업사업화 지원사업 수행 중, 휴·폐업 중인 기업, 체불사업주"
+      ],
+      "notes": [
+        "서류평가 통과 후 '창업기업확인서'를 요청합니다. 발급에 약 3주가 걸릴 수 있어 미리 준비하는 편이 안전합니다.",
+        "일반형·딥테크 특화형·투자연계형에 중복 신청은 가능하지만 수행은 1개 유형만 가능합니다."
+      ],
+      "points": [
+        {
+          "id": "ces-innovation",
+          "label": "2026년 CES 혁신상 수상(K-스타트업 통합관 참가)",
+          "score": 2
+        },
+        {
+          "id": "opendata-ai",
+          "label": "2025년 중기부 OpenData X AI 챌린지 본선 진출",
+          "score": 2
+        },
+        {
+          "id": "kbeauty",
+          "label": "2025년 K-뷰티 크리에이터 챌린지 우수기업",
+          "score": 2
+        },
+        {
+          "id": "climate-tech",
+          "label": "기후테크 분야 창업기업(탄소중립위 5개 유형)",
+          "score": 1
+        }
+      ],
+      "maxPoints": 3,
+      "pointsNote": "가점은 최대 3점까지 반영됩니다. 서류평가 면제 대상(BI·1인창조기업지원센터·중장년기술창업센터 우수기관 추천, CES 최고혁신상, 도전! K-스타트업 왕중왕전 진출, 예비창업패키지·재도전성공패키지 '최우수' 등)은 별도 확인이 필요합니다.",
+      "documents": [
+        "business-plan",
+        "id-card",
+        "biz-reg",
+        "startup-confirm",
+        "credit-consent"
+      ],
+      "keywords": [
+        "초기창업",
+        "창업",
+        "사업화",
+        "스케일업"
+      ],
+      "related": [
+        "pre-startup-package",
+        "growth-package"
+      ],
+      "sources": [
+        {
+          "title": "2026년도 초기창업패키지(일반형) 창업기업 모집공고, 중기부 공고 제2026-38호",
+          "url": "https://www.cku.ac.kr/bbs/startup/1136/149077/download.do"
+        },
+        {
+          "title": "중소벤처기업부 사업공고 — 2026년도 초기창업패키지(일반형)",
+          "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?bcIdx=1065015&cbIdx=310"
+        }
+      ],
+      "evaluation": {
+        "stages": [
+          "서류평가",
+          "심층인터뷰",
+          "발표평가"
+        ],
+        "inPerson": true,
+        "note": "심층 인터뷰 30분 내외, 현장 참석 원칙"
+      }
+    },
+    {
+      "id": "growth-package",
+      "name": "창업도약패키지 (일반형)",
+      "agency": "창업진흥원",
+      "ministry": "중소벤처기업부",
+      "category": "창업사업화",
+      "summary": "창업 3년 초과 7년 이내 도약기 기업의 비즈니스 모델 혁신과 제품·서비스 고도화를 지원합니다. 신산업 분야는 10년 이내까지 인정됩니다.",
+      "support": {
+        "type": "사업화 자금",
+        "amount": "평균 1억 2,000만원 · 최대 2억원",
+        "detail": "300개사 내외, 협약기간 10개월 내외",
+        "selfFunding": "공고문 기준 자기부담 확인 필요"
+      },
+      "scale": "300개사(일반형) · 딥테크 특화형 75개사 · 투자연계형 50개사",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-01-23",
+        "deadline": "2026-02-13T16:00:00+09:00",
+        "label": "2026년 모집 마감",
+        "nextWindow": "2027년 1월 공고·2월 접수 예상",
+        "nextBasis": "2026년 1.23 공고 · 2.13 접수 마감",
+        "basis": "중소벤처기업부 공고 제2026-39호"
+      },
+      "rules": {
+        "age": [
+          "lt7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": 3,
+        "blocksConcurrent": true,
+        "excludesTaxDelinquent": true,
+        "newIndustryAge": 10,
+        "conditional": [
+          "모집공고일 기준 창업 3년 초과 7년 이내여야 합니다(2026년 기준 2019.1.23~2023.1.22 창업, 신산업은 2016.1.23~).",
+          "업력이 모자라도 초기창업패키지·재도전성공패키지·창업중심대학(초기) 참여기업은 고용 10인 이상·매출 20억 이상·누적투자 3억 이상 중 1개를 충족하면 패스트트랙으로 신청할 수 있습니다."
+        ]
+      },
+      "exclusions": [
+        "창업도약패키지 사업화지원 선정 이력(2021~2022년 대기업 협업 프로그램 포함)",
+        "창업중심대학 도약기 창업기업 선정 이력",
+        "중소벤처기업부 창업사업화 지원사업 3회 이상 협약 이력",
+        "2026년 창업사업화 지원사업 수행 중, 휴·폐업, 체납·채무불이행, 체불사업주"
+      ],
+      "notes": [
+        "패스트트랙 증빙으로 4대보험 사업장 가입이력·가입자명부, 재무제표(손익계산서)·부가세과세표준증명, 투자계약서·주주명부·입금증을 씁니다."
+      ],
+      "points": [],
+      "pointsNote": "2026년 공고문에서 가점 점수를 확인하지 못했습니다. 공고문 '평가지표'의 가점 항목을 직접 확인하세요.",
+      "documents": [
+        "business-plan",
+        "biz-reg",
+        "startup-confirm",
+        "insurance",
+        "financials",
+        "investment"
+      ],
+      "keywords": [
+        "도약",
+        "스케일업",
+        "사업화",
+        "투자"
+      ],
+      "related": [
+        "early-startup-package"
+      ],
+      "sources": [
+        {
+          "title": "2026년도 창업도약패키지(일반형) 창업기업 모집공고, 중기부 공고 제2026-39호",
+          "url": "https://www.k-startup.go.kr/afile/fileDownload/LGiLn"
+        },
+        {
+          "title": "중소벤처기업부 사업공고 — 2026년 창업도약패키지(일반형)",
+          "url": "https://mss.go.kr/site/smba/ex/bbs/View.do?bcIdx=1065016&cbIdx=310"
+        }
+      ],
+      "evaluation": {
+        "stages": [],
+        "inPerson": null,
+        "note": "2026년 공고 평가지표 확인 필요"
+      }
+    },
+    {
+      "id": "startup-university",
+      "name": "창업중심대학 (지역기반)",
+      "agency": "창업진흥원 · 권역별 창업중심대학",
+      "ministry": "중소벤처기업부",
+      "category": "창업사업화",
+      "summary": "지역의 (예비)창업기업을 권역 내 창업중심대학이 사업화 자금과 프로그램으로 지원합니다. 주소지·사업장 소재지로 신청 대학이 정해집니다.",
+      "support": {
+        "type": "사업화 자금",
+        "amount": "평균 5,000만원 · 최대 1억원",
+        "detail": "535개사 내외(대학별 48개사), 협약 8개월",
+        "selfFunding": "정부지원 70% 이하 + 자기부담 30% 이상(예비창업자는 정부지원 100% 가능)"
+      },
+      "scale": "535개사 · 청년(만 39세 이하) 60% 우선 선정",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-03-03",
+        "deadline": "2026-03-23T16:00:00+09:00",
+        "label": "2026년 모집 마감",
+        "nextWindow": "2027년 3월 공고 예상",
+        "nextBasis": "2026년 3.3 공고 · 3.23 접수 마감",
+        "basis": "중소벤처기업부 공고 제2026-135호"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "pre",
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": 3,
+        "blocksConcurrent": true,
+        "excludesTaxDelinquent": true,
+        "excludesRentalOnly": true,
+        "conditional": [
+          "예비창업자는 주민등록 주소지, 창업기업은 본점 소재지가 속한 권역의 대학으로만 신청할 수 있습니다(타 권역은 탈락).",
+          "'대학발' 유형은 대학 소속·보육·기술이전·지분투자 관계가 있어야 하므로, 해당하지 않으면 '지역기반'으로 신청합니다.",
+          "지역기반과 대학발 중 1개 유형만 신청할 수 있습니다."
+        ]
+      },
+      "exclusions": [
+        "창업중심대학·예비창업패키지·초기창업패키지·창업도약패키지 등 협약이력 합산 3회 이상",
+        "2026년 창업사업화 지원사업 수행 중",
+        "체납·채무불이행·휴폐업·체불사업주·참여제한"
+      ],
+      "notes": [
+        "가점은 최대 2점입니다. 폐업 이력이 있는 청년 예비재창업자 또는 7년 이내 재창업한 청년 창업기업, 린스타트업 프로그램 우수자, 전년도 최우수 판정기업이 대상입니다."
+      ],
+      "points": [
+        {
+          "id": "youth-restart",
+          "label": "폐업 이력 보유 청년 예비재창업자 또는 7년 이내 재창업 청년기업(만 39세 이하)",
+          "score": 2
+        },
+        {
+          "id": "lean-startup",
+          "label": "2025년 창업중심대학 린스타트업 프로그램 우수자",
+          "score": 2
+        },
+        {
+          "id": "best-last-year",
+          "label": "2025년 창업중심대학 지원사업 최우수 판정기업",
+          "score": 2
+        }
+      ],
+      "maxPoints": 2,
+      "pointsNote": "가점은 최대 2점입니다. 폐업 이력 가점은 폐업사실증명원·총사업자등록내역으로 증빙합니다.",
+      "documents": [
+        "business-plan",
+        "biz-reg",
+        "resident",
+        "id-card",
+        "credit-consent"
+      ],
+      "keywords": [
+        "지역",
+        "대학",
+        "창업",
+        "예비창업",
+        "초기창업"
+      ],
+      "related": [
+        "pre-startup-package",
+        "early-startup-package"
+      ],
+      "sources": [
+        {
+          "title": "2026년도 창업중심대학 지역기반 (예비)창업기업 모집공고, 중기부 공고 제2026-135호",
+          "url": "https://startuphub.jnu.ac.kr/bbs/startuphub/3636/830948/download.do"
+        },
+        {
+          "title": "기업마당 — 2026년 창업중심대학 지역기반 모집 공고",
+          "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000119067"
+        }
+      ],
+      "evaluation": {
+        "stages": [],
+        "inPerson": null,
+        "note": "대학별 프로그램·평가 방식 상이"
+      }
+    },
+    {
+      "id": "restart-package",
+      "name": "재도전성공패키지",
+      "agency": "창업진흥원",
+      "ministry": "중소벤처기업부",
+      "category": "창업사업화",
+      "summary": "성실하게 실패한 창업자에게 사업화 자금과 심리치유·실패원인분석·멘토링·투자연계를 묶어 지원합니다.",
+      "support": {
+        "type": "사업화 자금",
+        "amount": "평균 6,700만원 · 최대 1억원",
+        "detail": "185개사(명) 내외, 협약 7개월. 정부지원 75% 이하 + 자기부담 25% 이상(현금 5% 이상)",
+        "selfFunding": "자기부담 25% 이상(현금 5% + 현물 20% 이하)"
+      },
+      "scale": "185개사(명) · 청년 40% 내외, 예비~재창업 3년 이내 80% 내외 우선",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-02-11",
+        "deadline": "2026-03-04T16:00:00+09:00",
+        "label": "2026년 모집 마감",
+        "nextWindow": "2026년 12월 공고·2027년 1~2월 접수 예상",
+        "nextBasis": "2026년 2.10 공고 · 3.4 접수 마감",
+        "basis": "중소벤처기업부 공고 제2026-87호"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "pre",
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": true,
+        "excludesTaxDelinquent": true,
+        "excludesRentalOnly": true,
+        "conditional": [
+          "예비재창업자는 공고 직전일까지 폐업을 완료하고 협약종료 1개월 전까지 재창업이 가능해야 합니다.",
+          "재창업기업은 폐업 후 새로 설립해 7년이 지나지 않아야 합니다(2026년 기준 2019.2.10 이후 재창업).",
+          "포괄양도양수로 개인사업자를 법인으로 전환한 경우는 폐업·재창업으로 인정되지 않습니다.",
+          "중소벤처기업진흥공단의 '성실경영 평가'를 통과해야 합니다."
+        ]
+      },
+      "exclusions": [
+        "재도전성공패키지 선정 이력(중단·포기 포함)",
+        "2026년 창업사업화 지원사업 수행 중",
+        "체납·채무불이행·휴업·체불사업주·참여제한"
+      ],
+      "notes": [
+        "2025년까지 운영한 IP전략형은 2026년부터 폐지되어 일반형만 모집합니다.",
+        "서류평가 가점에 청년, 노란우산공제 가입, 과거 3년 이상 업력 이력 항목이 있으나 2026년 공고문에서 항목별 배점은 확인하지 못했습니다."
+      ],
+      "points": [
+        {
+          "id": "youth",
+          "label": "청년(공고일 기준 만 39세 이하)",
+          "score": null
+        },
+        {
+          "id": "noran",
+          "label": "노란우산공제 가입자",
+          "score": null
+        },
+        {
+          "id": "career3",
+          "label": "과거 3년 이상 업력의 중소기업 영위 이력 보유",
+          "score": null
+        }
+      ],
+      "maxPoints": null,
+      "pointsNote": "항목별 배점이 공고문 요약에서 확인되지 않아 점수 대신 항목만 표시합니다. 공고문 원문의 서류평가 가점표를 확인하세요.",
+      "documents": [
+        "business-plan",
+        "closed",
+        "biz-reg",
+        "financials",
+        "insurance",
+        "id-card"
+      ],
+      "keywords": [
+        "재창업",
+        "재도전",
+        "폐업",
+        "실패"
+      ],
+      "related": [
+        "early-startup-package"
+      ],
+      "sources": [
+        {
+          "title": "2026년도 재도전성공패키지 예비재창업자 및 재창업기업 모집공고, 중기부 공고 제2026-87호",
+          "url": "https://www.k-startup.go.kr/afile/fileDownload/3QjLn"
+        },
+        {
+          "title": "중소벤처24 — 재도전성공패키지 지원사업",
+          "url": "https://portal.smes.go.kr/home/plcy/reprt/sprt/ST_000000000001623"
+        }
+      ],
+      "evaluation": {
+        "stages": [],
+        "inPerson": null,
+        "note": "공고문 선정평가 절차 확인 필요"
+      }
+    },
+    {
+      "id": "youth-academy",
+      "name": "청년창업사관학교 (창업성공패키지)",
+      "short": "청년창업사관학교",
+      "agency": "중소벤처기업진흥공단",
+      "ministry": "중소벤처기업부",
+      "category": "창업사업화",
+      "summary": "만 39세 이하 청년 창업자에게 사업화 자금 최대 1억원과 창업공간·교육·기술지원·투자연계를 패키지로 지원합니다. 전업 과정입니다.",
+      "support": {
+        "type": "사업화 자금 + 창업공간",
+        "amount": "평균 7,000만원 · 최대 1억원",
+        "detail": "650개사(지역특화형 435 · 투자형 215), 협약 9개월",
+        "selfFunding": "정부지원 70% 이하 + 자기부담 30% 이상(현금 10% + 현물 20% 이하)"
+      },
+      "scale": "650개사 내외 · 1곳만 신청 가능",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-01-30",
+        "deadline": "2026-02-13T16:00:00+09:00",
+        "label": "2026년 모집 마감",
+        "nextWindow": "2027년 1월 말 공고 예상",
+        "nextBasis": "2026년 1.30 공고 · 2.13 접수 마감",
+        "basis": "중소벤처기업부 공고 제2026-60호"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "pre",
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": true,
+        "maxGrantHistory": null,
+        "blocksConcurrent": true,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "만 39세 이하이면서 창업 3년 이내 대표자여야 합니다(2026년 기준 1986.1.31 이후 출생, 2023.1.30 이후 창업).",
+          "경험창업자(재창업·성장경험·정책경험)는 만 39세 이하·창업 7년 이내까지 신청할 수 있습니다.",
+          "주민등록 주소지 권역의 청년창업사관학교 1곳에만 신청할 수 있습니다.",
+          "법인 대표자는 실질경영주(최대주주)여야 하고, 선정 후 전업으로 참여해야 합니다."
+        ]
+      },
+      "exclusions": [
+        "지원제외 업종 영위(공고 참고4)",
+        "공고 '신청제외 대상'(참고3) 해당자",
+        "창업사업화 지원사업 수행 중(중복수혜 제한)"
+      ],
+      "notes": [
+        "사업비는 대표자에게 지급되지 않고 거래처에 직접 지급됩니다. 부가세 등 사후환급 항목은 지원 대상이 아닙니다.",
+        "예비창업자는 합격 후 협약일 전까지 사업자등록을 완료해야 합니다."
+      ],
+      "points": [],
+      "pointsNote": "중점 모집분야(초격차·신산업, 지역주력산업, 뷰티, 실험실 창업, 경험창업자)는 선발 시 우대하지만 점수화된 가점표는 확인하지 못했습니다.",
+      "documents": [
+        "business-plan",
+        "biz-reg",
+        "startup-confirm",
+        "resident",
+        "closed",
+        "insurance"
+      ],
+      "keywords": [
+        "청년",
+        "창업",
+        "사무공간",
+        "초기창업"
+      ],
+      "related": [
+        "early-startup-package"
+      ],
+      "sources": [
+        {
+          "title": "2026년도 창업성공패키지[청년창업사관학교] 기본과정 입교생 모집공고, 중기부 공고 제2026-60호",
+          "url": "https://dreamstartup.co.kr/media/bizSupport/file/27523b86/1._2026%EB%85%84_%EC%B0%BD%EC%97%85%EC%84%B1%EA%B3%B5%ED%8C%A8%ED%82%A4%EC%A7%80_%EC%B0%BD%EC%97%85%EC%82%AC%EA%B4%80%ED%95%99%EA%B5%90_%EA%B8%B0%EB%B3%B8%EA%B3%BC%EC%A0%95_%EC%9E%85%EA%B5%90%EC%83%9D_%EB%AA%A8%EC%A7%91%EA%B3%B5%EA%B3%A0.pdf"
+        },
+        {
+          "title": "중소벤처기업부 사업공고 — 2026년도 청년창업사관학교 기본과정",
+          "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?bcIdx=1065207&cbIdx=310"
+        }
+      ],
+      "evaluation": {
+        "stages": [
+          "선정평가",
+          "협약"
+        ],
+        "inPerson": null,
+        "note": "입교 후 전업 과정, 중간평가로 사업비 차등"
+      }
+    },
+    {
+      "id": "didimdol-rd",
+      "name": "디딤돌 R&D (창업성장기술개발)",
+      "short": "디딤돌 R&D",
+      "agency": "중소기업기술정보진흥원",
+      "ministry": "중소벤처기업부",
+      "category": "R&D",
+      "summary": "창업 초기 중소기업의 기술개발을 지원합니다. 중기부 R&D를 처음 수행하는 기업용 '첫걸음'과 전략기술·글로벌·연계지원 과제로 나뉩니다.",
+      "support": {
+        "type": "R&D 자금",
+        "amount": "과제별 상이",
+        "detail": "업력 7년 이하·매출 20억원 미만 중소기업 대상. 첫걸음은 중기부 R&D 첫 수행 기업",
+        "selfFunding": "과제별 공고 확인"
+      },
+      "scale": "2026년 3차 공고 기준 100억원 규모(도약_글로벌 R&D)",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-04-09",
+        "deadline": "2026-04-29T18:00:00+09:00",
+        "label": "2026년 3차 접수 마감",
+        "nextWindow": "2027년 1차는 2026년 12월 말 공고·2027년 1월 접수 예상",
+        "nextBasis": "2026년 1차(첫걸음)는 2025.12.23 공고 · 2026.1.6~1.23 접수",
+        "basis": "중소벤처기업부 공고 제2026-214호"
+      },
+      "rules": {
+        "age": [
+          "lt3",
+          "lt7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": 20,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": false,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "업력 7년 이하이고 직전 매출액 20억원 미만이어야 합니다.",
+          "'첫걸음' 과제는 중소벤처기업부 R&D를 처음 수행하는 기업만 신청할 수 있습니다.",
+          "지역 첫걸음(서울·경기지방청 R&D 등)은 본사 소재지가 해당 지역이어야 합니다.",
+          "접수마감일 18시까지 IRIS 제출이 완료되어야 평가대상에 포함됩니다."
+        ]
+      },
+      "exclusions": [
+        "국가 R&D 참여제한·체납·채무불이행",
+        "과제별 지원 제외사항(공고 [붙임1-1]) 해당"
+      ],
+      "notes": [
+        "IRIS에서 온라인 접수하며, 연구개발계획서와 제출서식을 과제별로 확인해야 합니다.",
+        "매출 20억원 기준은 직전 연도 결산 기준으로 판단합니다."
+      ],
+      "points": [],
+      "pointsNote": "R&D 과제는 가점보다 기술성·사업성 평가 비중이 큽니다. 가점 항목은 과제별 공고문을 확인하세요.",
+      "documents": [
+        "research-plan",
+        "biz-reg",
+        "sme-confirm",
+        "financials",
+        "insurance",
+        "tax-national"
+      ],
+      "keywords": [
+        "R&D",
+        "기술개발",
+        "바이오",
+        "AI",
+        "소재"
+      ],
+      "related": [
+        "tips"
+      ],
+      "sources": [
+        {
+          "title": "IRIS — 2026년도 창업성장기술개발사업 디딤돌(도약_전략기술 R&D) 제3차 시행계획 공고",
+          "url": "https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=020358"
+        },
+        {
+          "title": "IRIS — 2026년도 디딤돌(첫걸음_서울지방청 R&D) 제1차 시행계획 공고",
+          "url": "https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=017202&ancmPrg=ancmIng"
+        }
+      ],
+      "evaluation": {
+        "stages": [
+          "연구개발계획서 평가"
+        ],
+        "inPerson": null,
+        "note": "IRIS 접수 후 전문기관 평가"
+      }
+    },
+    {
+      "id": "tips",
+      "name": "TIPS (민관공동창업자발굴육성)",
+      "agency": "창업진흥원 · 한국엔젤투자협회 · TIPS 운영사",
+      "ministry": "중소벤처기업부",
+      "category": "투자연계 R&D",
+      "summary": "민간 투자사(운영사)가 먼저 투자·보육·추천한 창업기업에 정부 R&D와 사업화 자금을 매칭합니다. 운영사 추천 없이는 신청할 수 없습니다.",
+      "support": {
+        "type": "R&D + 사업화",
+        "amount": "R&D 일반 최대 8억원 · 딥테크 최대 15억원 · 비R&D 연계 최대 3억원",
+        "detail": "2026년 공고 요약 기준. R&D 수행 후 사업화·해외마케팅 연계 과제 별도",
+        "selfFunding": "과제별 공고 확인"
+      },
+      "scale": "2026년 860개사 규모(예산 1,237억원)",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-05-11",
+        "deadline": "2026-10-14T18:00:00+09:00",
+        "label": "2026년 수시 접수 종료",
+        "nextWindow": "2027년 3월 공고·수시 접수 예상",
+        "nextBasis": "2026년 3.19 수정공고 · 5.11~10.14 접수",
+        "basis": "중소벤처기업부 공고 제2026-188호"
+      },
+      "rules": {
+        "age": [
+          "lt3",
+          "lt7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": true,
+        "excludesTaxDelinquent": true,
+        "newIndustryAge": 10,
+        "recommendation": "TIPS 운영사(투자사)의 추천과 선투자가 있어야 접수할 수 있습니다.",
+        "conditional": [
+          "국내외 투자사(운영사)로부터 투자·추천을 받아야 신청할 수 있습니다.",
+          "업력 7년 이내 창업기업이 대상이며, 신산업 분야는 10년 이내까지 인정됩니다.",
+          "비R&D 연계사업은 직전 연도 매출 20억원 미만이어야 합니다."
+        ]
+      },
+      "exclusions": [
+        "운영사 추천이 없는 기업(일반 트랙 접수 불가)",
+        "기존 팁스 창업사업화 수혜기업(비R&D 연계)",
+        "체납·채무불이행·휴폐업"
+      ],
+      "notes": [
+        "TIPS는 절차가 '운영사 선정 → 기업 추천 → 정부 평가'로 진행됩니다. 앱에서는 자격 요건만 확인하고, 운영사 접촉은 직접 해야 합니다.",
+        "딥테크 트랙은 일반트랙을 완료 판정받은 기업이 대상입니다."
+      ],
+      "points": [],
+      "pointsNote": "TIPS는 운영사 추천과 평가로 선정되며, 공고에 별도 가점표가 없습니다.",
+      "documents": [
+        "business-plan",
+        "investment",
+        "biz-reg",
+        "sme-confirm",
+        "insurance",
+        "financials"
+      ],
+      "keywords": [
+        "딥테크",
+        "투자",
+        "R&D",
+        "AI",
+        "바이오",
+        "액셀러레이터"
+      ],
+      "related": [
+        "didimdol-rd"
+      ],
+      "sources": [
+        {
+          "title": "창업진흥원 — 민관공동창업자발굴육성(TIPS) 사업안내",
+          "url": "https://www.kised.or.kr/menu.es?mid=a10205040000"
+        },
+        {
+          "title": "IRIS — 2026년 팁스(TIPS) 창업기업 지원계획 수정 공고(일반트랙)",
+          "url": "https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=020159&ancmPrg=ancmIng"
+        }
+      ],
+      "evaluation": {
+        "stages": [
+          "운영사 추천",
+          "정부 평가"
+        ],
+        "inPerson": null,
+        "note": "운영사 추천·선투자 후 평가"
+      }
+    },
+    {
+      "id": "export-voucher",
+      "name": "수출바우처 (수출지원기반활용사업)",
+      "short": "수출바우처",
+      "agency": "중소벤처기업진흥공단",
+      "ministry": "중소벤처기업부",
+      "category": "수출",
+      "summary": "수출에 필요한 마케팅·디자인·인증·전시회·지재권 등 서비스를 바우처로 이용하는 사업입니다. 2027년에는 수출기반바우처와 수출성장패키지로 나뉩니다.",
+      "support": {
+        "type": "수출 서비스 바우처",
+        "amount": "2026년 수출액 구간별 3,000만~1억원",
+        "detail": "2027년 개편(확정 예산): 수출기반바우처 평균 2,500만원 · 수출성장패키지 평균 8,400만원(정부안 기준)",
+        "selfFunding": "트랙별 국비 비율 상이(2027 정부안 수출기반 80%·성장패키지 40~80%)"
+      },
+      "scale": "2026년 1차 2,000개사 내외 · 2027년 8,000개사 규모(확정 예산 기준)",
+      "cycle": {
+        "status": "expected",
+        "year": 2027,
+        "openDate": null,
+        "deadline": null,
+        "label": "2027년 1차 공고 대기",
+        "nextWindow": "2026년 12월 중순 공고·2027년 1월 초 마감 예상",
+        "nextBasis": "2026년 1차는 2025.12.15 공고 · 12.17~2026.1.9 접수",
+        "basis": "2027년 예산 3,137억원 확정(2026.12.2) · 세부 공고 전"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7",
+          "gte7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": false,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "중소기업기본법상 중소기업이 대상입니다(중기부 사업).",
+          "전년도 수출액 구간으로 트랙·한도가 갈리므로 수출실적증명서를 미리 준비해야 합니다.",
+          "중기부와 산업통상부 수출바우처 중 한 부처 공고만 신청할 수 있습니다."
+        ]
+      },
+      "exclusions": [
+        "다른 부처 수출바우처와 중복 지원",
+        "체납·채무불이행 등 공고상 제외 대상"
+      ],
+      "notes": [
+        "2027년 사업은 예산만 확정되었고 참여기업 모집공고는 아직 나오지 않았습니다. 한도·비율은 공고문에서 다시 확인해야 합니다.",
+        "수출바우처 누리집에서 신청하며, 공고별로 인증서(공인인증서)가 필요합니다."
+      ],
+      "points": [],
+      "pointsNote": "공고별 우대·가점 항목이 다릅니다. 2027년 공고문 확인이 필요합니다.",
+      "documents": [
+        "biz-reg",
+        "sme-confirm",
+        "export-perf",
+        "tax-national",
+        "tax-local",
+        "financials",
+        "business-plan"
+      ],
+      "keywords": [
+        "수출",
+        "글로벌",
+        "해외마케팅",
+        "인증",
+        "바우처"
+      ],
+      "related": [
+        "innovation-voucher"
+      ],
+      "sources": [
+        {
+          "title": "수출바우처 누리집 — 2026년 중기부 수출바우처 3차 모집공고",
+          "url": "https://www.exportvoucher.com/portal/board/boardView?active_menu_cd=EZ005004000&bbs_id=1&ntt_id=12551"
+        },
+        {
+          "title": "기업마당 — 2026년 2차 수출지원기반활용사업 참여기업 모집 공고",
+          "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000120847"
+        }
+      ],
+      "evaluation": {
+        "stages": [],
+        "inPerson": null,
+        "note": "공고별 평가 방식 상이"
+      }
+    },
+    {
+      "id": "data-voucher",
+      "name": "데이터바우처",
+      "agency": "한국데이터산업진흥원",
+      "ministry": "과학기술정보통신부",
+      "category": "바우처",
+      "summary": "중소기업·소상공인·예비창업자 등이 데이터 상품과 활용 서비스를 구매할 수 있도록 바우처를 지원합니다. 2026년부터는 신청 전 공급기업과 사전 협의가 필수입니다.",
+      "support": {
+        "type": "데이터 구매 바우처",
+        "amount": "일반 최대 4,500만원 · 공개·활용부문 최대 7,500만원",
+        "detail": "2026년 72억원·120건 규모, 사업기간 2026.6.1~11.30",
+        "selfFunding": "기업 규모에 따라 현물(인건비)·현금 부담 있음"
+      },
+      "scale": "120건 내외",
+      "cycle": {
+        "status": "closed",
+        "year": 2026,
+        "openDate": "2026-03-06",
+        "deadline": "2026-03-31T18:00:00+09:00",
+        "label": "2026년 모집 마감",
+        "nextWindow": "2027년 2월 말 공고·3월 접수 예상",
+        "nextBasis": "2026년 2.27 공고 · 3.6~3.31 접수(PMS)",
+        "basis": "과학기술정보통신부 공고 제2026-0242호"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7",
+          "gte7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "pre",
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": false,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "중소기업·소상공인·예비창업자·공공·연구기관·대학연구팀이 대상입니다.",
+          "신청 전 데이터바우처 포털에서 공급기업과 과제협의를 하고, 공급기업이 서명한 과제협의서·견적서를 제출해야 합니다.",
+          "중소기업확인서 발급 이력이 있어야 시스템에서 자동 검증되며, 마감일까지 유효해야 합니다."
+        ]
+      },
+      "exclusions": [
+        "세금 체납·금융채무 불이행·임금체불",
+        "허위 작성, 참여 자격이 없는 신청"
+      ],
+      "notes": [
+        "포털에 등록된 데이터 상품·활용 서비스에 한해서만 신청할 수 있습니다.",
+        "2026년에는 수요기업 신청 전 공급기업 협의 방식으로 바뀌었습니다(2025년은 선정 후 매칭)."
+      ],
+      "points": [],
+      "pointsNote": "가점 항목은 연도별 공모안내서에서 확인해야 합니다.",
+      "documents": [
+        "sme-confirm",
+        "biz-reg",
+        "business-plan",
+        "financials",
+        "vat",
+        "tax-national",
+        "tax-local"
+      ],
+      "keywords": [
+        "데이터",
+        "AI",
+        "DX",
+        "바우처",
+        "분석"
+      ],
+      "related": [
+        "innovation-voucher"
+      ],
+      "sources": [
+        {
+          "title": "기업마당 — 2026년 데이터바우처 지원사업 수요기업 모집 공고",
+          "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000119210"
+        },
+        {
+          "title": "한국데이터산업진흥원 — 2026년 데이터바우처 지원사업 안내사항",
+          "url": "https://www.riia.or.kr/file/download?id=8722ea57-1c36-11f1-ad2e-b994f74ac3e9"
+        }
+      ],
+      "evaluation": {
+        "stages": [],
+        "inPerson": null,
+        "note": "공모안내서 평가 절차 확인"
+      }
+    },
+    {
+      "id": "innovation-voucher",
+      "name": "중소기업 혁신바우처",
+      "agency": "중소벤처기업진흥공단",
+      "ministry": "중소벤처기업부",
+      "category": "바우처",
+      "summary": "제조 중소기업이 컨설팅·기술지원·마케팅 서비스를 바우처로 이용하는 사업입니다. 기업당 정부지원금 5,000만원 이내, 매출 구간별로 지원 비율이 다릅니다.",
+      "support": {
+        "type": "서비스 바우처",
+        "amount": "기업당 정부지원금 최대 5,000만원",
+        "detail": "컨설팅(경영기술 1,500만·AX/DX 5,000만), 기술지원(시제품 3,000만·시설 2,000만·IP 1,500만·인증시험 1,500만), 마케팅(디자인 2,000만·홍보 2,000만)",
+        "selfFunding": "3년 평균 매출 3억 이하 15% ~ 140억 이하 55%. 비수도권은 5~15%p 우대"
+      },
+      "scale": "지역별 공고 · 2026년 1차 2025.11.12~12.2, 2차 2026.2.27~3.13",
+      "cycle": {
+        "status": "expected",
+        "year": 2027,
+        "openDate": null,
+        "deadline": null,
+        "label": "2027년 1차 공고 대기",
+        "nextWindow": "2026년 12월~2027년 1월 공고 예정(플랫폼 공지)",
+        "nextBasis": "2027년 수요기업 모집은 2026.12~2027.1 예정, 예산 확정에 따라 변동",
+        "basis": "혁신바우처플랫폼 공지(2026.11.18) · 중기부 공고 제2026-133호"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7",
+          "gte7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": 140,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": false,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "주업종이 제조업(한국표준산업분류 C)인 중소기업이어야 합니다. 사업자등록증의 업종 코드를 먼저 확인하세요.",
+          "지역자율형·지역특화형·지역소공인성장형 등 유형별 지원대상이 다르고, 주 사업장 소재지 지역 공고를 봐야 합니다.",
+          "3년 평균 매출액으로 지원 비율과 자부담이 정해집니다."
+        ]
+      },
+      "exclusions": [
+        "금융기관 불량거래처, 국세·지방세 체납, 휴·폐업",
+        "불건전 영상게임기·도박게임장비 등 불건전 오락용품 제조업",
+        "혁신바우처 운영기관·공급기업 또는 그 특수관계 기업",
+        "타 정부지원사업과 과업 내용이 유사·중복되는 경우",
+        "신청일 현재 해당 연도 혁신바우처에 이미 선정된 기업",
+        "혁신바우처를 총 5회 이상 지원받은 기업",
+        "보조금법 위반 등으로 참여제한 중인 기업"
+      ],
+      "notes": [
+        "선정 후 30일 내 바우처 협약·자부담 납부, 50일 내 서비스 계약을 해야 합니다. 포기하면 다음 해 신청이 제한됩니다.",
+        "필수 서류를 빠뜨리면 선정에서 제외되며, 민원증명은 플랫폼 원클릭 서비스로 제출합니다.",
+        "바우처 서비스 부가세는 수요기업이 별도 부담합니다."
+      ],
+      "points": [
+        {
+          "id": "raw-material",
+          "label": "원자재 수입 영향이 높은 기업",
+          "score": 1
+        },
+        {
+          "id": "sogongin",
+          "label": "소공인 직접지구 입주",
+          "score": 1
+        },
+        {
+          "id": "crisis-area",
+          "label": "중소기업 밀집지역 '위기' 단계 입주",
+          "score": 1
+        },
+        {
+          "id": "regional-innovation",
+          "label": "지역혁신공모사업 선정지역 소재",
+          "score": 1
+        },
+        {
+          "id": "challenge-diagnosis",
+          "label": "중소기업 챌린지진단 수진기업",
+          "score": 1
+        },
+        {
+          "id": "career-consulting",
+          "label": "진로제시 컨설팅 처방기업",
+          "score": 1
+        },
+        {
+          "id": "special-region",
+          "label": "특별·우대지역 소재 기업",
+          "score": 1
+        }
+      ],
+      "maxPoints": 5,
+      "pointsNote": "항목당 1점, 최대 5점. 서면평가 결과가 같을 때 순위를 가르는 데 쓰입니다(2026년 2차 공고 기준).",
+      "documents": [
+        "credit-consent",
+        "business-plan",
+        "tax-national",
+        "tax-local",
+        "financials",
+        "biz-reg",
+        "vat",
+        "factory-reg"
+      ],
+      "keywords": [
+        "제조",
+        "바우처",
+        "AX",
+        "DX",
+        "디자인",
+        "마케팅",
+        "인증"
+      ],
+      "related": [
+        "export-voucher",
+        "smart-factory"
+      ],
+      "sources": [
+        {
+          "title": "중기부 공고 제2026-133호 — 2026년 중소기업 혁신바우처 2차 지원계획 공고",
+          "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?bcIdx=1065904&cbIdx=310&parentSeq=1065904"
+        },
+        {
+          "title": "인천지방중소벤처기업청 — 2026년 혁신바우처 2차 지원계획 공고문(서류·가점)",
+          "url": "https://www.mss.go.kr/common/board/Download.do?bcIdx=1065877&cbIdx=246&streFileNm=03fdd680-b07f-4527-9968-30f04da6769c.pdf"
+        }
+      ],
+      "evaluation": {
+        "stages": [
+          "서면심사",
+          "지역별위원회"
+        ],
+        "inPerson": false,
+        "note": "2026년 2차 공고: 별도 현장평가 없음"
+      }
+    },
+    {
+      "id": "semas-policy-fund",
+      "name": "소상공인 정책자금",
+      "short": "소상공인 자금",
+      "agency": "소상공인시장진흥공단",
+      "ministry": "중소벤처기업부",
+      "category": "융자",
+      "summary": "소상공인에게 저리로 운전·시설자금을 빌려주는 융자 사업입니다. 지원금이 아니라 갚아야 하는 대출이며, 2027년에는 일반경영안정자금이 이차보전 방식으로 바뀔 예정입니다.",
+      "support": {
+        "type": "정책자금 융자",
+        "amount": "일반경영안정 연 7,000만원(2026년)",
+        "detail": "기업당 운전자금 5억원·시설 포함 10억원 이내. 기준금리+가산금리",
+        "selfFunding": "원금·이자 상환"
+      },
+      "scale": "2026년 3조 3,620억원 · 2027년 4조 5,500억원(확정)",
+      "cycle": {
+        "status": "rolling",
+        "year": 2026,
+        "openDate": "2026-01-05",
+        "deadline": null,
+        "label": "2026년분 예산 소진 시까지 접수",
+        "nextWindow": "2027년 융자공고 2026년 12월 중순 이후 예정",
+        "nextBasis": "소상공인정책자금 누리집 안내(2026.12.3) · 2026년은 2025.12.29 공고, 2026.1.5 대리대출 접수",
+        "basis": "중소벤처기업부 공고 제2026-576호(5차 변경)"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7",
+          "gte7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": false,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "소상공인기본법상 소상공인이어야 합니다: 상시근로자 5인 미만(제조업·건설업·운수업·광업은 10인 미만).",
+          "업종이 융자제외 업종(유흥·향락, 전문서비스, 금융·보험, 부동산 등)에 해당하면 신청할 수 없습니다.",
+          "자금별로 대상·한도·금리가 달라 2027년 공고를 확인해야 합니다."
+        ]
+      },
+      "exclusions": [
+        "세금 체납(압류·매각 유예 등 예외 있음)",
+        "신용도판단정보·공공정보 등록자",
+        "휴·폐업 중인 소상공인",
+        "융자제외 업종 영위",
+        "최근 5년 이내 정책자금 3회 이상 지원(특별경영안정자금 제외, 성실상환 시 1회 추가 가능)",
+        "같은 해 같은 자금 부결·승인 후 6개월 미경과(직접대출)"
+      ],
+      "notes": [
+        "2027년 정부안은 일반경영안정자금을 은행 대출 이차보전으로 전환하고 융자를 성장촉진·경영안정·위기대응 3종으로 재편합니다. 금리·한도는 공고 전입니다.",
+        "대리대출은 소진공 확인 후 은행·보증기관 심사를 거칩니다."
+      ],
+      "points": [],
+      "pointsNote": "융자 사업으로 평가 가점표가 없습니다.",
+      "documents": [
+        "biz-reg",
+        "tax-national",
+        "tax-local",
+        "vat",
+        "financials",
+        "id-card",
+        "insurance"
+      ],
+      "keywords": [
+        "소상공인",
+        "융자",
+        "자금",
+        "대출",
+        "이차보전"
+      ],
+      "related": [],
+      "sources": [
+        {
+          "title": "소상공인시장진흥공단 — 소상공인정책자금 지원사업",
+          "url": "https://www.semas.or.kr/web/SUP01/SUP0103/SUP010301.kmdc"
+        },
+        {
+          "title": "기업마당 — 2026년 소상공인 정책자금 융자사업 5차 변경 공고",
+          "url": "https://bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000126965"
+        }
+      ],
+      "evaluation": {
+        "stages": [
+          "지원대상 확인",
+          "신용·사업성 심사"
+        ],
+        "inPerson": false,
+        "note": "대리대출은 은행·보증기관이 심사"
+      }
+    },
+    {
+      "id": "smart-factory",
+      "name": "2027년 스마트공장 구축지원사업",
+      "short": "스마트공장",
+      "agency": "중소기업기술정보진흥원",
+      "ministry": "중소벤처기업부",
+      "category": "제조혁신",
+      "summary": "제조 중소·중견기업의 스마트공장 구축을 지원합니다. 정부일반형·제조AI특화·자율형공장·상생형 AX선도모델 4개 유형으로 통합 공고되었습니다.",
+      "support": {
+        "type": "구축 지원",
+        "amount": "유형별 최대 2억~12억원",
+        "detail": "총 2,696억원 · 1,021개사. 상생형 AX선도모델은 과제당 최대 18억원(정부 40%+상생기관 20%)",
+        "selfFunding": "유형별 상이(상생형은 도입기업 40%)"
+      },
+      "scale": "1,021개사 · 19개 대기업 참여(상생형)",
+      "cycle": {
+        "status": "open",
+        "year": 2027,
+        "openDate": "2026-12-07",
+        "deadline": "2027-01-06T18:00:00+09:00",
+        "label": "2027년 모집 접수중",
+        "nextWindow": null,
+        "nextBasis": null,
+        "basis": "기업마당 공고(2026.11.24 게시) · 중기부 보도자료(2026.11.23)"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7",
+          "gte7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": false,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "제조기업(스마트공장 구축이 필요한 중소·중견기업)이 대상입니다.",
+          "유형별 지원 수준(고도화 단계)과 자격이 다르므로 공고문의 유형별 요건을 확인해야 합니다.",
+          "온라인 접수는 스마트공장 사업관리시스템에서 합니다."
+        ]
+      },
+      "exclusions": [
+        "공고문의 유형별 제외 요건(참여제한·체납 등) 확인 필요"
+      ],
+      "notes": [
+        "2027년부터 개별 공고를 하나로 통합했습니다. 4개 유형 중 하나를 골라 신청합니다.",
+        "구축 후 점검 기간이 기존 3년에서 5년으로 늘어납니다."
+      ],
+      "points": [],
+      "pointsNote": "유형별 평가 가점은 공고문을 확인하세요.",
+      "documents": [
+        "business-plan",
+        "biz-reg",
+        "sme-confirm",
+        "financials",
+        "insurance",
+        "tax-national",
+        "tax-local",
+        "factory-reg"
+      ],
+      "keywords": [
+        "제조",
+        "스마트공장",
+        "AI",
+        "AX",
+        "자동화",
+        "디지털전환"
+      ],
+      "related": [
+        "innovation-voucher",
+        "newgrowth-2027"
+      ],
+      "sources": [
+        {
+          "title": "기업마당 — 2027년 스마트공장 구축지원사업 모집 공고",
+          "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128085"
+        },
+        {
+          "title": "뉴시스 — 2027년 스마트공장 구축지원 2,696억원·1,021개사(2026.11.23)",
+          "url": "https://www.newsis.com/view/NISX20261123_0003878847"
+        }
+      ],
+      "evaluation": {
+        "stages": [],
+        "inPerson": null,
+        "note": "유형별 평가 방식 확인 필요"
+      }
+    },
+    {
+      "id": "newgrowth-2027",
+      "name": "2027년 신성장 분야 혁신기업 육성",
+      "short": "신성장 혁신기업",
+      "agency": "중소벤처기업진흥공단 · 중소기업기술정보진흥원",
+      "ministry": "중소벤처기업부",
+      "category": "성장지원",
+      "summary": "신안보·제약바이오·기후테크·K-소비재 4대 분야의 성장성 있는 중소기업을 선정해 금융·수출·R&D·사업화를 최대 5년간 묶어 지원합니다.",
+      "support": {
+        "type": "성장전략 연계 지원",
+        "amount": "기업별 맞춤(컨설팅 + 범부처 사업 연계)",
+        "detail": "300개사(신안보 100 · 제약바이오 50 · 기후테크 50 · K-소비재 100). 2년 집중 + 성과 우수 시 3년 추가",
+        "selfFunding": "연계되는 개별 사업의 기준을 따름"
+      },
+      "scale": "300개사",
+      "cycle": {
+        "status": "open",
+        "year": 2027,
+        "openDate": "2026-12-07",
+        "deadline": "2026-12-30T18:00:00+09:00",
+        "label": "2027년 모집 접수중",
+        "nextWindow": null,
+        "nextBasis": null,
+        "basis": "기업마당 공고(2026.12.8) · 중기부 보도자료(2026.12.8)"
+      },
+      "rules": {
+        "age": [
+          "pre",
+          "lt3",
+          "lt7",
+          "gte7"
+        ],
+        "region": "any",
+        "companyTypes": [
+          "pre",
+          "sole",
+          "corp"
+        ],
+        "revenueMaxEok": null,
+        "youthOnly": false,
+        "maxGrantHistory": null,
+        "blocksConcurrent": false,
+        "excludesTaxDelinquent": true,
+        "conditional": [
+          "중소기업이면서 성장성(최근 3년 매출 또는 고용 연평균 5% 이상) 또는 성장잠재력(AI 평가 기준)을 갖춰야 합니다.",
+          "4대 분야(신안보·제약바이오·기후테크·K-소비재) 중 하나에 해당해야 합니다.",
+          "분야별 접수처가 다릅니다: 기후테크·K-소비재는 중진공, 신안보·제약바이오는 중소기업기술개발사업 종합관리시스템."
+        ]
+      },
+      "exclusions": [
+        "중소기업기본법상 중소기업이 아닌 경우",
+        "성장성·성장잠재력 기준 미달",
+        "공고문의 참여제한·체납 등 제외 요건"
+      ],
+      "notes": [
+        "선정되면 '성장 디렉터'가 기업별 성장전략과 2년 후 성과목표를 함께 설정합니다.",
+        "개별 지원사업의 자격요건은 연계 시 확인하므로, 이 사업 선정이 모든 사업의 자격을 보장하지는 않습니다."
+      ],
+      "points": [],
+      "pointsNote": "성장성·성장잠재력과 민관합동평가단 평가로 선정하며, 공고에 별도 가점표가 없습니다.",
+      "documents": [
+        "business-plan",
+        "financials",
+        "insurance",
+        "biz-reg",
+        "sme-confirm"
+      ],
+      "keywords": [
+        "바이오",
+        "제약",
+        "기후테크",
+        "K-소비재",
+        "신안보",
+        "성장",
+        "AI"
+      ],
+      "related": [
+        "didimdol-rd",
+        "smart-factory"
+      ],
+      "sources": [
+        {
+          "title": "기업마당 — 2027년 신성장 분야 혁신기업 육성 참여기업 모집 공고",
+          "url": "https://bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128288"
+        },
+        {
+          "title": "중소벤처기업부 보도자료 — 신성장 4대 분야 혁신기업 300개사(2026.12.8)",
+          "url": "https://www.mss.go.kr/site/smba/ex/bbs/View.do?bcIdx=1073093&cbIdx=86&parentSeq=1073093"
+        }
+      ],
+      "evaluation": {
+        "stages": [
+          "성장성·잠재력 AI 평가",
+          "민관합동평가단 평가"
+        ],
+        "inPerson": null,
+        "note": "기업 성장전략·혁신역량 평가"
+      }
+    }
+  ]
+}
