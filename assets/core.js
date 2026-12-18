@@ -525,7 +525,7 @@
     else if (region === '전국') bits.push('전국 대상');
     var kw = liveKeywordHit(it, keywords || []).matched;
     if (kw.length) bits.push('관심 키워드 ' + kw.join('·') + ' 일치');
-    if (dl.kind === 'open' && dl.dday !== null && dl.dday <= 7) bits.push(dl.label + ' 마감 — 지금 바로 확인');
+    if (dl.kind === 'open' && dl.dday !== null && dl.dday <= 7) bits.push(dl.label + ' — 지금 바로 확인');
     else if (dl.kind === 'open' && dl.dday !== null && dl.dday <= 21) bits.push(dl.label + ' — 서류·자격 준비 시작');
     if (it.category) bits.push(it.category + ' 분야');
     lines.push(bits.length ? bits.join(' · ') + '.' : '소재지·키워드를 넣으면 매칭 포인트가 여기에 표시됩니다.');
