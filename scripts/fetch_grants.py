@@ -849,6 +849,8 @@ def parse_ccei_json(payload: Any) -> list[dict[str, Any]]:
         if not title or not seq:
             continue
         center = str(row.get("CD_NM2") or "").strip()
+        # R_SDATE/R_EDATE가 접수기간, C_SDATE/C_EDATE는 프로그램(사업) 기간이다.
+        # 접수기간이 비어 있으면 프로그램 기간으로 대체하지 않고 일정 미정으로 둔다.
         out.append({
             "source": "ccei",
             "id": seq,
@@ -856,8 +858,8 @@ def parse_ccei_json(payload: Any) -> list[dict[str, Any]]:
             "organization": f"{center}창조경제혁신센터" if center else "창조경제혁신센터",
             "agency_type": "창조경제혁신센터",
             "category": str(row.get("SUPPORT_NM") or "").strip(),
-            "starts_on": to_iso(row.get("C_SDATE")),
-            "ends_on": to_iso(row.get("C_EDATE")),
+            "starts_on": to_iso(row.get("R_SDATE")),
+            "ends_on": to_iso(row.get("R_EDATE")),
             "registered_on": to_iso(row.get("REG_DATE") or row.get("MOD_DATE")),
             "target": _ccei_eligibility(row.get("ELIGIBILITY")),
             "excluded": "",
@@ -909,7 +911,8 @@ def fetch_ccei(pages: int = 3, per_page: int = 20) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------------
 # 상세 첫 화면 1차 파싱 (지원대상 · 제외대상 · 지원내용 요약)
 # ---------------------------------------------------------------------------
-DETAIL_TEXT_LIMIT = 280
+DETAIL_TEXT_LIMIT = 300
+DETAIL_TRUNCATION_SUFFIX = " … (요약 일부 생략 · 원문에서 확인)"
 _DETAIL_SECTION_RE = re.compile(
     r"(?:▶|►|◆|■|□)\s*(지원대상|신청대상|지원자격|신청자격|지원내용|지원사항|지원규모|제외대상|지원제외|신청제외)"
 )
@@ -929,7 +932,20 @@ def _clip_detail(text: str, limit: int = DETAIL_TEXT_LIMIT) -> str:
     text = re.sub(r"^[:\-–]\s*", "", text)
     if len(text) <= limit:
         return text
-    return text[: limit - 1].rstrip() + "…"
+    budget = max(20, limit - len(DETAIL_TRUNCATION_SUFFIX))
+    head = text[:budget]
+    # 문장 경계(마침표·물음표·느낌표 뒤 공백)가 앞쪽에 있으면 그 지점에서 자른다.
+    cut = None
+    for m in re.finditer(r"(?<!\d)[.!?。](?:\s|$)", head):
+        cut = m.end()
+    if cut is not None and cut >= budget // 2:
+        head = head[:cut]
+    else:
+        space = head.rfind(" ")
+        if space >= budget // 2:
+            head = head[:space]
+    head = head.rstrip(" ,;·-–…")
+    return head + DETAIL_TRUNCATION_SUFFIX
 
 
 def _first_label(fields: dict[str, str], labels: tuple[str, ...]) -> str:

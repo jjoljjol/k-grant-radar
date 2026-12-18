@@ -498,14 +498,15 @@
     }).join('');
     var open = !!state.openLiveDetails[it.id];
     return '<details class="live-deep"' + (open ? ' open' : '') + '>' +
-      '<summary>심층 판독 · 자격·가점·구비서류 보기 <span class="hint">' + esc(deep.category.label) +
+      '<summary>심층 판독 · 자격·우대·구비서류 보기 <span class="hint">' + esc(deep.category.label) +
         ' · 서류 <span class="live-deep__prog mono">' + done + '/' + total + '</span></span></summary>' +
       '<div class="live-deep__body">' +
         '<div class="detail-block"><h4>자격 판독 <small>참고</small></h4><ul class="verdict">' + eligHtml + '</ul></div>' +
         '<div class="detail-block"><h4>예상 구비서류 체크리스트</h4>' +
           '<div class="docs">' + (docRows || '<p class="subtle">예상 서류를 확인하지 못했습니다 — 공고 원문에서 확인하세요.</p>') + '</div>' +
           '<p class="subtle" style="margin-top:6px">분야·본문 유형 기반 예상 목록입니다. 체크 상태는 이 브라우저에만 저장되며 실제 제출서류는 공고 원문을 따릅니다.</p></div>' +
-        '<div class="detail-block"><h4>가점·중복수혜 주의사항</h4><ul class="verdict">' + pointsHtml + '</ul></div>' +
+        '<div class="detail-block"><h4>우대·중복수혜 확인사항</h4><ul class="verdict">' + pointsHtml + '</ul>' +
+          '<p class="subtle" style="margin-top:6px">실시간 공고는 가점 항목·점수 데이터를 제공하지 않습니다 — 가점 항목·점수는 공고 원문 가점표에서 확인하세요.</p></div>' +
         '<p class="subtle live-deep__note">수집된 본문·유형 기반 참고 판독입니다. 최종 신청 전 공고 원문을 확인하세요.</p>' +
       '</div></details>';
   }
@@ -587,6 +588,15 @@
     var rows = K.visibleLive(items, state.profile, state.keywords, liveUi, state.now);
     $('#liveList').innerHTML = rows.map(liveCardHtml).join('');
     $('#liveResultCount').textContent = rows.length;
+    var baseRows = K.visibleLive(items, state.profile, state.keywords, Object.assign({}, liveUi, { status: 'all' }), state.now);
+    var counts = { open: 0, upcoming: 0, unknown: 0, closed: 0 };
+    baseRows.forEach(function (r) {
+      if (counts[r.dl.kind] !== undefined) counts[r.dl.kind] += 1;
+    });
+    var summaryParts = ['접수중 ' + counts.open, '접수 예정 ' + counts.upcoming, '일정 미정 ' + counts.unknown];
+    if (counts.closed) summaryParts.push('마감 ' + counts.closed);
+    var summaryEl = $('#liveStatusSummary');
+    if (summaryEl) summaryEl.textContent = summaryParts.join(' · ');
     $('#liveEmptyState').hidden = rows.length > 0;
     $('#liveCountN').textContent = items.length;
     var statLive = $('#statLive');

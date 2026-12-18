@@ -326,6 +326,7 @@
             <button type="button" class="chip" data-status="all" aria-pressed="true">전체</button>
             <button type="button" class="chip" data-status="open" aria-pressed="false">접수중</button>
             <button type="button" class="chip" data-status="upcoming" aria-pressed="false">접수 예정</button>
+            <button type="button" class="chip" data-status="unknown" aria-pressed="false">일정 미정</button>
           </div>
           <label class="toggle live-region-toggle"><input type="checkbox" id="myRegionToggle"> 내 지역만 보기 <small id="myRegionEcho">소재지: 전국/미정</small></label>
         </div>
@@ -343,7 +344,7 @@
           <input id="liveSearchInput" type="search" placeholder="실시간 공고 검색 (지역·기관·키워드)" aria-label="실시간 공고 검색" autocomplete="off">
         </div>
         <div class="result-line">
-          <span><b id="liveResultCount">0</b>건 · 실시간 공고 수집 기준일 <span class="mono" id="liveUpdatedAt">–</span></span>
+          <span><b id="liveResultCount">0</b>건 · 실시간 공고 수집 기준일 <span class="mono" id="liveUpdatedAt">–</span> · <span id="liveStatusSummary"></span></span>
           <span class="subtle" id="liveSourceNote"></span>
         </div>
         <div class="grants live-list" id="liveList"></div>
@@ -354,8 +355,9 @@
         <p class="subtle" style="margin:14px 0 0;font-size:.76rem">
           K-Startup 모집중 공고 · 기업마당 공개 지원사업 공고 · 창조경제혁신센터 사업공고에서 수집한 목록 메타데이터와
           주요 지방·창경 공고 상세 첫 화면의 <strong>지원대상·지원내용 요약</strong>입니다.
-          각 카드의 <strong>심층 판독</strong>에서 프로필 대비 자격·예상 구비서류·가점을 참고 판독할 수 있으며, 최종 자격·제출서류·가점은 각 카드의 <strong>공고 원문</strong>에서 확인하세요.
-          <strong>핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·가점 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다.</strong>
+          각 카드의 <strong>심층 판독</strong>에서 프로필 대비 자격·예상 구비서류·우대/중복수혜 확인사항을 참고 판독할 수 있으며, 최종 자격·제출서류·가점은 각 카드의 <strong>공고 원문</strong>에서 확인하세요.
+          <strong>실시간 공고는 가점 항목·점수 데이터를 제공하지 않습니다. 가점 항목·점수는 공고 원문 가점표에서 확인하세요.</strong>
+          <strong>핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·우대 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다.</strong>
         </p>
       </div>
 

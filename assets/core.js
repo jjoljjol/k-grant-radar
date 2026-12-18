@@ -414,7 +414,7 @@
 
   /**
    * 실시간 공고 목록 필터·정렬.
-   * ui: { agency: 'all'|'central'|'local'|'ccei'|'private', status: 'all'|'open'|'upcoming',
+   * ui: { agency: 'all'|'central'|'local'|'ccei'|'private', status: 'all'|'open'|'upcoming'|'unknown',
    *       onlyMyRegion: bool, q: string }
    * 정렬: 접수중 → 접수 예정 → 마감일 미정 → 마감
    */
@@ -432,6 +432,7 @@
       if (agency !== 'all' && it.scope !== agency) return false;
       if (status === 'open' && row.dl.kind !== 'open') return false;
       if (status === 'upcoming' && row.dl.kind !== 'upcoming') return false;
+      if (status === 'unknown' && row.dl.kind !== 'unknown') return false;
       if (onlyMyRegion && loc) {
         if (it.region !== loc && it.region !== '전국') return false;
       }
@@ -637,7 +638,8 @@
   /**
    * 실시간 공고 심층 판독(참고용).
    * target·excluded·region과 내 프로필을 대조한 자격 판독, 분야별 예상 구비서류,
-   * 가점·중복수혜 주의사항을 반환한다. 최종 판단은 공고 원문 기준이다.
+   * 우대·중복수혜 확인사항을 반환한다. 실시간 공고는 가점 항목·점수 데이터를 제공하지
+   * 않으므로 가점은 공고 원문 가점표에서 확인해야 한다.
    */
   function liveDeepRead(item, profile, data, now) {
     var it = item || {};
@@ -709,7 +711,7 @@
     /* 예상 구비서류 */
     var documents = liveDeepDocuments(cat.key, data);
 
-    /* 가점·중복수혜 주의사항 */
+    /* 우대·중복수혜 확인사항 (가점 항목·점수는 수집하지 않는다) */
     var points = [];
     var certs = Array.isArray(p.certs) ? p.certs : [];
     certs.forEach(function (c) {
@@ -740,7 +742,7 @@
       points.push({ type: 'cond', text: '지자체·TP·창경 사업은 타 지역·타 기관 유사 사업과 중복 지원 제한이 있을 수 있습니다 — 원문 확인.' });
     }
     if (!points.length) {
-      points.push({ type: 'cond', text: '가점·우대 항목과 중복수혜 제한은 수집된 본문에서 확인되지 않았습니다 — 공고문 가점표를 확인하세요.' });
+      points.push({ type: 'cond', text: '실시간 공고는 가점 항목·점수를 제공하지 않습니다 — 우대·중복수혜 제한은 공고 원문 가점표를 확인하세요.' });
     }
 
     return {

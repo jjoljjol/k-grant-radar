@@ -205,6 +205,35 @@ class DataTests(unittest.TestCase):
         for scope, n in LIVE.get("scope_counts", {}).items():
             self.assertEqual(n, sum(1 for it in items if it["scope"] == scope))
 
+    def test_live_ccei_reception_dates_are_not_program_periods(self):
+        """회귀: 창경 공고는 R_*(접수기간)만 쓰고 C_*(프로그램 기간)를 접수기간으로 쓰지 않는다."""
+        items = LIVE["items"]
+        by_id = {it.get("id"): it for it in items if it.get("source") == "ccei"}
+        # CES 2027 대전통합관(10487): 접수 2026.06.18~2026.07.01(마감) — 프로그램 기간 2027.01.06~01.09로 잡히면 안 된다
+        self.assertNotIn("10487", by_id)
+        # 접수기간이 지난 다른 창경 공고도 남아 있지 않다
+        for expired_id in ("10226", "10423", "10649", "10664"):
+            self.assertNotIn(expired_id, by_id)
+        # 모든 실시간 공고는 수집 기준일 이후 마감이거나 일정 미정(양 끝 없음)이다
+        today = GRANTS["meta"]["checkedAt"]
+        for it in items:
+            ends = it.get("ends_on")
+            if ends:
+                self.assertGreaterEqual(ends, today, f"{it.get('title')} ({ends})")
+
+    def test_live_detail_summaries_signal_truncation(self):
+        """요약이 잘린 카드는 말줄임표만 남기지 않고 원문 확인 안내를 붙인다."""
+        for it in LIVE["items"]:
+            for key in ("target", "excluded", "support"):
+                val = it.get(key) or ""
+                self.assertFalse(val.endswith("…"), f"{it['title']} {key}가 말줄임표로 끝남")
+                if "요약 일부 생략" in val:
+                    self.assertIn("원문에서 확인", val)
+        truncated = [it for it in LIVE["items"] if "요약 일부 생략" in (it.get("support") or "")]
+        self.assertGreater(len(truncated), 0)
+        for it in truncated:
+            self.assertIn("원문에서 확인", it["support"])
+
 
 # --------------------------------------------------------------------------
 # 1-b. 수집 파이프라인 분류 함수 (scope / region)
@@ -445,21 +474,52 @@ class PipelineTests(unittest.TestCase):
         self.assertNotEqual(fetch_grants.normalize_title("2026년 스타트업 지원"), fetch_grants.normalize_title("2027년 스타트업 지원"))
 
     def test_parse_ccei_json_turns_rows_into_ccei_items(self):
-        payload = {"result": {"size": 1, "list": [
+        payload = {"result": {"size": 2, "list": [
             {"SEQ": "12345", "PROGRAM_TITLE": "창업 프로그램 모집", "CD_NM2": "부산",
-             "C_SDATE": "2026.12.01", "C_EDATE": "2027.01.15", "SUPPORT_NM": "자금지원",
+             "R_SDATE": "2026.12.01", "R_EDATE": "2027.01.15",
+             "C_SDATE": "2027.02.01", "C_EDATE": "2027.03.31", "SUPPORT_NM": "자금지원",
+             "ELIGIBILITY": "all", "MOD_DATE": "2026.12.01"},
+            {"SEQ": "12346", "PROGRAM_TITLE": "프로그램 기간만 있는 공고", "CD_NM2": "대전",
+             "R_SDATE": "", "R_EDATE": "",
+             "C_SDATE": "2026.12.01", "C_EDATE": "2027.01.15", "SUPPORT_NM": "복합지원",
              "ELIGIBILITY": "all", "MOD_DATE": "2026.12.01"},
         ]}}
         rows = fetch_grants.parse_ccei_json(payload)
-        self.assertEqual(len(rows), 1)
+        self.assertEqual(len(rows), 2)
         row = rows[0]
         self.assertEqual(row["source"], "ccei")
         self.assertEqual(row["starts_on"], "2026-12-01")
         self.assertEqual(row["ends_on"], "2027-01-15")
+        # 접수기간(R_*)이 없으면 프로그램 기간(C_*)을 접수기간으로 쓰지 않는다
+        self.assertIsNone(rows[1]["starts_on"])
+        self.assertIsNone(rows[1]["ends_on"])
         self.assertTrue(row["url"].endswith("seq=12345"))
         tagged = fetch_grants.tag_item(row)
         self.assertEqual(tagged["scope"], "ccei")
         self.assertEqual(tagged["region"], "부산")
+
+    def test_parse_ccei_uses_reception_dates_not_program_dates(self):
+        """회귀: CES 2027 대전통합관은 접수 2026.06.18~07.01, 프로그램 기간 2027.01.06~01.09."""
+        payload = {"result": {"list": [
+            {"SEQ": "10487", "PROGRAM_TITLE": "「CES 2027 대전통합관」 전시 참가기업 모집 연장 공고(~7/1)",
+             "CD_NM2": "대전", "R_SDATE": "2026.06.18", "R_EDATE": "2026.07.01",
+             "C_SDATE": "2027.01.06", "C_EDATE": "2027.01.09"},
+        ]}}
+        row = fetch_grants.parse_ccei_json(payload)[0]
+        self.assertEqual((row["starts_on"], row["ends_on"]), ("2026-06-18", "2026-07-01"))
+        # 수집 기준일 기준 이미 지난 접수기간은 normalize에서 제외된다
+        self.assertEqual(fetch_grants.normalize([row], today="2026-12-18"), [])
+
+    def test_clip_detail_marks_truncation_with_original_notice_hint(self):
+        long = "첫 번째 문장은 조금 길게 작성합니다. " + "가" * 400 + "."
+        out = fetch_grants._clip_detail(long, limit=60)
+        self.assertLessEqual(len(out), 60)
+        self.assertIn("요약 일부 생략", out)
+        self.assertIn("원문에서 확인", out)
+        # 가능하면 문장 경계에서 자른다
+        self.assertEqual(out, "첫 번째 문장은 조금 길게 작성합니다. … (요약 일부 생략 · 원문에서 확인)")
+        short = "짧은 요약입니다."
+        self.assertEqual(fetch_grants._clip_detail(short), short)
 
     def test_detail_parsers_extract_summary_fields(self):
         k_html = (
@@ -1226,16 +1286,23 @@ class LiveRadarTests(unittest.TestCase):
         self.open_live_view()
         labels = self.page.eval_on_selector_all(
             "#statusChips .chip", "els => els.map(e => e.textContent.trim())")
-        self.assertEqual(labels, ["전체", "접수중", "접수 예정"])
+        self.assertEqual(labels, ["전체", "접수중", "접수 예정", "일정 미정"])
         expected = self.page.evaluate(
             """() => {
                 const now = new Date('2026-12-18T10:00:00+09:00');
                 const items = window.__KGR_LIVE__.items;
                 const count = status => window.KGR.visibleLive(items, {location:'all'}, [], {status}, now).length;
-                return {open: count('open'), upcoming: count('upcoming'), all: items.length};
+                return {open: count('open'), upcoming: count('upcoming'), unknown: count('unknown'), all: items.length};
             }"""
         )
         self.assertGreater(expected["upcoming"], 0)
+        self.assertGreater(expected["unknown"], 0)
+        # 요약 수치에 접수중·접수 예정·일정 미정이 모두 보이고 합이 전체와 맞는다
+        self.assertEqual(expected["open"] + expected["upcoming"] + expected["unknown"], expected["all"])
+        summary = self.page.inner_text("#liveStatusSummary")
+        self.assertIn("접수중 " + str(expected["open"]), summary)
+        self.assertIn("접수 예정 " + str(expected["upcoming"]), summary)
+        self.assertIn("일정 미정 " + str(expected["unknown"]), summary)
         # 접수 예정
         self.page.click('#statusChips [data-status="upcoming"]')
         self.page.wait_for_timeout(80)
@@ -1254,6 +1321,13 @@ class LiveRadarTests(unittest.TestCase):
         statuses = self.page.eval_on_selector_all(
             "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.status)))")
         self.assertEqual(statuses, ["open"])
+        # 일정 미정
+        self.page.click('#statusChips [data-status="unknown"]')
+        self.page.wait_for_timeout(80)
+        self.assertEqual(self.page.locator("#liveList .live-card").count(), expected["unknown"])
+        statuses = self.page.eval_on_selector_all(
+            "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.status)))")
+        self.assertEqual(statuses, ["unknown"])
         # 전체 복귀
         self.page.click('#statusChips [data-status="all"]')
         self.page.wait_for_timeout(80)
@@ -1268,8 +1342,11 @@ class LiveRadarTests(unittest.TestCase):
         first.locator("details.live-deep > summary").click()
         self.page.wait_for_timeout(80)
         deep_text = first.locator(".live-deep").inner_text()
-        for token in ("자격 판독", "소재지", "제외요건", "업력 확인", "예상 구비서류 체크리스트", "가점·중복수혜 주의사항"):
+        for token in ("자격 판독", "소재지", "제외요건", "업력 확인", "예상 구비서류 체크리스트", "우대·중복수혜 확인사항", "가점 항목·점수는 공고 원문 가점표에서 확인"):
             self.assertIn(token, deep_text)
+        # 실시간 카드가 실제 가점이 있는 것처럼 읽히지 않는다
+        self.assertIn("심층 판독 · 자격·우대·구비서류 보기", deep_text)
+        self.assertNotIn("가점·중복수혜 주의사항", deep_text)
         self.assertGreater(first.locator("[data-live-doc]").count(), 0)
         # 구비서류 체크가 localStorage에 저장된다
         cb = first.locator("[data-live-doc]").first
@@ -1282,9 +1359,12 @@ class LiveRadarTests(unittest.TestCase):
         self.assertTrue(saved.get(doc_id))
         live_text = self.page.inner_text("#liveView")
         self.assertIn(
-            "핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·가점 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다",
+            "핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·우대 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다",
             live_text,
         )
+        self.assertIn("실시간 공고는 가점 항목·점수 데이터를 제공하지 않습니다", live_text)
+        self.assertNotIn("가점 참고 판독", live_text)
+        self.assertNotIn("심층 판독에서 프로필 대비 자격·예상 구비서류·가점", live_text)
 
     def test_live_deep_read_logic(self):
         """심층 판독 순수 로직: 소재지·제외요건·업력 판독, 서류 연동, 가점·중복 경고."""
