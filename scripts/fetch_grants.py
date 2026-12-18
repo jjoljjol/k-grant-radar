@@ -222,6 +222,11 @@ CENTRAL_ORG_TOKENS = (
     "한국벤처투자", "기술보증기금", "기보", "신용보증기금", "신보", "한국발명진흥회", "국가녹색기술연구소",
     "한국교통안전공단", "한국수자원공사", "한국전력공사", "한국가스공사", "한국철도공사", "한국도로공사",
     "한국토지주택공사", "한전KDN", "한국산업기술시험원",
+    # 중앙·국가 산하 전문기관·진흥원·공사 중 지역 키워드(산업진흥원·디자인진흥원·센터·협회 등)와
+    # 겹쳐 지자체·민간으로 새지 않도록 명시적으로 고정한다.
+    "한국로봇산업진흥원", "한국산업기술기획평가원", "한국연구재단", "한국환경산업기술원",
+    "중소기업유통센터", "한국농업기술진흥원", "국토교통과학기술진흥원", "한국디자인진흥원",
+    "한국무역협회", "한국생산성본부",
 )
 
 # 지자체·테크노파크·지역 진흥원·재단·공사
@@ -406,11 +411,11 @@ def classify_scope(
     ministry = (ministry or "").strip()
     blob = f"{org} {title}"
 
-    # 1) 창조경제혁신센터 (출처·기관명·수행기관)
-    if source == "ccei" or any(tok in blob for tok in CCEI_TOKENS) or any(tok in agency_type for tok in CCEI_TOKENS):
+    # 1) 창조경제혁신센터 출처는 항상 ccei
+    if source == "ccei":
         return "ccei"
 
-    # 2) 중앙부처·중앙 공공기관
+    # 2) 중앙부처·국가 산하 공공기관(지역 키워드보다 우선)
     if any(tok in org for tok in CENTRAL_ORG_TOKENS):
         return "central"
     if agency_type in ("중앙부처", "중앙행정기관"):
@@ -420,6 +425,10 @@ def classify_scope(
             return "central"
         if ministry.endswith(("부", "청", "처", "위원회")) and not _region_from_text(ministry, allow_short=False):
             return "central"
+
+    # 3) 창조경제혁신센터 (기관명·수행기관)
+    if any(tok in blob for tok in CCEI_TOKENS) or any(tok in agency_type for tok in CCEI_TOKENS):
+        return "ccei"
 
     # 3) 지자체·테크노파크·지역 진흥원/재단/공사
     if agency_type in ("지자체", "기초자치단체", "광역자치단체", "지역기관"):

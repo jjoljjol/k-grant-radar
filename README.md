@@ -17,11 +17,11 @@ A static, serverless PWA. No login, no backend, no tracking. Everything you ente
 | **Bonus-point calculator** | Check the grant's real bonus items (e.g. CES award, climate-tech, special region) and see your expected score, capped at the notice's limit. Items without a published score are shown as `점수 미확인` instead of being guessed. |
 | **Document checklist with D-Day** | Every grant lists its required documents with the issuing office (홈택스, 정부24, 중소기업현황정보시스템, …) and validity period. Tick them off; progress is saved. |
 | **Annual pipeline & duplicate warnings** | Shows the 예비 → 초기 → 도약 track, the "one startup-commercialization grant per year" rule, the 3-time cap, and voucher limits. |
-| **Live announcement radar** | A second tab lists currently open announcements from local governments, techno-parks, regional agencies and the 17+ 창조경제혁신센터, collected daily from key-free public sources (K-Startup open list, bizinfo public list, CCEI JSON). Filter by `전체 / 중앙부처 / 지자체·TP / 창조경제혁신센터 / 대학·민간`, toggle `내 지역만 보기` against one of the 17 individual 시·도 (+ nationwide), see `접수중` vs `접수 예정`, and search. Cards show a `지원대상/분야 요약` from list metadata and the first-screen detail when available; full bonus-point/document checks remain curated-14 only. |
+| **Live announcement radar** | A second tab lists currently open announcements from local governments, techno-parks, regional agencies and the 17+ 창조경제혁신센터, collected daily from key-free public sources (K-Startup open list, bizinfo public list, CCEI JSON). Filter by `전체 / 중앙부처 / 지자체·TP / 창조경제혁신센터 / 대학·민간`, by status (`전체 / 접수중 / 접수 예정`), toggle `내 지역만 보기` against one of the 17 individual 시·도 (+ nationwide), and search. Cards show a `지원대상/분야 요약` plus a collapsible `심층 판독` (eligibility read vs profile, expected document checklist linked to `grants.json` documents, bonus/duplicate-funding cautions). Live readings are reference-only from collected text and category; curated-14 are verified against original notices. |
 | **Profile match hints** | Every card (the 14 curated grants and each live announcement) shows a 1–2 line `내 프로필 핵심 포인트` — the matching basis and what your profile should emphasize, updated live as you change age, location, certifications or keywords. |
 | **PWA** | Installable, offline-capable (`sw.js`), light/dark themes, mobile-first. AdSense-enabled. |
 
-## Covered programs (14, checked 2026-12-09)
+## Covered programs (14, checked 2026-12-18)
 
 예비창업패키지 · 초기창업패키지(일반형) · 창업도약패키지(일반형) · 창업중심대학(지역기반) ·
 재도전성공패키지 · 청년창업사관학교 · 디딤돌 R&D(창업성장기술개발) · TIPS ·
@@ -36,7 +36,7 @@ Live announcements live in [`data/live_announcements.json`](data/live_announceme
 
 - Eligibility, exclusions, bonus items and documents are transcribed from **2026 notices and official agency pages** — not invented.
 - Where a fact could not be verified, the app says so (`점수 미확인`, `공고 대기`, `예상`) instead of filling it in.
-- 2027 items marked `접수중` are actual open notices (e.g. 2027 스마트공장, 12.07–01.06).
+- 2027 items marked `접수중` are actual open notices (e.g. 2027 스마트공장, 12.07–01.06 17:00; 2027 신성장 분야 혁신기업 육성, 12.07–12.30; 2026 TIPS 수정공고, ~12.31 18:00).
 - Amounts and dates change every year. The `checkedAt` date is shown in the UI.
 
 ## Run locally

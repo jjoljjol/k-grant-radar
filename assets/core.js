@@ -414,13 +414,15 @@
 
   /**
    * 실시간 공고 목록 필터·정렬.
-   * ui: { agency: 'all'|'central'|'local'|'ccei'|'private', onlyMyRegion: bool, q: string }
+   * ui: { agency: 'all'|'central'|'local'|'ccei'|'private', status: 'all'|'open'|'upcoming',
+   *       onlyMyRegion: bool, q: string }
    * 정렬: 접수중 → 접수 예정 → 마감일 미정 → 마감
    */
   function visibleLive(items, profile, keywords, ui, now) {
     var state = ui || {};
     var q = (state.q || '').trim().toLowerCase();
     var agency = state.agency || 'all';
+    var status = state.status || 'all';
     var onlyMyRegion = !!state.onlyMyRegion;
     var loc = profile && profile.location && profile.location !== 'all' ? profile.location : null;
     var rows = (items || []).map(function (item) {
@@ -428,6 +430,8 @@
     }).filter(function (row) {
       var it = row.item;
       if (agency !== 'all' && it.scope !== agency) return false;
+      if (status === 'open' && row.dl.kind !== 'open') return false;
+      if (status === 'upcoming' && row.dl.kind !== 'upcoming') return false;
       if (onlyMyRegion && loc) {
         if (it.region !== loc && it.region !== '전국') return false;
       }
@@ -548,6 +552,206 @@
     return lines;
   }
 
+  /* ---------------- 실시간 공고 심층 판독(참고) ---------------- */
+
+  var LIVE_DEEP_TEMPLATES = {
+    rnd: { label: 'R&D·기술개발', grant: 'didimdol-rd' },
+    invest: { label: '투자·IR', grant: 'tips' },
+    export: { label: '수출·글로벌', grant: 'export-voucher' },
+    commercial: { label: '사업화', grant: 'early-startup-package' },
+    finance: { label: '자금·융자', grant: 'semas-policy-fund' },
+    voucher: { label: '바우처', grant: 'data-voucher' },
+    manufacturing: { label: '제조혁신', grant: 'smart-factory' },
+    edu: { label: '창업교육·멘토링', grant: 'youth-academy' },
+    facility: { label: '시설·공간·보육', docs: ['biz-reg', 'sme-confirm', 'business-plan', 'insurance'] },
+    event: { label: '행사·네트워크', docs: ['biz-reg', 'business-plan'] },
+    general: { label: '일반·기타', docs: ['biz-reg', 'sme-confirm', 'business-plan', 'tax-national'] }
+  };
+
+  var LIVE_AGE_YEARS = { pre: 0, lt3: 2, lt7: 5, gte7: 9 };
+  var CERT_WORDS = {
+    venture: ['벤처'], innobiz: ['이노비즈'], mainbiz: ['메인비즈'],
+    patent: ['특허'], women: ['여성기업', '여성'], youth: ['청년', '만 39', '39세']
+  };
+
+  /** 실시간 공고의 분야 버킷(유형 + 제목·본문 키워드 기반). */
+  function liveCategory(item) {
+    var it = item || {};
+    var cat = String(it.category || '');
+    var title = String(it.title || '').toLowerCase();
+    var blob = [cat, it.title, it.support, it.target].join(' ').toLowerCase();
+    var key = '';
+    if (/r&d|기술개발|연구개발/i.test(cat)) key = 'rnd';
+    else if (/수출|글로벌/.test(cat)) key = 'export';
+    else if (/투자유치|데모데이|\bir\b/i.test(cat)) key = 'invest';
+    else if (/융자|보증|금융/.test(cat)) key = 'finance';
+    else if (/창업교육|멘토링|교육/.test(cat)) key = 'edu';
+    else if (/사업화/.test(cat)) key = 'commercial';
+    else if (/시설/.test(cat)) key = 'facility';
+    else if (/행사/.test(cat)) key = 'event';
+    else if (/자금지원/.test(cat)) key = 'finance';
+    if (!key) {
+      if (/r&d|연구개발|기술개발|기술 ?개발|과제 ?개발/.test(blob)) key = 'rnd';
+      else if (/수출|해외진출|글로벌|박람회|전시회|시장개척/.test(blob)) key = 'export';
+      else if (/바우처/.test(blob)) key = 'voucher';
+      else if (/융자|보증|정책자금|대출|금융/.test(blob)) key = 'finance';
+      else if (/투자유치|데모데이|엔젤|벤처투자|\bir\b/.test(blob)) key = 'invest';
+      else if (/교육|멘토링|컨설팅|아카데미|캠프|양성|트레이닝|강좌/.test(blob)) key = 'edu';
+      else if (/입주|공간|시설|보육|오피스|임대|장비/.test(blob)) key = 'facility';
+      else if (/행사|네트워크|포럼|설명회|교류회/.test(blob)) key = 'event';
+      else if (/제조|스마트공장|공장|설비|자동화|디지털전환/.test(blob)) key = 'manufacturing';
+      else if (/사업화|시제품|마케팅|브랜드|인증|디자인|판로|홍보/.test(blob)) key = 'commercial';
+      else key = 'general';
+    }
+    return { key: key, label: LIVE_DEEP_TEMPLATES[key].label };
+  }
+
+  /** 분야별 예상 구비서류 — grants.json의 grant.documents 템플릿과 documents 카탈로그를 연동한다. */
+  function liveDeepDocuments(categoryKey, data) {
+    var tpl = LIVE_DEEP_TEMPLATES[categoryKey] || LIVE_DEEP_TEMPLATES.general;
+    var ids = tpl.docs;
+    if (tpl.grant && data && Array.isArray(data.grants)) {
+      for (var i = 0; i < data.grants.length; i++) {
+        if (data.grants[i].id === tpl.grant && Array.isArray(data.grants[i].documents)) {
+          ids = data.grants[i].documents;
+          break;
+        }
+      }
+    }
+    var catalog = (data && Array.isArray(data.documents)) ? data.documents : [];
+    var out = [];
+    (ids || []).forEach(function (id) {
+      for (var j = 0; j < catalog.length; j++) {
+        if (catalog[j].id === id) { out.push(catalog[j]); break; }
+      }
+    });
+    return out;
+  }
+
+  function _shortText(text, max) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (t.length > max) t = t.slice(0, max - 1) + '…';
+    return t;
+  }
+
+  /**
+   * 실시간 공고 심층 판독(참고용).
+   * target·excluded·region과 내 프로필을 대조한 자격 판독, 분야별 예상 구비서류,
+   * 가점·중복수혜 주의사항을 반환한다. 최종 판단은 공고 원문 기준이다.
+   */
+  function liveDeepRead(item, profile, data, now) {
+    var it = item || {};
+    var p = profile || {};
+    var cat = liveCategory(it);
+    var target = String(it.target || '').trim();
+    var excluded = String(it.excluded || '').trim();
+    var region = it.region || '전국';
+    var loc = p.location && p.location !== 'all' ? p.location : null;
+    var blob = [it.title, it.category, it.support, it.target, it.excluded, it.organization]
+      .join(' ').toLowerCase();
+    var eligibility = [];
+
+    /* 1) 소재지 일치 */
+    if (region === '전국') {
+      eligibility.push({ key: 'region', type: 'ok', text: '소재지 일치: 전국 대상 — 거주지·소재지 제한 없음(지역 거점·현장 요건은 원문 확인)' });
+    } else if (!loc) {
+      eligibility.push({ key: 'region', type: 'cond', text: '소재지 확인: 공고 지역은 ' + region + ' — 내 조건에서 사업자 소재지(시·도)를 선택하면 일치 여부를 판정합니다.' });
+    } else if (loc === region) {
+      eligibility.push({ key: 'region', type: 'ok', text: '소재지 일치: 내 소재지(' + loc + ') = 공고 지역(' + region + ')' });
+    } else {
+      eligibility.push({ key: 'region', type: 'warn', text: '소재지 불일치: 공고 지역(' + region + ') ≠ 내 소재지(' + loc + ') — 지역 제한·거점 요건을 원문에서 확인하세요.' });
+    }
+
+    /* 2) 제외요건 체크 */
+    if (excluded) {
+      var hits = [];
+      if (p.taxDelinquent && /체납/.test(excluded)) hits.push('국세·지방세 체납');
+      if (p.onlyRental && /부동산|임대/.test(excluded)) hits.push('부동산임대업');
+      if (hits.length) {
+        eligibility.push({ key: 'excluded', type: 'no', text: '제외요건 해당: ' + hits.join(', ') + ' — 공고문 제외대상에 해당합니다.' });
+      } else if (p.taxDelinquent) {
+        eligibility.push({ key: 'excluded', type: 'warn', text: '제외요건 주의: 내 조건에 체납이 있습니다 — 공고문 제외·감점 여부를 원문에서 확인하세요.' });
+      } else {
+        eligibility.push({ key: 'excluded', type: 'ok', text: '제외요건 체크: 공고 제외대상(' + _shortText(excluded, 46) + ')에 내 조건은 직접 해당하지 않습니다. 세부 업종·조항은 원문 확인.' });
+      }
+    } else {
+      eligibility.push({ key: 'excluded', type: 'cond', text: '제외요건 체크: 수집된 본문에 제외대상 정보가 없어 공고 원문에서 확인이 필요합니다.' });
+    }
+
+    /* 3) 업력 확인 */
+    var ageMatch = /(?:창업|업력)[^0-9\n]{0,10}(\d+)\s*년\s*(미만|이하|초과|이내)/.exec(target)
+      || /(\d+)\s*년\s*(미만|이하)/.exec(target);
+    if (ageMatch) {
+      var n = Number(ageMatch[1]);
+      var op = ageMatch[2];
+      var years = LIVE_AGE_YEARS[p.age];
+      if (typeof years === 'number') {
+        var okAge;
+        if (op === '미만') okAge = years < n;
+        else if (op === '초과') okAge = years > n;
+        else okAge = years <= n;
+        var label = STAGE_LABEL[p.age] || p.age || '업력 미입력';
+        if (okAge) {
+          eligibility.push({ key: 'age', type: 'ok', text: '업력 확인: 공고 기준 창업 ' + n + '년 ' + op + ' — 내 조건(' + label + ') 충족 가능.' });
+        } else {
+          eligibility.push({ key: 'age', type: 'warn', text: '업력 확인: 공고 기준 창업 ' + n + '년 ' + op + ' — 내 조건(' + label + ')과 다를 수 있어 원문 기준일을 확인하세요.' });
+        }
+      } else {
+        eligibility.push({ key: 'age', type: 'cond', text: '업력 확인: 공고 기준 창업 ' + n + '년 ' + op + ' — 내 조건에서 업력을 선택하면 판정합니다.' });
+      }
+    } else if (/예비\s*창업/.test(target)) {
+      if (p.age === 'pre') eligibility.push({ key: 'age', type: 'ok', text: '업력 확인: 예비창업 대상 공고 — 내 조건(예비창업)과 일치합니다.' });
+      else eligibility.push({ key: 'age', type: 'cond', text: '업력 확인: 공고문에 예비창업 대상 문구 — 현재 업력도 신청 가능한지 원문 확인이 필요합니다.' });
+    } else {
+      eligibility.push({ key: 'age', type: 'cond', text: '업력 확인: 수집된 지원대상 문구에 업력 제한이 없거나 확인되지 않음 — 공고 원문을 확인하세요.' });
+    }
+
+    /* 예상 구비서류 */
+    var documents = liveDeepDocuments(cat.key, data);
+
+    /* 가점·중복수혜 주의사항 */
+    var points = [];
+    var certs = Array.isArray(p.certs) ? p.certs : [];
+    certs.forEach(function (c) {
+      var words = CERT_WORDS[c];
+      if (!words) return;
+      var hit = words.some(function (w) { return blob.indexOf(w.toLowerCase()) !== -1; });
+      if (hit) {
+        points.push({ type: 'ok', text: '보유 인증(' + (CERT_LABEL[c] || c) + ') 관련 우대·가점 문구가 공고 본문에 있습니다 — 가점표 원문 확인.' });
+      }
+    });
+    if (certs.length) {
+      var names = certs.map(function (c) { return CERT_LABEL[c] || c; }).join('·');
+      points.push({ type: 'cond', text: '보유 인증(' + names + ') — 공고문 가점·우대 항목 해당 여부를 확인하세요.' });
+    }
+    var scope = it.scope || 'central';
+    if (p.running) {
+      points.push({ type: 'warn', text: '중기부 창업사업화 동시수행 제한: 현재 수행 중인 사업이 있어 중앙부처 창업사업화 공고는 중복 선정이 제한될 수 있습니다(지자체·TP 사업은 예외 확인).' });
+    } else if (scope === 'central' && /창업사업화|사업화|패키지|모두의 창업/.test(blob)) {
+      points.push({ type: 'cond', text: '중기부 창업사업화 동시수행 제한 해당 여부를 공고문에서 확인하세요(현재 수행 중 사업 없음).' });
+    }
+    if (p.history >= 2) {
+      points.push({ type: 'warn', text: '창업사업화 수혜 ' + p.history + '회 — 3회째 선정 시 이후 초기·도약패키지·창업중심대학 신청이 제한됩니다.' });
+    }
+    if (/중복\s*(지원|수혜|신청)|동시\s*수행/.test(blob)) {
+      points.push({ type: 'warn', text: '공고 본문에 중복 지원·동시 수행 제한 문구가 있습니다 — 원문에서 해당 여부를 확인하세요.' });
+    }
+    if (scope === 'local' || scope === 'ccei') {
+      points.push({ type: 'cond', text: '지자체·TP·창경 사업은 타 지역·타 기관 유사 사업과 중복 지원 제한이 있을 수 있습니다 — 원문 확인.' });
+    }
+    if (!points.length) {
+      points.push({ type: 'cond', text: '가점·우대 항목과 중복수혜 제한은 수집된 본문에서 확인되지 않았습니다 — 공고문 가점표를 확인하세요.' });
+    }
+
+    return {
+      category: cat,
+      eligibility: eligibility,
+      documents: documents,
+      points: points,
+      checks: { region: region, scope: scope, target: target, excluded: excluded, checkedAt: todayKST(now) }
+    };
+  }
+
   /** 필터·정렬 */
   function visibleGrants(grants, profile, keywords, bookmarks, state, now) {
     var q = (state.q || '').trim().toLowerCase();
@@ -600,6 +804,8 @@
     visibleLive: visibleLive,
     matchHint: matchHint,
     liveHint: liveHint,
+    liveCategory: liveCategory,
+    liveDeepRead: liveDeepRead,
     stageText: stageText,
     revenueOf: revenueOf,
     evaluate: evaluate,

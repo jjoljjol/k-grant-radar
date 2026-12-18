@@ -1304,6 +1304,40 @@ details.grant__detail > summary .hint {
   width: 4px; height: 4px; border-radius: 50%; background: var(--signal); opacity: 0.8;
 }
 
+/* ---------- 실시간 공고 심층 판독 ---------- */
+.live-filter-label {
+  align-self: center; padding: 0 2px;
+  font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+
+details.live-deep { border-top: 1px solid var(--line-soft); }
+details.live-deep > summary {
+  list-style: none; cursor: pointer;
+  padding: 11px 15px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; color: var(--ink-2); font-weight: 600;
+  user-select: none;
+}
+details.live-deep > summary::-webkit-details-marker { display: none; }
+details.live-deep > summary::before {
+  content: ""; width: 7px; height: 7px;
+  border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg); transition: transform 0.18s ease; flex: 0 0 auto;
+}
+details.live-deep[open] > summary::before { transform: rotate(45deg); }
+details.live-deep > summary .hint {
+  margin-left: auto; font-weight: 400; color: var(--muted-2);
+  font-size: 0.72rem; font-family: var(--font-mono); white-space: nowrap;
+}
+.live-deep__body { padding: 0 15px 14px; display: grid; gap: 10px; }
+.live-deep .detail-block h4 small {
+  margin-left: 4px; font-size: 0.64rem; letter-spacing: 0;
+  text-transform: none; color: var(--muted-2); font-weight: 400;
+}
+.live-deep .detail-block .verdict { margin: 0; }
+.live-deep__note { margin: 0; }
+
 @media (prefers-reduced-motion: reduce) {
   .sweep { animation: none; opacity: 0.5; }
   .blip--urgent .halo { animation: none; }

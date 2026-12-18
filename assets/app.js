@@ -41,11 +41,13 @@
     bookmarks: {},
     ui: {
       q: '', filter: 'all', sort: 'fit', view: 'core',
-      live: { agency: 'all', onlyMyRegion: false, q: '' }
+      live: { agency: 'all', status: 'all', onlyMyRegion: false, q: '' }
     },
     points: {},
     docs: {},
+    liveDocs: {},
     openDetails: {},
+    openLiveDetails: {},
     now: new Date()
   };
 
@@ -244,7 +246,11 @@
         '</g>';
     }).join('');
 
-    var openCount = rows.filter(function (r) { return r.dl.kind === 'open'; }).length;
+    /* 상단 '접수중' 통계와 같은 기준(전체 수록 사업 중 open·rolling)으로 센다 */
+    var openCount = state.data.grants.filter(function (g) {
+      var k = K.deadlineInfo(g, state.now).kind;
+      return k === 'open' || k === 'rolling';
+    }).length;
     $('#radarCount').textContent = '포착 ' + items.length + '건 · 접수중 ' + openCount + '건';
     $('#radarTimestamp').textContent = '핵심 기준일 ' + state.data.meta.checkedAt;
   }
@@ -445,6 +451,15 @@
     }
   }
 
+  function liveDocState(id) {
+    if (!id) return {};
+    if (!state.liveDocs[id]) {
+      var saved = store.get('kgr.livedocs.v1.' + id, null);
+      state.liveDocs[id] = (saved && typeof saved === 'object' && !Array.isArray(saved)) ? saved : {};
+    }
+    return state.liveDocs[id];
+  }
+
   function liveBriefHtml(it) {
     var rows = [];
     var target = String(it.target || '').trim();
@@ -459,6 +474,40 @@
     return '<dl class="live-brief__list">' + rows.map(function (r) {
       return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
     }).join('') + '</dl>';
+  }
+
+  function liveDeepHtml(it) {
+    var deep = K.liveDeepRead(it, state.profile, state.data, state.now);
+    var docState = liveDocState(it.id);
+    var done = deep.documents.filter(function (d) { return !!docState[d.id]; }).length;
+    var total = deep.documents.length;
+    var eligHtml = deep.eligibility.map(function (x) {
+      return '<li data-type="' + esc(x.type) + '" data-check="' + esc(x.key) + '">' + esc(x.text) + '</li>';
+    }).join('');
+    var docRows = deep.documents.map(function (d) {
+      var checked = !!docState[d.id];
+      var link = d.url ? ' · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">발급 바로가기 ↗</a>' : '';
+      return '<label class="doc" data-done="' + (checked ? 'true' : 'false') + '">' +
+        '<input type="checkbox" data-live-doc="' + esc(d.id) + '"' + (checked ? ' checked' : '') + '>' +
+        '<span><span class="doc__name">' + esc(d.name) + '</span>' +
+        '<span class="doc__meta">' + esc(d.where) + link + ' · ' + esc(d.note) + '</span></span>' +
+        '<span class="doc__val">' + esc(d.validity) + '</span></label>';
+    }).join('');
+    var pointsHtml = deep.points.map(function (x) {
+      return '<li data-type="' + esc(x.type) + '">' + esc(x.text) + '</li>';
+    }).join('');
+    var open = !!state.openLiveDetails[it.id];
+    return '<details class="live-deep"' + (open ? ' open' : '') + '>' +
+      '<summary>심층 판독 · 자격·가점·구비서류 보기 <span class="hint">' + esc(deep.category.label) +
+        ' · 서류 <span class="live-deep__prog mono">' + done + '/' + total + '</span></span></summary>' +
+      '<div class="live-deep__body">' +
+        '<div class="detail-block"><h4>자격 판독 <small>참고</small></h4><ul class="verdict">' + eligHtml + '</ul></div>' +
+        '<div class="detail-block"><h4>예상 구비서류 체크리스트</h4>' +
+          '<div class="docs">' + (docRows || '<p class="subtle">예상 서류를 확인하지 못했습니다 — 공고 원문에서 확인하세요.</p>') + '</div>' +
+          '<p class="subtle" style="margin-top:6px">분야·본문 유형 기반 예상 목록입니다. 체크 상태는 이 브라우저에만 저장되며 실제 제출서류는 공고 원문을 따릅니다.</p></div>' +
+        '<div class="detail-block"><h4>가점·중복수혜 주의사항</h4><ul class="verdict">' + pointsHtml + '</ul></div>' +
+        '<p class="subtle live-deep__note">수집된 본문·유형 기반 참고 판독입니다. 최종 신청 전 공고 원문을 확인하세요.</p>' +
+      '</div></details>';
   }
 
   function liveCardHtml(row) {
@@ -508,6 +557,7 @@
           }).join('') +
         '</dl>' +
       '</div>' +
+      liveDeepHtml(it) +
       '</article>';
   }
 
@@ -517,8 +567,8 @@
     var loc = state.profile.location && state.profile.location !== 'all' ? state.profile.location : null;
     var toggle = $('#myRegionToggle');
     if (!loc) {
-      liveUi.onlyMyRegion = false;
-      if (toggle) { toggle.checked = false; toggle.disabled = true; }
+      /* 전국/미정일 때만 비활성화하고, 저장된 체크 상태는 지우지 않는다 */
+      if (toggle) { toggle.disabled = true; toggle.checked = !!liveUi.onlyMyRegion; }
     } else if (toggle) {
       toggle.disabled = false;
       toggle.checked = !!liveUi.onlyMyRegion;
@@ -528,6 +578,9 @@
 
     $$('#agencyChips .chip').forEach(function (chip) {
       chip.setAttribute('aria-pressed', chip.getAttribute('data-agency') === liveUi.agency ? 'true' : 'false');
+    });
+    $$('#statusChips .chip').forEach(function (chip) {
+      chip.setAttribute('aria-pressed', chip.getAttribute('data-status') === (liveUi.status || 'all') ? 'true' : 'false');
     });
 
     var items = state.live.items || [];
@@ -775,6 +828,18 @@
       announce('실시간 공고 ' + $('#liveResultCount').textContent + '건');
     });
 
+    /* 실시간 공고 상태 필터 칩 (전체 / 접수중 / 접수 예정) */
+    var statusChips = $('#statusChips');
+    if (statusChips) {
+      statusChips.addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-status]');
+        if (!chip) return;
+        state.ui.live.status = chip.getAttribute('data-status') || 'all';
+        renderLive();
+        announce('실시간 공고 ' + $('#liveResultCount').textContent + '건');
+      });
+    }
+
     /* 내 지역만 보기 토글 */
     $('#myRegionToggle').addEventListener('change', function (e) {
       if (!state.profile.location || state.profile.location === 'all') {
@@ -786,6 +851,36 @@
       renderLive();
       announce('내 지역(' + state.profile.location + ') 공고 ' + $('#liveResultCount').textContent + '건');
     });
+
+    /* 실시간 공고 심층 판독: 예상 구비서류 체크 저장 */
+    $('#liveList').addEventListener('change', function (e) {
+      var target = e.target;
+      if (!target.matches || !target.matches('[data-live-doc]')) return;
+      var card = target.closest('.live-card');
+      if (!card) return;
+      var id = card.getAttribute('data-id');
+      var docs = liveDocState(id);
+      var docId = target.getAttribute('data-live-doc');
+      if (target.checked) docs[docId] = true;
+      else delete docs[docId];
+      store.set('kgr.livedocs.v1.' + id, docs);
+      var label = target.closest('.doc');
+      if (label) label.setAttribute('data-done', target.checked ? 'true' : 'false');
+      var deep = $('.live-deep', card);
+      var all = deep ? $$('[data-live-doc]', deep) : [];
+      var done = all.filter(function (x) { return x.checked; }).length;
+      var prog = deep ? $('.live-deep__prog', deep) : null;
+      if (prog) prog.textContent = done + '/' + all.length;
+      announce('구비서류 체크 ' + done + '/' + all.length);
+    });
+
+    $('#liveList').addEventListener('toggle', function (e) {
+      var d = e.target;
+      if (!d.matches || !d.matches('details.live-deep')) return;
+      var card = d.closest('.live-card');
+      if (!card) return;
+      state.openLiveDetails[card.getAttribute('data-id')] = d.open;
+    }, true);
 
     /* 실시간 공고 검색 */
     var liveSearchTimer = null;

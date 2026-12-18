@@ -19,7 +19,7 @@ import subprocess
 import sys
 import threading
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -121,6 +121,43 @@ class DataTests(unittest.TestCase):
         self.assertIn(("icons/icon-192.png", "any"), sizes)
         self.assertIn(("icons/icon-512.png", "any"), sizes)
         self.assertIn(("icons/icon-maskable-512.png", "maskable"), sizes)
+
+    # --- 2차 리뷰 결함 2·3·4 회귀 테스트 -----------------------------------
+    def test_curated_checked_at_and_live_basis_date_match(self):
+        """핵심 14종과 실시간 공고의 기준일이 모두 2026-12-18로 맞춰져 있어야 한다."""
+        self.assertEqual(GRANTS["meta"]["checkedAt"], "2026-12-18")
+        gen = datetime.fromisoformat(LIVE["generated_at"].replace("Z", "+00:00"))
+        kst = timezone(timedelta(hours=9))
+        self.assertEqual(gen.astimezone(kst).strftime("%Y-%m-%d"), "2026-12-18")
+        idx = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("2026-12-18(checkedAt)", idx)
+        self.assertNotIn("2026-12-09(checkedAt)", idx)
+
+    def test_curated_status_consistent_with_checked_at(self):
+        """checkedAt(2026-12-18) 기준 open/closed 마감일과 공개 모집 상태가 어긋나지 않는다."""
+        checked = GRANTS["meta"]["checkedAt"]
+        for grant in GRANTS["grants"]:
+            cycle = grant["cycle"]
+            deadline = cycle.get("deadline")
+            if deadline:
+                day = str(deadline)[:10]
+                if cycle["status"] == "open":
+                    self.assertGreaterEqual(day, checked, grant["id"])
+                elif cycle["status"] == "closed":
+                    self.assertLess(day, checked, grant["id"])
+        by = {g["id"]: g for g in GRANTS["grants"]}
+        self.assertEqual(by["tips"]["cycle"]["status"], "open")
+        self.assertEqual(by["smart-factory"]["cycle"]["status"], "open")
+        self.assertEqual(by["newgrowth-2027"]["cycle"]["status"], "open")
+        self.assertEqual(by["semas-policy-fund"]["cycle"]["status"], "rolling")
+        self.assertEqual(by["export-voucher"]["cycle"]["status"], "expected")
+        self.assertEqual(by["innovation-voucher"]["cycle"]["status"], "expected")
+
+    def test_service_worker_cache_version_bumped(self):
+        sw = (ROOT / "sw.js").read_text(encoding="utf-8")
+        m = re.search(r"const VERSION = 'kgr-v(\d+)\.(\d+)\.(\d+)'", sw)
+        self.assertIsNotNone(m)
+        self.assertGreaterEqual(tuple(int(x) for x in m.groups()), (1, 3, 0))
 
     # --- 실시간 공고 데이터 -------------------------------------------------
     def test_live_data_validates(self):
@@ -295,6 +332,33 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(fetch_grants.classify_scope(title, org, **kwargs), expected)
         self.assertEqual(fetch_grants.SCOPES, ["central", "local", "ccei", "private"])
         self.assertEqual(fetch_grants.SCOPE_LABEL["private"], "대학·민간")
+
+    def test_central_agencies_are_prioritized_over_local_keywords(self):
+        """결함 2: 중앙·국가 산하 전문기관·진흥원·공사는 지역 키워드가 있어도 central."""
+        central_orgs = [
+            "국방기술진흥연구소", "한국로봇산업진흥원", "한국콘텐츠진흥원", "한국산업기술진흥원",
+            "한국산업기술기획평가원", "한국연구재단", "한국환경산업기술원", "정보통신산업진흥원",
+            "한국지능정보사회진흥원", "한국데이터산업진흥원", "중소기업유통센터", "소상공인시장진흥공단",
+            "한국농업기술진흥원", "해양수산과학기술진흥원", "국토교통과학기술진흥원", "한국전력공사",
+            "한국수자원공사", "한국디자인진흥원", "한국무역협회", "대한무역투자진흥공사",
+            "한국생산성본부", "한국발명진흥회",
+        ]
+        for org in central_orgs:
+            with self.subTest(org=org):
+                self.assertEqual(fetch_grants.classify_scope("지원사업 공고", org), "central")
+        # 지역 키워드·지역 본부명이 붙어도 central 우선
+        for org in ("한국로봇산업진흥원 대구지원단", "한국디자인진흥원 서울센터", "한국전력공사 부산울산본부"):
+            with self.subTest(org=org):
+                self.assertEqual(fetch_grants.classify_scope("[부산] 지역 기업 지원", org), "central")
+        # 기존 지역·민간 분류는 유지된다
+        self.assertEqual(fetch_grants.classify_scope("제조혁신", "경기대진테크노파크"), "local")
+        self.assertEqual(fetch_grants.classify_scope("창업캠프", "한국창업보육협회"), "private")
+
+    def test_live_data_has_no_central_org_in_local_or_private(self):
+        for it in LIVE["items"]:
+            org = it.get("organization") or ""
+            if any(tok in org for tok in fetch_grants.CENTRAL_ORG_TOKENS):
+                self.assertEqual(it["scope"], "central", f"{org} / {it['title']}")
 
     def test_tag_item_adds_scope_and_region(self):
         item = {"source": "k-startup", "title": "[경기] 판교 스타트업 입주기업 모집",
@@ -1090,7 +1154,7 @@ class LiveRadarTests(unittest.TestCase):
         self.assertGreater(enriched, 0)
         live_text = self.page.inner_text("#liveView")
         self.assertIn("지원대상·지원내용 요약", live_text)
-        self.assertIn("핵심 14종 카드 전용", live_text)
+        self.assertIn("핵심 14종은 공고문 원문 검증 기준", live_text)
 
     def test_core_and_live_basis_dates_are_distinguishable(self):
         self.assertEqual(self.page.inner_text("#basisDate").strip(), GRANTS["meta"]["checkedAt"])
@@ -1105,6 +1169,154 @@ class LiveRadarTests(unittest.TestCase):
         self.assertIn("KST", stamp)
         self.assertRegex(stamp, r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} KST$")
         self.assertNotEqual(stamp, GRANTS["meta"]["checkedAt"])
+
+    # --- 2차 리뷰 결함 1·3·4 회귀 테스트 -----------------------------------
+    def test_location_change_preserves_my_region_toggle(self):
+        """결함 4-1: 시·도 변경 시 '내 지역만 보기' 체크가 유지되고 전국/미정에서만 비활성화."""
+        self.open_live_view()
+        self.assertTrue(self.page.is_disabled("#myRegionToggle"))
+        self.page.select_option("#locationSelect", "경기")
+        self.page.wait_for_timeout(80)
+        self.assertFalse(self.page.is_disabled("#myRegionToggle"))
+        self.page.check("#myRegionToggle")
+        self.page.wait_for_timeout(80)
+        self.assertTrue(self.page.is_checked("#myRegionToggle"))
+        # 경기 → 부산: 체크 유지 + 필터도 부산/전국으로 바뀐다
+        self.page.select_option("#locationSelect", "부산")
+        self.page.wait_for_timeout(80)
+        self.assertTrue(self.page.is_checked("#myRegionToggle"))
+        self.assertFalse(self.page.is_disabled("#myRegionToggle"))
+        self.assertTrue(self.page.evaluate("() => window.__KGR_APP__.state.ui.live.onlyMyRegion"))
+        regions = self.page.eval_on_selector_all(
+            "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.region)))")
+        self.assertTrue(regions)
+        self.assertTrue(set(regions).issubset({"부산", "전국"}), regions)
+        # 전국/미정: 비활성화되지만 체크 상태는 저장 유지 → 시·도 재선택 시 복원
+        self.page.select_option("#locationSelect", "all")
+        self.page.wait_for_timeout(80)
+        self.assertTrue(self.page.is_disabled("#myRegionToggle"))
+        self.assertTrue(self.page.evaluate("() => window.__KGR_APP__.state.ui.live.onlyMyRegion"))
+        self.page.select_option("#locationSelect", "대구")
+        self.page.wait_for_timeout(80)
+        self.assertFalse(self.page.is_disabled("#myRegionToggle"))
+        self.assertTrue(self.page.is_checked("#myRegionToggle"))
+
+    def test_top_and_radar_open_counts_match(self):
+        """결함 4-2: 상단 '접수중'과 레이더 '접수중 N건'이 같은 기준(open+rolling)으로 일치."""
+        stat = int(self.page.inner_text("#statOpen").strip())
+        radar_text = self.page.inner_text("#radarCount")
+        m = re.search(r"접수중\s*(\d+)건", radar_text)
+        self.assertIsNotNone(m, radar_text)
+        self.assertEqual(stat, int(m.group(1)), radar_text)
+        expected = self.page.evaluate(
+            """() => {
+                const app = window.__KGR_APP__, K = window.KGR;
+                return app.state.data.grants.filter(g => {
+                    const k = K.deadlineInfo(g, app.state.now).kind;
+                    return k === 'open' || k === 'rolling';
+                }).length;
+            }"""
+        )
+        self.assertEqual(stat, expected)
+        self.assertEqual(int(self.page.inner_text("#tabOpenN").strip()), expected)
+        self.assertGreaterEqual(stat, 3)
+
+    def test_status_filter_chips_filter_open_and_upcoming(self):
+        """결함 3: 실시간 레이더 상태 필터(전체/접수중/접수 예정) 동작."""
+        self.open_live_view()
+        labels = self.page.eval_on_selector_all(
+            "#statusChips .chip", "els => els.map(e => e.textContent.trim())")
+        self.assertEqual(labels, ["전체", "접수중", "접수 예정"])
+        expected = self.page.evaluate(
+            """() => {
+                const now = new Date('2026-12-18T10:00:00+09:00');
+                const items = window.__KGR_LIVE__.items;
+                const count = status => window.KGR.visibleLive(items, {location:'all'}, [], {status}, now).length;
+                return {open: count('open'), upcoming: count('upcoming'), all: items.length};
+            }"""
+        )
+        self.assertGreater(expected["upcoming"], 0)
+        # 접수 예정
+        self.page.click('#statusChips [data-status="upcoming"]')
+        self.page.wait_for_timeout(80)
+        self.assertEqual(self.page.locator("#liveList .live-card").count(), expected["upcoming"])
+        statuses = self.page.eval_on_selector_all(
+            "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.status)))")
+        self.assertEqual(statuses, ["upcoming"])
+        self.assertEqual(
+            self.page.eval_on_selector('#statusChips [data-status="upcoming"]', "el => el.getAttribute('aria-pressed')"),
+            "true",
+        )
+        # 접수중
+        self.page.click('#statusChips [data-status="open"]')
+        self.page.wait_for_timeout(80)
+        self.assertEqual(self.page.locator("#liveList .live-card").count(), expected["open"])
+        statuses = self.page.eval_on_selector_all(
+            "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.status)))")
+        self.assertEqual(statuses, ["open"])
+        # 전체 복귀
+        self.page.click('#statusChips [data-status="all"]')
+        self.page.wait_for_timeout(80)
+        self.assertEqual(self.page.locator("#liveList .live-card").count(), expected["all"])
+
+    def test_live_deep_panel_renders_all_cards_with_disclaimer(self):
+        """결함 1: 모든 실시간 카드에 심층 판독 패널(자격·서류·가점)과 정직한 고지."""
+        total = len(LIVE["items"])
+        self.open_live_view()
+        self.assertEqual(self.page.locator("#liveList .live-card .live-deep").count(), total)
+        first = self.page.locator('#liveList .live-card[data-id]:not([data-id=""])').first
+        first.locator("details.live-deep > summary").click()
+        self.page.wait_for_timeout(80)
+        deep_text = first.locator(".live-deep").inner_text()
+        for token in ("자격 판독", "소재지", "제외요건", "업력 확인", "예상 구비서류 체크리스트", "가점·중복수혜 주의사항"):
+            self.assertIn(token, deep_text)
+        self.assertGreater(first.locator("[data-live-doc]").count(), 0)
+        # 구비서류 체크가 localStorage에 저장된다
+        cb = first.locator("[data-live-doc]").first
+        doc_id = cb.get_attribute("data-live-doc")
+        card_id = first.get_attribute("data-id")
+        cb.check()
+        self.page.wait_for_timeout(80)
+        saved = self.page.evaluate(
+            "(id) => JSON.parse(localStorage.getItem('kgr.livedocs.v1.' + id) || '{}')", card_id)
+        self.assertTrue(saved.get(doc_id))
+        live_text = self.page.inner_text("#liveView")
+        self.assertIn(
+            "핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·가점 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다",
+            live_text,
+        )
+
+    def test_live_deep_read_logic(self):
+        """심층 판독 순수 로직: 소재지·제외요건·업력 판독, 서류 연동, 가점·중복 경고."""
+        out = self.page.evaluate(
+            """() => {
+                const K = window.KGR, data = window.__KGR_DATA__, live = window.__KGR_LIVE__.items;
+                const now = new Date('2026-12-18T10:00:00+09:00');
+                const busan = live.find(x => x.region === '부산');
+                const nat = live.find(x => x.region === '전국');
+                const a = K.liveDeepRead(busan, {location:'서울', age:'pre', certs:['venture'], running:true, history:2}, data, now);
+                const b = K.liveDeepRead(busan, {location:'부산', age:'pre', certs:[], running:false, history:0}, data, now);
+                const c = K.liveDeepRead(nat, {location:'all'}, data, now);
+                const docIds = new Set(data.documents.map(d => d.id));
+                return {
+                  a, b, c,
+                  docsValid: a.documents.length > 0 && a.documents.every(d => docIds.has(d.id)),
+                  cats: Array.from(new Set(live.map(x => K.liveCategory(x).key)))
+                };
+            }"""
+        )
+        a_text = " ".join(x["text"] for x in out["a"]["eligibility"])
+        self.assertIn("소재지 불일치", a_text)
+        self.assertIn("제외요건", a_text)
+        self.assertIn("업력", a_text)
+        b_text = " ".join(x["text"] for x in out["b"]["eligibility"])
+        self.assertIn("소재지 일치", b_text)
+        pts = " ".join(x["text"] for x in out["a"]["points"])
+        self.assertIn("동시수행 제한", pts)
+        self.assertIn("보유 인증", pts)
+        self.assertTrue(out["docsValid"])
+        self.assertEqual(out["a"]["documents"][0]["id"] in {d["id"] for d in GRANTS["documents"]}, True)
+        self.assertTrue(len(out["cats"]) >= 4, out["cats"])
 
     def test_no_horizontal_overflow_mobile_live_view(self):
         mobile = self.context.new_page()
