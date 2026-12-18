@@ -3,7 +3,7 @@
  * 정적 셸과 데이터를 캐시해 오프라인에서도 열린다.
  * 캐시 버전을 올리면 새 배포가 반영된다.
  */
-const VERSION = 'kgr-v1.1.0';
+const VERSION = 'kgr-v1.2.0';
 const SHELL = [
   './',
   './index.html',
