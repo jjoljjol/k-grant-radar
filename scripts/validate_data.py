@@ -27,10 +27,10 @@ STATUSES = {"open", "closed", "expected", "rolling"}
 CATEGORIES = {"창업사업화", "R&D", "투자연계 R&D", "수출", "바우처", "융자", "제조혁신", "성장지원"}
 AGES = {"pre", "lt3", "lt7", "gte7"}
 COMPANY_TYPES = {"pre", "sole", "corp"}
-LIVE_SCOPES = {"central", "local", "ccei"}
+LIVE_SCOPES = {"central", "local", "ccei", "private"}
 LIVE_REGIONS = {
-    "전국", "서울", "경기", "인천", "강원", "대전·세종·충청",
-    "부산·울산·경남", "대구·경북", "광주·전라", "제주",
+    "전국", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+    "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
 }
 DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?)?$")
@@ -308,6 +308,7 @@ def validate_live(path: Path) -> None:
     if data.get("count") != len(items):
         err(f"live.count({data.get('count')})가 items 수({len(items)})와 다름")
     seen_ids: set[str] = set()
+    seen_title_keys: dict[str, str] = {}
     scope_counts: dict[str, int] = {}
     for i, item in enumerate(items):
         where = f"live.items[{i}]"
@@ -333,6 +334,10 @@ def validate_live(path: Path) -> None:
             val = item.get(dk)
             if val is not None and (not isinstance(val, str) or not DATE_ONLY_RE.match(val)):
                 err(f"{where}.{dk} 날짜 형식 오류: {val}")
+        for sk in ("target", "excluded", "support"):
+            val = item.get(sk)
+            if val is not None and not isinstance(val, str):
+                err(f"{where}.{sk}는 문자열이어야 함")
         s, e = item.get("starts_on"), item.get("ends_on")
         if isinstance(s, str) and isinstance(e, str) and DATE_ONLY_RE.match(s) and DATE_ONLY_RE.match(e) and s > e:
             err(f"{where}: starts_on({s})이 ends_on({e})보다 늦음")
@@ -340,6 +345,13 @@ def validate_live(path: Path) -> None:
         if dedupe in seen_ids:
             err(f"{where}: 중복 항목 {dedupe}")
         seen_ids.add(dedupe)
+        # 정규화 제목(+지역) 기준 중복 공고가 남아 있지 않은지 확인한다
+        norm_title = re.sub(r"^\s*[\[\(【][^\]\)】]{1,30}[\]\)】]\s*", "", title.lower())
+        norm_title = re.sub(r"[^0-9a-z가-힣]+", "", norm_title)
+        tkey = f"{norm_title}|{item.get('region') or '전국'}"
+        if norm_title and tkey in seen_title_keys:
+            err(f"{where}: 정규화 제목 중복 공고 ({seen_title_keys[tkey]} ↔ {title})")
+        seen_title_keys[tkey] = title
     print(f"검사한 실시간 공고: {len(items)}건 · " + ", ".join(f"{k}={v}" for k, v in sorted(scope_counts.items())))
 
 

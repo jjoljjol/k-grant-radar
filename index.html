@@ -98,7 +98,7 @@
       <div class="radar-card" id="radarCard">
         <div class="radar-head">
           <span class="radar-head__live">LIVE SCAN</span>
-          <span id="radarTimestamp">2026-12-09 기준</span>
+          <span id="radarTimestamp">핵심 기준일 –</span>
         </div>
         <div class="radar-frame">
           <svg class="radar-svg" id="radarSvg" viewBox="0 0 400 400" role="group" aria-labelledby="radarTitle radarDesc">
@@ -187,13 +187,21 @@
             <select class="select" id="locationSelect" data-field="location" aria-label="사업자 소재지 시·도">
               <option value="all">전국/미정</option>
               <option value="서울">서울</option>
-              <option value="경기">경기</option>
+              <option value="부산">부산</option>
+              <option value="대구">대구</option>
               <option value="인천">인천</option>
+              <option value="광주">광주</option>
+              <option value="대전">대전</option>
+              <option value="울산">울산</option>
+              <option value="세종">세종</option>
+              <option value="경기">경기</option>
               <option value="강원">강원</option>
-              <option value="대전·세종·충청">대전·세종·충청</option>
-              <option value="부산·울산·경남">부산·울산·경남</option>
-              <option value="대구·경북">대구·경북</option>
-              <option value="광주·전라">광주·전라</option>
+              <option value="충북">충북</option>
+              <option value="충남">충남</option>
+              <option value="전북">전북</option>
+              <option value="전남">전남</option>
+              <option value="경북">경북</option>
+              <option value="경남">경남</option>
               <option value="제주">제주</option>
             </select>
           </div>
@@ -293,7 +301,7 @@
       <h2 class="sr-only" id="listTitle">지원사업 목록</h2>
 
       <div class="result-line">
-        <span><b id="resultCount">0</b>건 · 기준일 <span class="mono" id="basisDate">2026-12-09</span></span>
+        <span><b id="resultCount">0</b>건 · 핵심 공고 기준일 <span class="mono" id="basisDate">–</span></span>
         <span class="sortwrap">
           <label for="sortSelect" class="subtle">정렬</label>
           <select id="sortSelect">
@@ -318,6 +326,7 @@
             <button type="button" class="chip" data-agency="central" aria-pressed="false">중앙부처</button>
             <button type="button" class="chip" data-agency="local" aria-pressed="false">지자체·TP</button>
             <button type="button" class="chip" data-agency="ccei" aria-pressed="false">창조경제혁신센터</button>
+            <button type="button" class="chip" data-agency="private" aria-pressed="false">대학·민간</button>
           </div>
           <label class="toggle live-region-toggle"><input type="checkbox" id="myRegionToggle"> 내 지역만 보기 <small id="myRegionEcho">소재지: 전국/미정</small></label>
         </div>
@@ -326,7 +335,7 @@
           <input id="liveSearchInput" type="search" placeholder="실시간 공고 검색 (지역·기관·키워드)" aria-label="실시간 공고 검색" autocomplete="off">
         </div>
         <div class="result-line">
-          <span><b id="liveResultCount">0</b>건 · 실시간 공고 기준 <span class="mono" id="liveUpdatedAt">–</span></span>
+          <span><b id="liveResultCount">0</b>건 · 실시간 공고 수집 기준일 <span class="mono" id="liveUpdatedAt">–</span></span>
           <span class="subtle" id="liveSourceNote"></span>
         </div>
         <div class="grants live-list" id="liveList"></div>
@@ -335,8 +344,10 @@
           기관 필터를 `전체`로 바꾸거나 `내 지역만 보기`를 꺼 보세요.
         </div>
         <p class="subtle" style="margin:14px 0 0;font-size:.76rem">
-          K-Startup 모집중 공고 · 기업마당 공개 지원사업 공고 · 창조경제혁신센터 사업공고에서 수집한 목록 메타데이터입니다.
+          K-Startup 모집중 공고 · 기업마당 공개 지원사업 공고 · 창조경제혁신센터 사업공고에서 수집한 목록 메타데이터와
+          주요 지방·창경 공고 상세 첫 화면의 <strong>지원대상·지원내용 요약</strong>입니다.
           자격·제출서류는 각 카드의 <strong>공고 원문</strong>에서 확인하세요.
+          <strong>가점 계산·구비서류 풀체크는 핵심 14종 카드 전용</strong>이며, 실시간 공고에는 적용되지 않습니다.
         </p>
       </div>
 
@@ -350,7 +361,8 @@
       </div>
 
       <p class="subtle" style="margin:16px 0 0;font-size:.76rem">
-        수록 데이터는 2026-12-09에 공고문·기관 안내를 확인해 정리했고, 실시간 공고는 매일 공개 목록에서 수집합니다.
+        핵심 14종 수록 데이터는 2026-12-09(checkedAt)에 공고문·기관 안내를 확인해 정리했고,
+        실시간 공고는 각 화면에 표시된 <strong>실시간 수집 기준일</strong>마다 공개 목록에서 갱신합니다.
         금액·일정·자격은 매년 바뀌므로 신청 전 <strong>공고문 원문</strong>을 확인하세요. 각 카드의 `출처`에 원문 링크가 있습니다.
       </p>
     </section>

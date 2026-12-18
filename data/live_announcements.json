@@ -1,28 +1,38 @@
 {
-  "generated_at": "2026-12-18T06:31:24+00:00",
+  "generated_at": "2026-12-18T07:10:26+00:00",
   "sources": [
     "k-startup",
     "bizinfo",
     "ccei"
   ],
-  "note": "목록 메타데이터만 수집합니다(제목·기관·접수기간·원문 URL·scope/region 자동 태그). 자격·서류·가점은 공고문 본문에서 확인하세요.",
-  "count": 209,
+  "note": "공개 목록 메타데이터(제목·기관·접수기간·원문 URL·scope/region 자동 태그)와 주요 지방·창경 공고 상세 첫 화면의 지원대상·제외대상·지원내용 요약만 수집합니다. 가점·구비서류 풀체크는 핵심 14종 전용이며, 최종 자격은 공고문 본문에서 확인하세요.",
+  "count": 207,
+  "detail_enriched": 51,
   "scope_counts": {
-    "central": 58,
-    "local": 111,
-    "ccei": 40
+    "central": 61,
+    "local": 73,
+    "ccei": 41,
+    "private": 32
   },
   "region_counts": {
-    "서울": 10,
-    "전국": 68,
-    "대구·경북": 14,
-    "부산·울산·경남": 21,
-    "광주·전라": 17,
-    "경기": 19,
-    "강원": 13,
-    "대전·세종·충청": 38,
+    "서울": 17,
+    "전국": 49,
+    "대구": 10,
+    "부산": 7,
+    "전북": 10,
+    "경기": 21,
+    "경남": 13,
+    "경북": 5,
+    "광주": 2,
+    "강원": 14,
+    "전남": 6,
+    "충남": 12,
     "인천": 5,
-    "제주": 4
+    "충북": 13,
+    "대전": 12,
+    "세종": 3,
+    "제주": 4,
+    "울산": 4
   },
   "items": [
     {
@@ -36,16 +46,17 @@
       "starts_on": "2026-12-04",
       "ends_on": "2026-12-18",
       "registered_on": "2026-12-04",
-      "target": "",
-      "excluded": "",
+      "target": "창업 7년 미만 기업 및 예비 창업자 (공고일 기준, 신기술 등 보유기업은 예외 적용)",
+      "excluded": "채무불이행자, 휴업 중인 자, 체납자, 공해 배출업 등 - 중소기업창업지원법 시행령 제4조 지원 제외 업종 (※ 일반유흥주점업, 무도유흥주점업, 기타 사행시설 관리 및 운영업 등)",
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179931",
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "8c65e35bf9b8a46f"
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "8c65e35bf9b8a46f",
+      "support": "1. 시설지원 - 인터넷 전용 통신망, 컬러 복합기 등 - 회의실 및 도서관, 다목적실 (회의, 세미나용), 촬영실 등 - 장비대여 : 노트북, 빔프로젝터 등 2. 사업지원 - 창업․성장 교육 : 창업 및 경영 일반 교육 - 1:1 맞춤형 컨설팅 : 법률, 회계, 특허 등 전문가 상담 - 정부지원사업 연결 및 신청 방법 컨설팅 3. 네트워킹 및 투자유치 - 기업 간 아이디어 교류 및 협업 - 벤처투자, 정책자금 연계 지원"
     },
     {
       "source": "k-startup",
@@ -63,10 +74,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179818",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "2052e03725d79786"
     },
     {
@@ -85,10 +96,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179828",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "6214333d521aeabe"
     },
     {
@@ -107,10 +118,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179815",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "부산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "49d8d4845e57c679"
     },
     {
@@ -129,10 +140,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=180001",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "83e8d0a61fc4538b"
     },
     {
@@ -155,8 +166,9 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "dd77022c313370b0"
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "dd77022c313370b0",
+      "support": "한국도자재단ㆍ이천시가 공동으로 경기도 도예업체의 신규시장 진출 및 판로 확대를 위하여 국내 최대 규모의 리빙ㆍ라이프스타일 전문 전시회인 「2027 서울리빙디자인페어」 참가를 지원합니다. 도예업체의 참가비 부담을 완화하고 신규 소비시장 진출 기회를 제공하고자 추진하는 본 사업에 참신하고 역량 있는 도예업체의 많은 관심과 참여 바랍니다. ☞ 수공예 도자 식기 및 테이블ㆍ인테리어 오브제 등을 직접 생산하는 이천시 및 경기도 내 업체 중 지원 박람회 개최 성격과 부합하는 업체 ☞ 2027 서울리빙디자인…"
     },
     {
       "source": "bizinfo",
@@ -177,9 +189,10 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "3f4498e079c9d9c5"
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "3f4498e079c9d9c5",
+      "support": "「2027 보스턴 국제식품박람회」 참가업체 모집을 위하여 아래와 같이 공고하오니 참가 희망자께서는 신청기간(2026. 12. 14. ~ 12. 18.) 내에 참가 신청서 및 구비서류를 제출하여 주시기 바랍니다. ☞ 관내 수협, 수산물 생산ㆍ가공ㆍ유통업체 등 ☞ 부스임차비 및 장치비 전액, 항공료(일반석 1인 편도), 숙박비(1실), 기타 경비(통역비, 차량비, 홍보비, 물류(통관)비 등) 일부 지원"
     },
     {
       "source": "bizinfo",
@@ -200,9 +213,10 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "40252e43fcb72498"
+      "region": "경북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "40252e43fcb72498",
+      "support": "포항시가 지원하고 (재)포항테크노파크가 주관하는 「2026년 창업보육센터 졸업기업 육성 지원사업(전문가 자문 프로그램)」을 다음과 같이 공고하오니, 관심 있는 기업의 많은 신청 바랍니다. ☞ 공고일 기준 포항관내 창업보육센터ㆍ창업지원기관 졸업 5년 이내인 포항 소재 기업 ※ 포항대학교ㆍ한동대학교ㆍ포항공대기술지주 창업보육센터, 포항테크노파크 1인창조기업지원센터, 경북콘텐츠기업지원센터, 포항창조경제혁신센터, 선린대학교 등 관내 창업지원기관 ☞ 법률, 세무/회계, 지식재산권, 수출입, 노무, 인증,…"
     },
     {
       "source": "bizinfo",
@@ -217,15 +231,16 @@
       "registered_on": "2026-12-15",
       "target": "",
       "excluded": "",
-      "region_hint": "전남광주통합특별시",
+      "region_hint": "",
       "region_raw": "전남광주통합특별시",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?hashCode=&rowsSel=&rows=15&cpage=6&cat=&schPblancDiv=&schJrsdCodeTy=&schWntyAt=&schAreaDetailCodes=&schEndAt=N&orderGb=&sort=&preKeywords=&condition=&condition1=&keyword=&pblancId=PBLN_000000000128386",
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "62efe0aef15fd211"
+      "region": "광주",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "62efe0aef15fd211",
+      "support": "지역 중소 화장품 기업을 대상으로 실증-상용화 공동연구 프로그램 수혜기업을 모집 하오니 많은 관심과 참여 바랍니다."
     },
     {
       "source": "k-startup",
@@ -243,10 +258,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179983",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "경기",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "ff08f9ae5d13ef34"
     },
     {
@@ -265,10 +280,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179965",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "서울",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "d505f177e7626eb6"
     },
     {
@@ -282,7 +297,7 @@
       "starts_on": "2026-11-26",
       "ends_on": "2026-12-21",
       "registered_on": "2026-11-27",
-      "target": "",
+      "target": "공고일 기준(‘26.11.26.) 사업자 등록이 완료된 기업 - 입주 확정시 공유오피스 계약 후 2개월 이내 「양천 공공오」로 사업자등록증 본점 주소 이전이 가능한 기업",
       "excluded": "",
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179896",
@@ -290,7 +305,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "11c23aec2f4b2e00"
     },
     {
@@ -304,7 +319,7 @@
       "starts_on": "2026-12-12",
       "ends_on": "2026-12-21",
       "registered_on": "2026-12-14",
-      "target": "",
+      "target": "공고문 참조 ☞ 1인당 창업 간접비 1,000만원 지원 - 재료비, 외주용역비, 지급수수료 등에 소요되는 사업화자금 이메일 또는 방문, 우편 접수 - 접수처 : 강원 삼척시 중앙로 296, 삼척시청 경제과(본관 3층) - 이메일 :",
       "excluded": "",
       "region_hint": "강원특별자치도",
       "region_raw": "강원특별자치도",
@@ -313,8 +328,9 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "2842b8b8132a1c8a"
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "2842b8b8132a1c8a",
+      "support": "혁신적인 창업 아이디어를 보유한 우리 시 청년창업가의 창업 도전을 지원하기 위한「2027년 삼척형 청년 스타트업 창업 지원사업」에 참여할 청년 (예비)창업자를 모집하오니 많은 관심과 신청 바랍니다. ☞ 공고일 기준 삼척시에 주민등록이 되어있는 자로, 신청일 기준 만 18세 이상 49세 이하 (예비)창업자 - (일반형) 예비창업자 : 공고일 기준 신청자 명의의 사업자등록이 없는 자 ※ 사업기간 내 본인 명의 사업자등록 필수 - (일반형) 기존창업자 : 공고일 기준 창업 1년 미만 : 2025. 1…"
     },
     {
       "source": "k-startup",
@@ -335,7 +351,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "b022530355115b68"
     },
     {
@@ -354,10 +370,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179971",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "서울",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "bf3a4b309e7b7527"
     },
     {
@@ -373,15 +389,16 @@
       "registered_on": "2026-12-16",
       "target": "",
       "excluded": "",
-      "region_hint": "전남광주통합특별시",
+      "region_hint": "",
       "region_raw": "전남광주통합특별시",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?hashCode=&rowsSel=&rows=15&cpage=3&cat=&schPblancDiv=&schJrsdCodeTy=&schWntyAt=&schAreaDetailCodes=&schEndAt=N&orderGb=&sort=&preKeywords=&condition=&condition1=&keyword=&pblancId=PBLN_000000000128429",
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "9c8a54d87969fc38"
+      "region": "전남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "9c8a54d87969fc38",
+      "support": "전라남도 지방보조금 관리조례 제22조에 따라 2027년 농특산품 TV홈쇼핑 방송판매 지원사업에 대하여 다음과 같이 모집 공고합니다. ☞ 관내 사업장을 둔 농수특산물 생산자(단체) ☞ TV홈쇼핑 방송 송출료 지원 - 방송시간 : 홈쇼핑사 별 상이"
     },
     {
       "source": "bizinfo",
@@ -402,9 +419,10 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "843d98d54254ed9f"
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "843d98d54254ed9f",
+      "support": "태안군 농촌신활력플러스사업 추진단은 청년농업인의 공동영농 역량을 높이고 고령농ㆍ취약농가의 일손 부족을 해소하기 위해 농작업 대행 서비스를 운영할 농업법인을 다음과 같이 모집합니다. ☞ 공고일 현재 태안군에 소재지를 두고, 청년농업인 공고일 기준 태안군에 실제 거주하며, 만 18세 이상 만 45세 이하의 농업인 5인 이상이 참여하여 공동영농 및 농작업 대행이 가능한 농업법인 중 다음 요건을 모두 충족하는 단체 또는 법인 가. 공고일 현재 태안군에 소재지를 두고 관내 청년농업인 5인 이상이 참여하는…"
     },
     {
       "source": "k-startup",
@@ -417,15 +435,15 @@
       "starts_on": "2026-12-01",
       "ends_on": "2026-12-21",
       "registered_on": "2026-12-02",
-      "target": "",
-      "excluded": "",
+      "target": "○ 글로벌 진출역량과 의사가 있고, 상용화 가능한 제품이나 서비스를 보유하고 있는 4차산업·바이오융합 분야의 스타트업 ※ 출장자 중 최소 1인 이상 영어 능통자를 보유하여야 함 ○ 공고 마감일을 기준으로 창업 7년 이내 인천 본사/공장/연구소 기업 (중소기업창업 지원법에 의거 신산업 창업 분야는 10년까지 신청 가능)",
+      "excluded": "○ 국세 및 지방세 체납 이력이 있거나, 해외출국에 결격 사유가 있는 기업 ○ 인천스타트업파크 프로그램 참여 제한 이력이 있는 기업",
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179939",
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "인천",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "865ffc6c5b04b5fd"
     },
     {
@@ -444,10 +462,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179987",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "서울",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "0624c5eeaae9104a"
     },
     {
@@ -469,7 +487,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c5b36f707c035482"
     },
     {
@@ -491,9 +509,10 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "cf6428f8e0de7bf9"
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "cf6428f8e0de7bf9",
+      "support": "김해의생명산업진흥원에서 김해시내 의료기기 기업의 국내ㆍ외 마케팅 및 수출활성화를 위하여 제42회 국제의료기기ㆍ병원설비 전시회(KIMES2027) 참가기업의 마케팅을 지원하고자 합니다. 이에 모집공고를 안내 드리오니, 관심 있는 기업의 많은 신청 바랍니다."
     },
     {
       "source": "bizinfo",
@@ -514,9 +533,10 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "140766c087002b66"
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "140766c087002b66",
+      "support": "권역별 대규모 저장시설 및 산업화와 연계할 수 있는 가공시설 지원을 통해 안정적인 콩 수급 관리를 위한 2027년 국산 콩 가공산업화 지원사업에 대하여 아래와 같이 공고하오니 사업희망 대상자께서는 기한 내 신청하여 주시기 바랍니다. ☞ 농업법인(영농조합법인, 농업회사법인), 농협조직(농협, 조합공동사업법인), 협동조합(협동조합, 사회적협동조합, 협동조합연합회, 사회적협동조합연합회) ☞ 원료공급단지, 가공설비 등 지원"
     },
     {
       "source": "bizinfo",
@@ -537,8 +557,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "4475081b724159a1"
     },
     {
@@ -560,7 +580,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "130e74c76c4b9e5c"
     },
     {
@@ -582,7 +602,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "1ca4d1a7a7d2ef65"
     },
     {
@@ -596,7 +616,7 @@
       "starts_on": "2026-12-16",
       "ends_on": "2026-12-23",
       "registered_on": "2026-12-17",
-      "target": "",
+      "target": "공고문 참조 ☞ SNS 활용 온라인 광고 및 마케팅, 쇼피 등 온라인몰 입점 홍보 지원 온라인 접수 (강원특별자치도 수출기업서포트) ※ 용량초과로 업로드가 불가한 경우 수출기업서포트에는 ‘① 참가신청서’만 업로드해주시고, ①~⑪번의 모든 서류 일체를 zip파일로 변환하시어 이메일()로 제출바랍니다. 온라인신청 바로가기",
       "excluded": "",
       "region_hint": "강원특별자치도",
       "region_raw": "강원특별자치도",
@@ -605,8 +625,9 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "c92dca3df8a98a31"
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "c92dca3df8a98a31",
+      "support": "도내기업의 해외 시장 진출 및 수출 판로개척을 위하여 글로벌 SNS 플랫폼 홍보 마케팅, 해외 인플루언서 활용 마케팅, 온라인 몰 입점 등을 지원하는 「해외 온라인 마케팅 지원사업」의 참가기업을 추가 모집하오니 관심 있으신 기업 분들의 많은 참여 바랍니다. ☞ 강원특별자치도 소재(본사 또는 공장) 중소기업으로 아래의 사항에 모두 해당하는 업체 ① 사업자등록증 또는 공장등록증 서류상 강원자치도 소재 중소기업 ② 지원사업에 대한 결과 및 실적 증빙을 제출할 수 있는 업체 ※ 자세한 지원대상 공고문…"
     },
     {
       "source": "bizinfo",
@@ -627,9 +648,10 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "ec20d14d922b6f88"
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "ec20d14d922b6f88",
+      "support": "천안 관내 우수 기술을 보유한 창업기업의 글로벌 진출을 지원하는 「2027년 천안 글로벌 액셀러레이팅 지원사업」바로셀로나 MWC 천안관에 참여할 기업을 다음과 같이 모집 공고하오니 많은 참여 바랍니다. ☞ 천안 C-STAR 인증기업 또는 천안 관내 소재 글로벌 진출 의지와 역량을 보유한 유망 스타트업 ☞ 전시, 항공, 숙박, 전시물류, 글로벌 액셀러레이팅, 현지 운영 지원 - 전시 : 천안관 공동 전시부스 제공 (디자인ㆍ시공, 전시시설 관리 포함) - 항공, 숙박 : 왕복 항공 및 4박 숙박 (…"
     },
     {
       "source": "k-startup",
@@ -647,10 +669,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179993",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "서울",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "323c84f47d7f17d6"
     },
     {
@@ -664,7 +686,7 @@
       "starts_on": "2026-12-03",
       "ends_on": "2026-12-24",
       "registered_on": "2026-12-03",
-      "target": "",
+      "target": "첨단산업 및 신산업 분야 중소·벤처 창업기업 - 업력 7년 이내(신산업 분야의 경우 10년 이내) - 의정부시 소재 기업 - 의정부시 본사 이전 또는 지사, 연구소 등 설립 계획이 있는 기업",
       "excluded": "",
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179947",
@@ -672,7 +694,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "199386d2ba7e17cb"
     },
     {
@@ -686,7 +708,7 @@
       "starts_on": "2026-12-14",
       "ends_on": "2026-12-24",
       "registered_on": "2026-12-14",
-      "target": "",
+      "target": "공고문 참조 ☞ 지역 청년을 고용한 관내 사업장에 청년 근로자 인건비(월 100만원) 및 교통비(월 10만원) 지원 방문 접수 - 접수처 : 태백시청 경제과(본관 3층) 청년정책팀",
       "excluded": "",
       "region_hint": "강원특별자치도",
       "region_raw": "강원특별자치도",
@@ -695,8 +717,9 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "865bad43acd01ad1"
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "865bad43acd01ad1",
+      "support": "청년 고용을 촉진하여 청년의 안정적인 지역 정착을 지원하는「태백주도형 청년일자리사업(2027년도)」참여자를 다음과 같이 신규 모집하오니 많은 관심과 신청 바랍니다. ☞ 공고일 기준 사업주의 주민등록상 주소지가 태백시 소재의 사업장 ※ 자세한 지원대상 공고문 참조 ☞ 지역 청년을 고용한 관내 사업장에 청년 근로자 인건비(월 100만원) 및 교통비(월 10만원) 지원"
     },
     {
       "source": "bizinfo",
@@ -718,8 +741,9 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "12d886422216dca7"
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "12d886422216dca7",
+      "support": "부천산업진흥원에서는 부천시 중소기업 활성화를 위해 기술ㆍ문화ㆍ콘텐츠가 융합된 세계적인 페스티벌인 「2027년 미국 SXSW(사우스 바이 사우스웨스트)」참가를 지원함으로써 기업의 해외 판로 개척의 기회를 제공하고 성공 비즈니스 창출 및 지역경제 활성화를 도모하고자 하오니 많은 참여 바랍니다. ☞ 관내 혁신기술, AI, XRㆍVR 등 관련분야 중소기업(본사 또는 공장) ☞ 부스임차 및 부스ㆍ영문 홍보물 제작비(90% 지원), 통역비, 현지교통, 편도운송료(100만원한도) 등 참가활동 지원 ※ 영어로…"
     },
     {
       "source": "bizinfo",
@@ -741,8 +765,9 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "e3e804fd7e50d377"
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "e3e804fd7e50d377",
+      "support": "「식품위생법」 제48조에 따른 식품안전관리인증(HACCP) 업소 중 식품제조가공업소를 대상으로 하는 「2026년 하반기 2차 식품제조가공업소 HACCP 인증 수수료 지원사업」대상업소를 아래와 같이 모집하오니, 참여하여 주시기 바랍니다. ☞ 포천시에 영업등록을 한 식품제조가공업소 중 2026. 11. 1. ~ 2026. 12. 10. 기간에 HACCP 신규 인증 또는 재인증을 받은 업소 - 2024~2026년 HACCP 인증 수수료 지원사업 대상 업소 중 미신청 업소 ☞ 인증 수수료 20만원 지원…"
     },
     {
       "source": "bizinfo",
@@ -763,9 +788,10 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "8381e7e481b5ab76"
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "8381e7e481b5ab76",
+      "support": "대구광역시 달서구에서는 감염병에 취약한 식사 문화를 개선하고 안전한 외식문화 조성을 위해 일반ㆍ휴게음식점을 대상으로 「안심식당」신규업소를 모집하오니 많은 참여 바랍니다. ☞ 식사를 제공하는 관내 일반ㆍ휴게음식점 ☞ 지정표지판 부착, 달서맛나 홈페이지 및 네이버,카카오맵등 지정업소 표출 지원"
     },
     {
       "source": "bizinfo",
@@ -786,8 +812,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "deb890f1c3fce64d"
     },
     {
@@ -809,8 +835,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "da18f533ff9d829a"
     },
     {
@@ -832,8 +858,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "d84347243e9f84dd"
     },
     {
@@ -855,8 +881,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "53e65df6d24f952a"
     },
     {
@@ -875,10 +901,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179935",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "인천",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "d5d7e0e6c765784b"
     },
     {
@@ -901,7 +927,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f13e75101405799a"
     },
     {
@@ -923,8 +949,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "97868fa6cbfc7d1a"
     },
     {
@@ -947,7 +973,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "7e86649606898aee"
     },
     {
@@ -968,8 +994,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경기",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9c2ec8586f52b400"
     },
     {
@@ -992,7 +1018,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "32d915707709fdd8"
     },
     {
@@ -1014,7 +1040,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "ad2d538be5f598cb"
     },
     {
@@ -1037,7 +1063,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f4132ba7ac08d075"
     },
     {
@@ -1060,7 +1086,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "a0d759bb790197f1"
     },
     {
@@ -1083,7 +1109,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "8bbcd852f62fe702"
     },
     {
@@ -1106,7 +1132,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f30dd3bdc992f0b6"
     },
     {
@@ -1128,8 +1154,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "798be243bbe69116"
     },
     {
@@ -1151,8 +1177,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "세종",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f14e0d2ea7684832"
     },
     {
@@ -1174,8 +1200,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "e91abc3d2a6cf61b"
     },
     {
@@ -1197,8 +1223,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "58b18c1b0aacc9b5"
     },
     {
@@ -1214,14 +1240,14 @@
       "registered_on": "2026-12-15",
       "target": "",
       "excluded": "",
-      "region_hint": "전남광주통합특별시",
+      "region_hint": "",
       "region_raw": "전남광주통합특별시",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?hashCode=&rowsSel=&rows=15&cpage=4&cat=&schPblancDiv=&schJrsdCodeTy=&schWntyAt=&schAreaDetailCodes=&schEndAt=N&orderGb=&sort=&preKeywords=&condition=&condition1=&keyword=&pblancId=PBLN_000000000128402",
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "699d0f9b8c0d333c"
     },
     {
@@ -1243,7 +1269,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "52a319e487c5fa0b"
     },
     {
@@ -1262,10 +1288,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179910",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f1830e5136ef1c3e"
     },
     {
@@ -1288,7 +1314,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "08a7f92f7939f084"
     },
     {
@@ -1311,7 +1337,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "77bcd3655cae3ba5"
     },
     {
@@ -1333,8 +1359,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "ab0f2452784ae672"
     },
     {
@@ -1353,10 +1379,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=178453",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "7b7e3a3bda3093b7"
     },
     {
@@ -1379,7 +1405,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "제주",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9446be8cc279e2ff"
     },
     {
@@ -1401,7 +1427,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "82234ad0cb7c85e7"
     },
     {
@@ -1422,8 +1448,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "서울",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "7c0e060a644ad06f"
     },
     {
@@ -1442,10 +1468,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=178289",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "인천",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "ded42a250fa275d3"
     },
     {
@@ -1466,8 +1492,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "377f8c8b30f35aa8"
     },
     {
@@ -1486,10 +1512,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=176442",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "a2eedad844bba7ec"
     },
     {
@@ -1504,14 +1530,15 @@
       "registered_on": "2026-06-04",
       "target": "7년 이내 스타트업",
       "excluded": "",
+      "support": "① 맞춤형 바우처(크레딧) 지원 - 기업 단계별 맞춤형 바우처(크레딧) 차등 지원 ② 맞춤형 바우처(크레딧) 지원 - 기업 단계별 맞춤형 바우처(크레딧) 차등 지원 ③ 직·간접 투자 - 울산창조경제혁신센터의 투자 고유계정 또는 관련 분야 연계 펀드를 통하여 선정 기업에 투자 검토 - 매월 3째주 수요일 내부 IR 진행 ④ TIPS(일반형 또는 딥테크) 추천 - 투자기업 대상 R&D 자금 및 기술사업화 지원 추천 연계 ⑤ 후속투",
       "region_hint": "울산",
       "region_raw": "울산",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10469",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "울산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "5987456a7dfcf3ed"
     },
     {
@@ -1532,8 +1559,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "ea76aff700e02ebd"
     },
     {
@@ -1546,8 +1573,9 @@
       "starts_on": "2026-01-19",
       "ends_on": "2026-12-31",
       "registered_on": "2026-01-19",
-      "target": "all",
-      "excluded": "",
+      "target": "선발 지원금 ( 원 ) 초기 지원금 창업기 예비창업자 또는 업력 1 년 미만 6 개 社 각 20,000,000 정착기 업력 1 년 이상 ~ 3 년 미만 8 개 社 각 30,000,000 도약기 업력 3 년 이상 ~ 7 년 미만 6 개 社 각 20,000,000 추가 지원금 선발 기업 사업 중간평가를 통한 우수기업 추가지원 5 개 社 각 20,000,000 ② 온·오프라인 창업 기초 및 심화 교육 프로그램 제공(강원BRIDGE",
+      "excluded": "① 동일한 사업내용으로 정부 , 지자체 , 공공기관의 창업지원 사업 수행 중인 자 ② 신청일 현재 휴업 중인 자 ③ 사업 신청일 기준 타 회사 고용보험에 가입되어 있는 자 *단, 2026년 2월 퇴사까지 신청이 가능하며 협약 시 해당 서류 재제출 예정 ④ 중소기업창업 지원법 시행령 제 4 조의 업종을 영위하고 있거나 또는 영위하고자 하는 자 ⑤ 신청서 및 사업계획서 등을 허위로 작성 제출한 자 ⑥ 협약 · 관리기간 동안 도내 창업유지가 불가능한 기업 ( 지원금 환수조치 ) ⑦ 선정 후 지원금에…",
+      "support": "① 사업화 자금 지원 지원 성격 구분 지원대상 선발 지원금 ( 원 ) 초기 지원금 창업기 예비창업자 또는 업력 1 년 미만 6 개 社 각 20,000,000 정착기 업력 1 년 이상 ~ 3 년 미만 8 개 社 각 30,000,000 도약기 업력 3 년 이상 ~ 7 년 미만 6 개 社 각 20,000,000 추가 지원금 선발 기업 사업 중간평가를 통한 우수기업 추가지원 5 개 社 각 20,000,000 ② 온·오프라인 창업 기초 및 심화 교육 프로그램 제공(강원BRIDGE 아카데미) ③ 투자/OI…",
       "region_hint": "강원",
       "region_raw": "강원",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10267",
@@ -1555,7 +1583,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "2d1a209bfd8f7d90"
     },
     {
@@ -1568,8 +1596,9 @@
       "starts_on": "2026-01-01",
       "ends_on": "2026-12-31",
       "registered_on": "2026-03-24",
-      "target": "all",
+      "target": "온라인 마케팅에 관심있는 강원특별자치도민, 도내 소재 대학교 재학생, 휴학생, 졸업예정자 누구나 ㆍ 지원규모 : 기수별 40명 내외 선발 ㆍ",
       "excluded": "",
+      "support": "온라인 마케터 양성 전문교육 1개월 무료 지원 (* 교육 수료비 지급) - 소상공인과의 1:1 매칭을 통해 마케팅 활동 실습 2개월 지원 (* 활동비 지급) - 마케팅 멘토링, 네트워킹 행사 지원",
       "region_hint": "강원",
       "region_raw": "강원",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10350",
@@ -1577,7 +1606,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "6fd03b6cf5edc203"
     },
     {
@@ -1590,8 +1619,9 @@
       "starts_on": "2026-01-01",
       "ends_on": "2026-12-31",
       "registered_on": "2026-03-24",
-      "target": "all",
+      "target": "만 18세 ~ 48세 이하 예비창업자 및 도내 업력 1년 미만 창업기업 ㆍ 지원규모 및 내용 : 15팀 선발, 사업화자금 지원(최대 40백만원), 창업 교육 40시간 제공, 컨설팅, 시제품 제작 등 ㆍ 중간점검을 통한 추가지원금 지원",
       "excluded": "",
+      "support": "",
       "region_hint": "강원",
       "region_raw": "강원",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10349",
@@ -1599,7 +1629,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "b90baf27be36e504"
     },
     {
@@ -1621,7 +1651,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "d380116f25e9aa1b"
     },
     {
@@ -1643,7 +1673,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "8b04d31d2b4768b7"
     },
     {
@@ -1662,10 +1692,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=177060",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "db9682ec1a334a7c"
     },
     {
@@ -1687,7 +1717,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "099889f5a03444f7"
     },
     {
@@ -1708,8 +1738,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "부산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "0316ee39d4d82f95"
     },
     {
@@ -1731,7 +1761,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "e27ae2ea4811de37"
     },
     {
@@ -1753,7 +1783,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "8a60e401fcd75ff9"
     },
     {
@@ -1776,7 +1806,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "eae392c44efdc60d"
     },
     {
@@ -1798,7 +1828,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "3b8d37bc45cfd447"
     },
     {
@@ -1820,7 +1850,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "6b6752e178c3a22f"
     },
     {
@@ -1839,10 +1869,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179704",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "e99839baa89189eb"
     },
     {
@@ -1864,7 +1894,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "b9a6a4a7b87a3926"
     },
     {
@@ -1886,7 +1916,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "15d37663b43182f8"
     },
     {
@@ -1905,10 +1935,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179938",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "강원",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "73a3ec302cb5acec"
     },
     {
@@ -1929,8 +1959,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "1b4b4c86259f73ee"
     },
     {
@@ -1943,8 +1973,9 @@
       "starts_on": "2026-01-28",
       "ends_on": "2026-12-31",
       "registered_on": "2026-01-28",
-      "target": "all",
+      "target": "전체 지원사항 투자유치(IR,데모데이) 프로그램 기간 2026.01.28 ~ 2026.12.31 ★ 반드시 공고문을 통해 사업 상세내용 및 참여 유의사항 등을 확인 후 , 신청접수 바랍니다 . ★ 온라인 접수 ( 구글폼 : https://forms.gle/5DsmEN1AAXW3Cq5v9 )",
       "excluded": "",
+      "support": "은 심사결과 및 상황에 따라 상이할 수 있음 ✅ 기타 안내사항 · 운영일정은 센터 내부 사정에 따라 변동될 수 있음 · W-JOIN 선정된 예비기업은 M-JOIN IR 참여 기회 부여 · 제반서류 사전검토 결과 미적격 대상인 경우 참여가 제한될 수 있음 · 해당 주차에 참가자 초과 접수 시, 다음 회차에 우선대상자로 지정 · 향후 투자 검토를 위한 추가 자료 제출을 요청할 수 있음 · 예산 소진 시 조기 마감될 수 있음 ✅ 문",
       "region_hint": "제주",
       "region_raw": "제주",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10282",
@@ -1952,7 +1983,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "제주",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "cf9d92b01754c7b6"
     },
     {
@@ -1971,10 +2002,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=176952",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "5b80df722a72bfd7"
     },
     {
@@ -1997,7 +2028,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "02a43ac5af9bb85c"
     },
     {
@@ -2016,10 +2047,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179969",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "서울",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "60b150ee6b9df361"
     },
     {
@@ -2042,7 +2073,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "7cfa0fd9c6be5a46"
     },
     {
@@ -2065,7 +2096,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "6e7f8988760a220d"
     },
     {
@@ -2080,14 +2111,15 @@
       "registered_on": "2026-03-13",
       "target": "첨단재생바이오 분야 스타트업",
       "excluded": "",
+      "support": "",
       "region_hint": "충북",
       "region_raw": "충북",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10327",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "55c48198f9f907f1"
     },
     {
@@ -2100,16 +2132,17 @@
       "starts_on": "2025-12-01",
       "ends_on": "2026-12-31",
       "registered_on": "2025-12-02",
-      "target": "all",
+      "target": "전체 지원사항 기타지원 프로그램 기간 2025.12.01 ~ 2026.12.31 울산 스타트업 원스톱 지원센터 상담 예약 현황 ✨ 스타트업 원스톱 지원센터 온라인 플랫폼이 오픈 되었습니다 ✨ 온라인을 통해서 간단한 상담부터 전문가 상담 신청도 가능합니다. 아래 사이트 참고 부탁 드립니다. 스타트업 원스톱 지원센터 온라인 플랫폼 바로가기 방문 상담 예약을 희망하시는 경우 아래 링크를 통해 신청 또는",
       "excluded": "",
+      "support": "",
       "region_hint": "울산",
       "region_raw": "울산",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10224",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "울산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9690e5f3f5750ccf"
     },
     {
@@ -2128,10 +2161,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=177844",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "central",
+      "scope_label": "중앙부처",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "4cd3527e32e9a21d"
     },
     {
@@ -2153,7 +2186,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "4b308c2ef1f6d3d3"
     },
     {
@@ -2172,10 +2205,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=176224",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "06b129bfc9af10e7"
     },
     {
@@ -2197,7 +2230,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "b896691f0eddf80d"
     },
     {
@@ -2219,8 +2252,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c1a20a272df66ace"
     },
     {
@@ -2233,16 +2266,17 @@
       "starts_on": "2026-01-01",
       "ends_on": "2026-12-31",
       "registered_on": "2025-12-02",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 접수 기간 2025.12.01 ~ 2025.12.31 프로그램 기간 2026.01.01 ~ 2026.12.31 안녕하세요. 대전 스타트업 원스톱 지원센터입니다: ) 2026년 상담 예약 현황은 아래 링크를 통해 확인하실 수 있습니다.",
       "excluded": "",
+      "support": "",
       "region_hint": "대전",
       "region_raw": "대전",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10226",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "8ccb71c94882e133"
     },
     {
@@ -2264,8 +2298,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "부산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9dad49b277ce8941"
     },
     {
@@ -2278,8 +2312,9 @@
       "starts_on": "2025-12-09",
       "ends_on": "2026-12-31",
       "registered_on": "2025-12-09",
-      "target": "all",
+      "target": "전체 지원사항 기타지원 프로그램 기간 2025.12.09 ~ 2026.12.31 [서울 스타트업 원스톱 지원센터] ■ 신청예약 및",
       "excluded": "",
+      "support": "",
       "region_hint": "서울",
       "region_raw": "서울",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10245",
@@ -2287,7 +2322,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "44082a1eaaa1f741"
     },
     {
@@ -2306,33 +2341,11 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179866",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "99b438f76625e185"
-    },
-    {
-      "source": "k-startup",
-      "id": "178527",
-      "title": "[안양대학교 창업보육센터] 2026년 하반기 신규 입주기업 모집",
-      "organization": "안양대학교 창업보육센터",
-      "agency_type": "교육",
-      "category": "시설ㆍ공간ㆍ보육",
-      "deadline_badge": "D-13",
-      "starts_on": "2026-10-15",
-      "ends_on": "2026-12-31",
-      "registered_on": "2026-07-16",
-      "target": "",
-      "excluded": "",
-      "region_raw": "",
-      "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=178527",
-      "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "40644f9411505e5c"
     },
     {
       "source": "bizinfo",
@@ -2354,7 +2367,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "인천",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "46bc1b87f0f7f39b"
     },
     {
@@ -2376,8 +2389,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "3fe2cb4d095cbfca"
     },
     {
@@ -2391,15 +2404,15 @@
       "starts_on": "2026-07-01",
       "ends_on": "2026-12-31",
       "registered_on": "2026-07-28",
-      "target": "",
-      "excluded": "",
+      "target": "국내·외 대기업(CVC 포함), 중견기업, 공공기관 및 스타트업",
+      "excluded": "예비창업자 신청 불가",
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=178489",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "제주",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f99db6302926ea8d"
     },
     {
@@ -2418,10 +2431,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=176856",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "168d0361a2e9f4fb"
     },
     {
@@ -2434,8 +2447,9 @@
       "starts_on": "2026-01-19",
       "ends_on": "2026-12-31",
       "registered_on": "2025-02-12",
-      "target": "all",
+      "target": "전체 지원사항 투자유치(IR,데모데이) 프로그램 기간 2026.01.19 ~ 2026.12.31 * 2026년 1월 13일 현재 IR 기업 모집 시작합니다. 다시 만나게 되어서 반갑습니다:) *모집공고: https://tinyurl.com/y3c6a25x",
       "excluded": "",
+      "support": "",
       "region_hint": "강원",
       "region_raw": "강원",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9785",
@@ -2443,7 +2457,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "1a0c90cde3a9e966"
     },
     {
@@ -2465,8 +2479,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "db88a77706d7ac76"
     },
     {
@@ -2481,14 +2495,15 @@
       "registered_on": "2026-05-22",
       "target": "예비창업자(팀) 또는 7년 이내 창업기업",
       "excluded": "",
+      "support": "",
       "region_hint": "전남",
       "region_raw": "전남",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10452",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c06b2724b0e165e9"
     },
     {
@@ -2501,16 +2516,17 @@
       "starts_on": "2026-02-27",
       "ends_on": "2026-12-31",
       "registered_on": "2026-02-27",
-      "target": "all",
+      "target": "예비창업자 또는 7 년 이내 창업자",
       "excluded": "",
+      "support": "① 기업 IR (Open Window, Open Stage) ② 액셀러레이팅 (Build-UP, SET-UP), 멘토링 지원 ③ 대전센터 투자검토 ( 직접 · 연계 투자유치 지원 ) ④ 후속투자 (Scale-UP 및 연합 IR 참여 ), 센터 프로그램 연계 등 ■ 신청방법 : 온라인 접수 (https://forms.gle/2a4s3rqBFWyvAinY8) ■ 문 의 처 : 대전창조경제혁신센터 투자전략실 () 첨부파일 [대전창조경제혁신센터] 2026년 StartupD 창업 BuS 참가자 모집 공고…",
       "region_hint": "대전",
       "region_raw": "대전",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10302",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "165616b1c6092c27"
     },
     {
@@ -2531,8 +2547,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "부산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "1cf1d749547207fa"
     },
     {
@@ -2545,16 +2561,17 @@
       "starts_on": "2026-06-01",
       "ends_on": "2026-12-31",
       "registered_on": "2026-04-24",
-      "target": "text",
+      "target": "text 지원사항 복합지원 접수 기간 2026.04.22 ~ 2026.05.20 프로그램 기간 2026.06.01 ~ 2026.12.31 사업공고 : 올해의 K-스타트업 2026 혁신창업리그 소개 페이지 입니다. (▶클릭) 첨부파일 [공고문] 『올해의 K-스타트업 2026』 혁신창업리그 참여기업 모집공고.pdf 첨부파일 [별첨1] 『올해의 K-스타트업 2026』 혁신창업리그 사업신청 매뉴얼.pdf 첨부파일 [별첨2] 『올해의",
       "excluded": "",
+      "support": "",
       "region_hint": "대전",
       "region_raw": "대전",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10423",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9a66240c7133f23c"
     },
     {
@@ -2569,6 +2586,7 @@
       "registered_on": "2026-03-05",
       "target": "수요분야의 혁신기술을 보유한 창업 10년 이내",
       "excluded": "",
+      "support": "",
       "region_hint": "강원",
       "region_raw": "강원",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10314",
@@ -2576,7 +2594,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "107dd278debed431"
     },
     {
@@ -2589,16 +2607,17 @@
       "starts_on": "2025-01-06",
       "ends_on": "2026-12-31",
       "registered_on": "2024-01-30",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 프로그램 기간 2025.01.06 ~ 2026.12.31 충남창조경제혁신센터는 스타트업의 글로벌 진출을 위해 다양한 프로그램과 지원을 제공하여 성공적인 글로벌 스케일업을 돕고 있습니다. 국내 뿐만 아니라 글로벌 시장으로 진출하고 성장할 수 있도록 네트워크 구축, 해외진출 지원 프로그램, 해외 컨퍼런스 참여 지원 및 네트워킹, 세미나 등 종합적인 지원을 제공합니다.",
       "excluded": "",
+      "support": "",
       "region_hint": "충남",
       "region_raw": "충남",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9123",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c638549cef39922c"
     },
     {
@@ -2617,10 +2636,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=177357",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "2405d0ac858c8fa8"
     },
     {
@@ -2639,10 +2658,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=175849",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "b1a95e55beee5be0"
     },
     {
@@ -2655,16 +2674,17 @@
       "starts_on": "2026-03-27",
       "ends_on": "2026-12-31",
       "registered_on": "2026-03-27",
-      "target": "all",
+      "target": "전체 지원사항 자금지원 프로그램 기간 2026.03.27 ~ 2026.12.31 참석인원 4명 안녕하세요 , 세종창조경제혁신센터입니다 . 2026 년 대국민 창업 오디션 「 모두의 창업 」 이 (3.26.) 부터 본격적으로 시작되었습니다 . 아이디어만 있다면 누구나 도전할 수 있는 이번 「 모두의 창업 」 은 예비창업자의 아이디어를 발굴하고 실제 창업과 투자까지 이어지는 전국 단위 창업 프로그램입니다 . 막연했던 아이디어를 구",
       "excluded": "",
+      "support": "",
       "region_hint": "세종",
       "region_raw": "세종",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10358",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "세종",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "fc41f900bba6ff3a"
     },
     {
@@ -2678,15 +2698,15 @@
       "starts_on": "2025-05-23",
       "ends_on": "2026-12-31",
       "registered_on": "2025-05-26",
-      "target": "",
-      "excluded": "",
+      "target": "이런 기업이라면 꼭 참여해주세요! - 협업 가능한 기술을 보유하고 있는 기업 - 해결하고 싶은 기술적 과제를 가진 기업 - 새로운 파트너와의 공동 개발을 고민 중인 기업",
+      "excluded": "바이오 및 제약 분야 외의 기술은 작성이 어렵습니다. (단, 수요 기술에 해당되는 경우 매칭은 가능)",
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=173424",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "1e64847c1350009c"
     },
     {
@@ -2705,10 +2725,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=176953",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "부산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9378690ba6b088b3"
     },
     {
@@ -2721,8 +2741,9 @@
       "starts_on": "2026-05-26",
       "ends_on": "2026-12-31",
       "registered_on": "2026-05-26",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 프로그램 기간 2026.05.26 ~ 2026.12.31 2026 제주창조경제혁신센터 「상시매칭 오픈이노베이션 플랫폼 」 오픈이노베이션 가능성을 여는 첫 걸음 ! 제주창조경제혁신센터와 함께 할 파트너사를 상시모집 합니다. (국내외 수요기업/스타트업 등) “기술이 연결되고, 협업이 성과가 되는 곳” 제주창조경제혁신센터 오픈이노베이션 플랫폼에서 새로운 성장 기회를 만나보세요.",
       "excluded": "",
+      "support": "",
       "region_hint": "제주",
       "region_raw": "제주",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10453",
@@ -2730,7 +2751,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "제주",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "8bcdefaf3898e2da"
     },
     {
@@ -2752,7 +2773,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "ef6cd70e811bf31c"
     },
     {
@@ -2765,8 +2786,9 @@
       "starts_on": "2025-01-01",
       "ends_on": "2026-12-31",
       "registered_on": "2025-05-21",
-      "target": "all",
+      "target": "전체 지원사항 투자유치(IR,데모데이) 프로그램 기간 2025.01.01 ~ 2026.12.31 서울창조경제혁신센터 세컨더리 투자 플랫폼 S.Lounge 홈페이지 : https://www.sccei-slounge.k r 목록 이전글, 다음글 미리보기 이전글 이전글이 없습니다. 다음글 먼데이피칭 센터소개 이용약관 개인정보처리방침 주관 : 중소벤처기업부 / 운영 : 창업진흥원 COPYRIGHT (C) 2019. 창조경제혁신센터 A",
       "excluded": "",
+      "support": "",
       "region_hint": "서울",
       "region_raw": "서울",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9954",
@@ -2774,7 +2796,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "서울",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "3855e81de52398ce"
     },
     {
@@ -2789,14 +2811,15 @@
       "registered_on": "2025-03-04",
       "target": "울산 청년 사업가",
       "excluded": "",
+      "support": "",
       "region_hint": "울산",
       "region_raw": "울산",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9823",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "울산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "28f82f0dacf3559d"
     },
     {
@@ -2811,14 +2834,15 @@
       "registered_on": "2026-02-05",
       "target": "울산 청년(19~39세) 사업가",
       "excluded": "",
+      "support": "",
       "region_hint": "울산",
       "region_raw": "울산",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10291",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "울산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "3c121aabec4b176f"
     },
     {
@@ -2831,16 +2855,17 @@
       "starts_on": "2025-01-06",
       "ends_on": "2026-12-31",
       "registered_on": "2024-01-30",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 프로그램 기간 2025.01.06 ~ 2026.12.31 충남창조경제혁신센터는 혁신적인 아이디어와 창업 열정을 가진 지역 내 창업자들을 지원하기 위해 다양한 프로그램을 제공하고 있습니다. 지역창업 혁신을 통하여 지역 경제의 발전과 함께 창업 생태계를 활성화시키는 것을 목표로 인프라 구축, 판로개척, 지역 브랜딩 등 성공적인 창업을 이루어나갈 수 있는 지원을 제공하고 있습니다.",
       "excluded": "",
+      "support": "",
       "region_hint": "충남",
       "region_raw": "충남",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9127",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "5420dab2d04362f9"
     },
     {
@@ -2855,14 +2880,15 @@
       "registered_on": "2026-04-30",
       "target": "창업 7년 이내 기업(AI-빅데이터,GovTech 등 딥테크 우대)",
       "excluded": "",
+      "support": "",
       "region_hint": "세종",
       "region_raw": "세종",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10434",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "세종",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9971ef66af08742a"
     },
     {
@@ -2883,8 +2909,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "894466ef11918df1"
     },
     {
@@ -2903,10 +2929,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179930",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "bbec49aaf8f0fc32"
     },
     {
@@ -2927,8 +2953,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "7c7a9bff25a59040"
     },
     {
@@ -2941,16 +2967,17 @@
       "starts_on": "2025-01-06",
       "ends_on": "2026-12-31",
       "registered_on": "2024-01-30",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 프로그램 기간 2025.01.06 ~ 2026.12.31 충남창조경제혁신센터는 경제 성장과 혁신을 위해 특화산업의 발굴 및 육성을 적극적으로 추진하고 있습니다. 다양한 방법과 전략을 활용하여 특화산업을 발굴하고, 클러스터 형성 및 인프라 구축을 통해 경제 생태계를 지원하고 있습니다. 혁신과 창업을 위한 적극적인 지원을 통해 기업들의 경쟁력을 향상시키고, 일자리 창출과 경제적 가치 창출에 기여하고자 합니다",
       "excluded": "",
+      "support": "",
       "region_hint": "충남",
       "region_raw": "충남",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9128",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "cddf69650de323bd"
     },
     {
@@ -2969,10 +2996,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=178214",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "private",
+      "scope_label": "대학·민간",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "8d24f69c9375afb2"
     },
     {
@@ -2993,8 +3020,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "0a2ca6fda6b2b8e5"
     },
     {
@@ -3007,16 +3034,17 @@
       "starts_on": "2024-01-30",
       "ends_on": "2026-12-31",
       "registered_on": "2024-01-30",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 프로그램 기간 2024.01.30 ~ 2026.12.31 충남창조경제혁신센터는 혁신창업 HUB를 강화하여 창업자들이 더욱 효과적으로 아이디어를 발전시키고 비즈니스로 성장할 수 있도록 최선을 다하고 있습니다. 창업 아이디어 발굴과 지원, 기술 사업화 연구 지원 등 첫 시작을 지원함과 동시에 네트워킹과 교육 및 멘토링 프로그램 지원으로 다양한 면에서의 전문적인 도움과 협력을 지원하고 있습니다.",
       "excluded": "",
+      "support": "",
       "region_hint": "충남",
       "region_raw": "충남",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9126",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "8b15783af025478c"
     },
     {
@@ -3035,10 +3063,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=177957",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "central",
+      "scope_label": "중앙부처",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "3e36d5db3ecef184"
     },
     {
@@ -3057,10 +3085,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=177970",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "central",
+      "scope_label": "중앙부처",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "b3247369ffb74894"
     },
     {
@@ -3073,8 +3101,9 @@
       "starts_on": "2026-04-01",
       "ends_on": "2026-12-31",
       "registered_on": "2026-04-01",
-      "target": "all",
+      "target": "전체 지원사항 기타지원 프로그램 기간 2026.04.01 ~ 2026.12.31 https://incheon-startup.kr/04_suport/suport_1_1_view?idx=6620 목록 이전글, 다음글 미리보기 이전글 이전글이 없습니다. 다음글 먼데이피칭 센터소개 이용약관 개인정보처리방침 주관 : 중소벤처기업부 / 운영 : 창업진흥원 COPYRIGHT (C) 2019. 창조경제혁신센터 ALL RIGHTS RESERV",
       "excluded": "",
+      "support": "",
       "region_hint": "인천",
       "region_raw": "인천",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10368",
@@ -3082,7 +3111,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "인천",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "4aa28a575599a989"
     },
     {
@@ -3104,7 +3133,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "09824c199dadbbb1"
     },
     {
@@ -3126,8 +3155,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c0344a3310bd0c78"
     },
     {
@@ -3149,8 +3178,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f2c535bd81a91bd1"
     },
     {
@@ -3172,8 +3201,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9227a6594df1a1f2"
     },
     {
@@ -3195,8 +3224,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "a559b53938da2f4e"
     },
     {
@@ -3218,8 +3247,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "59242f3422e8bde0"
     },
     {
@@ -3238,10 +3267,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179985",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "서울",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "5026e1ce12effaff"
     },
     {
@@ -3263,7 +3292,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c28be7302df64faa"
     },
     {
@@ -3285,8 +3314,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f96d8b147af102de"
     },
     {
@@ -3308,7 +3337,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "fd61265d65491ee0"
     },
     {
@@ -3331,7 +3360,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "3cc60af692a5f04b"
     },
     {
@@ -3354,7 +3383,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "353c9b8529bf0c72"
     },
     {
@@ -3377,7 +3406,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f299dc943868fc7a"
     },
     {
@@ -3399,8 +3428,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c3266ff6ec6683b5"
     },
     {
@@ -3422,8 +3451,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "403b032facab24bb"
     },
     {
@@ -3439,14 +3468,14 @@
       "registered_on": "2026-12-16",
       "target": "",
       "excluded": "",
-      "region_hint": "전남광주통합특별시",
+      "region_hint": "",
       "region_raw": "전남광주통합특별시",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?hashCode=&rowsSel=&rows=15&cpage=3&cat=&schPblancDiv=&schJrsdCodeTy=&schWntyAt=&schAreaDetailCodes=&schEndAt=N&orderGb=&sort=&preKeywords=&condition=&condition1=&keyword=&pblancId=PBLN_000000000128428",
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "a65091a584a7231c"
     },
     {
@@ -3459,16 +3488,17 @@
       "starts_on": "2027-01-06",
       "ends_on": "2027-01-09",
       "registered_on": "2026-06-19",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 접수 기간 2026.06.18 ~ 2026.07.01 프로그램 기간 2027.01.06 ~ 2027.01.09 「CES 2027 대전통합관」 전시 참여 기업 모집 연장 공고 모집규모 ㅇ 모집규모 : 20개사 내외 - Eureka Park관(대전통합관) : 창업기업 20개사 내외 ㅇ 모집대상 : 대전 전략산업 분야 등 혁신 기술을 보유한 창업기업 신청 및 접수 ㅇ 모집기간 : 2026. 6.18.(목) ~",
       "excluded": "",
+      "support": "ㅇ 전시 지원: 전시비용 지원, 홍보 및 판로 지원, 바우처 제공(300만원 내외) ㅇ 기업 역량 강화 지원: 혁신상 컨설팅, 글로벌 진출 역량강화 교육 및 세미나 추진절차 1) 신청 및 접수: 6.18(목) ~ 7.1(수) 2) 서류/발표평가: 7.3(금) ~ 7.10(금) 3) 선정 및 추천: 8월 중 4) CTA, KOTRA 검토 및 승인: 9월 중 5) 최종 참가 확정 : 11월 중 관련문의 대전창조경제혁신센터 글로벌상",
       "region_hint": "대전",
       "region_raw": "대전",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10487",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "8c566fdfda9004ff"
     },
     {
@@ -3490,8 +3520,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "47433d5bf268a82d"
     },
     {
@@ -3510,10 +3540,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179992",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "경기",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "2c9aa2b7549208fb"
     },
     {
@@ -3536,7 +3566,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "12d2b531f207d34d"
     },
     {
@@ -3558,8 +3588,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f5c34a78ae8bdbc4"
     },
     {
@@ -3579,11 +3609,12 @@
       "region_raw": "대전광역시",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?hashCode=&rowsSel=&rows=15&cpage=2&cat=&schPblancDiv=&schJrsdCodeTy=&schWntyAt=&schAreaDetailCodes=&schEndAt=N&orderGb=&sort=&preKeywords=&condition=&condition1=&keyword=&pblancId=PBLN_000000000128445",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "81752d4baf553389"
+      "scope": "ccei",
+      "scope_label": "창조경제혁신센터",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "81752d4baf553389",
+      "support": "대전창조경제혁신센터에서는 대전지역 정부출연연구기관 및 대학 등으로부터 공공기술을 이전받은 창업기업을 대상으로 추가 기술 도입 및 융합을 통한 기술 경쟁력 강화와 지속적인 성장 기반 마련을 지원하고자「딥테크 융합기술사업화 로드맵」프로그램 참여기업을 다음과 같이 모집하오니 관심 있는 창업기업의 많은 참여 바랍니다. ☞ 대전지역 정부출연연구기관 및 대학으로부터 공공기술을 이전받은 창업기업 중 추가 기술 도입 및 융합기술 사업화 수요가 있으며, 연구기관의 추천을 받은 기업 ☞ IP-BM 진단 보고서,…"
     },
     {
       "source": "bizinfo",
@@ -3605,7 +3636,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "7066fe88b6c60133"
     },
     {
@@ -3628,7 +3659,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "ed4d9753fe5b4287"
     },
     {
@@ -3644,37 +3675,15 @@
       "registered_on": "2026-12-17",
       "target": "",
       "excluded": "",
-      "region_raw": "",
+      "region_raw": "중소벤처기업부",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=180006",
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "19002fbfa3f08435"
-    },
-    {
-      "source": "bizinfo",
-      "id": "PBLN_000000000128450",
-      "title": "2027년 모두의 창업 프로젝트 멘토기관 모집 공고",
-      "organization": "중소벤처기업부",
       "ministry": "중소벤처기업부",
-      "agency_type": "직접수행",
-      "category": "경영",
-      "starts_on": "2026-12-17",
-      "ends_on": "2027-01-14",
-      "registered_on": "2026-12-17",
-      "target": "",
-      "excluded": "",
-      "region_hint": "",
-      "region_raw": "중소벤처기업부",
-      "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?hashCode=&rowsSel=&rows=15&cpage=1&cat=&schPblancDiv=&schJrsdCodeTy=&schWntyAt=&schAreaDetailCodes=&schEndAt=N&orderGb=&sort=&preKeywords=&condition=&condition1=&keyword=&pblancId=PBLN_000000000128450",
-      "is_open": "Y",
-      "scope": "central",
-      "scope_label": "중앙부처",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
-      "content_hash": "750aec341cb411b5"
+      "fetched_at": "2026-12-18T07:10:11+00:00",
+      "content_hash": "19002fbfa3f08435"
     },
     {
       "source": "bizinfo",
@@ -3695,8 +3704,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "6b9150a311752364"
     },
     {
@@ -3718,8 +3727,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "bbf3befd7eea447c"
     },
     {
@@ -3741,8 +3750,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "92033af7415e1753"
     },
     {
@@ -3764,8 +3773,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "7f49fa0248ac0ecb"
     },
     {
@@ -3778,16 +3787,17 @@
       "starts_on": "2026-11-16",
       "ends_on": "2027-01-18",
       "registered_on": "2026-11-25",
-      "target": "all",
+      "target": "만 19세~39세 청년 예비·초기창업자, 청년창업기업 재직자 ▣ 신청방법 대구창업허브(DASH) 온라인 신청 ▣ 참여 기간 2026.11.16.(월) ~ 2027.1.18.(월)",
       "excluded": "",
+      "support": "",
       "region_hint": "대구",
       "region_raw": "대구",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10660",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "1788005b15101f46"
     },
     {
@@ -3803,14 +3813,14 @@
       "registered_on": "2026-12-15",
       "target": "",
       "excluded": "",
-      "region_hint": "전남광주통합특별시",
+      "region_hint": "",
       "region_raw": "전남광주통합특별시",
       "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?hashCode=&rowsSel=&rows=15&cpage=5&cat=&schPblancDiv=&schJrsdCodeTy=&schWntyAt=&schAreaDetailCodes=&schEndAt=N&orderGb=&sort=&preKeywords=&condition=&condition1=&keyword=&pblancId=PBLN_000000000128399",
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "d522603d83d285c7"
     },
     {
@@ -3832,8 +3842,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "ffe90e2c83bc6ed8"
     },
     {
@@ -3856,7 +3866,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c913a201c4e41c27"
     },
     {
@@ -3879,7 +3889,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "57c316bd85a1e54f"
     },
     {
@@ -3902,7 +3912,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9acfbffe2a3b6684"
     },
     {
@@ -3921,10 +3931,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179595",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "충남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "67cae2758dd9d29f"
     },
     {
@@ -3946,7 +3956,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "7c413a98421f0189"
     },
     {
@@ -3965,10 +3975,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=177113",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "경남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "23dfd0773a0f9efb"
     },
     {
@@ -3991,7 +4001,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "391e6999e757ed25"
     },
     {
@@ -4014,7 +4024,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "cf03d7f944ea894a"
     },
     {
@@ -4036,8 +4046,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "af7443977c561efc"
     },
     {
@@ -4060,7 +4070,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "4b7c10ae2c3b1363"
     },
     {
@@ -4074,15 +4084,15 @@
       "starts_on": "2026-10-28",
       "ends_on": "2027-02-28",
       "registered_on": "2026-10-29",
-      "target": "",
-      "excluded": "",
+      "target": "공고일(2026.10.28.) 기준, 신청기업이 아래 ①~③이 모두 해당되어야 함 ① 2025년~2026년(1월~12월) 내 대전광역시로 이전(완료 또는 예정)이거나 2026년 내 대전광역시에서 창업한 기업이면서, ② 2026년 창업도시 조성 프로젝트 자금지원 선정 또는 Pool기업에 등록되어있는 창업 7년 이내 창업기업 (단, 2026년 창업도시 조성 프로젝트 자금지원 수혜기업의 경우 해당조건 면제) ③ 신청 제외 대상에 해당하지 않는 경우",
+      "excluded": "신청 제외 대상은 공고문 확인",
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179656",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f22c722546eb5816"
     },
     {
@@ -4101,10 +4111,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179685",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "scope": "private",
+      "scope_label": "대학·민간",
+      "region": "경북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "07a6f9a2824bc90c"
     },
     {
@@ -4117,16 +4127,17 @@
       "starts_on": "2026-12-02",
       "ends_on": "2027-03-31",
       "registered_on": "2026-12-02",
-      "target": "all",
+      "target": "대덕연구개발특구 소재 중소기업 및 (예비) 창업기업 * 본사, 지사, 기업부설연구소, 공장 등이 대덕연구개발특구에 소재한 기업",
       "excluded": "",
+      "support": "전문가 자문형 : 기술ㆍ사업화 ㆍ투자ㆍ법률ㆍ경영ㆍ글로벌 진출 분야 전문가 컨설팅 및 자문 지원 * 지원한도 : 3회 내외, 최대 150만원 이내 - 사업화 지원형 : 시제품 제작, 시험·분석, IR자료 제작, 인증 취득, 글로벌 PoC 등 바우처 지원 * 지원한도 : 분야별 최대 200~500만원 이내",
       "region_hint": "대전",
       "region_raw": "대전",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10664",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "f38aa00e53353bd7"
     },
     {
@@ -4145,10 +4156,10 @@
       "region_raw": "",
       "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=177944",
       "is_open": "Y",
-      "scope": "local",
-      "scope_label": "지자체·TP",
+      "scope": "central",
+      "scope_label": "중앙부처",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "aba57c2884537c54"
     },
     {
@@ -4171,7 +4182,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9270e5193f14aa6e"
     },
     {
@@ -4186,14 +4197,15 @@
       "registered_on": "2026-01-25",
       "target": "기술사업화",
       "excluded": "",
+      "support": "",
       "region_hint": "광주",
       "region_raw": "광주",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10274",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "광주",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "0f822872577ffd89"
     },
     {
@@ -4206,16 +4218,17 @@
       "starts_on": "2026-11-18",
       "ends_on": "2027-11-30",
       "registered_on": "2026-11-18",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 프로그램 기간 2026.11.18 ~ 2027.11.30 「스타트업 원스톱 지원센터」 '기술' 기반 창업기업 및 예비창업자에 전문가 상담을 지원합니다! ( 전문가상담 분야) 법률, 세무회계, 지원사업, 경영, 마케팅, 투자유치, 특허, 해외진출 등 (지원 대상) '기술' 기반 창업기업 및 예비창업자 (문의) 전국 대표번호 1357 + 4 목록 이전글, 다음글 미리보기 이전글 이전글이 없습니다. 다음글 먼",
       "excluded": "",
+      "support": "",
       "region_hint": "대구",
       "region_raw": "대구",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10651",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대구·경북",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대구",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "1551be4f2eb44433"
     },
     {
@@ -4228,16 +4241,17 @@
       "starts_on": "2027-01-01",
       "ends_on": "2027-12-01",
       "registered_on": "2026-11-18",
-      "target": "text",
+      "target": "text 지원사항 기타지원 접수 기간 2026.11.13 ~ 2026.12.04 프로그램 기간 2027.01.01 ~ 2027.12.01 1. 2027년 서비스 이용자 정기모집 (1트랙) • 신청 기간 : 2026. 11. 13(금) ~ 2026. 12. 04.(금) 14:00 까지 • 지원 대상 : 국내기업, 공공기관, 연구소(원), 대학교(원), 협/단체 등 • 지원 자원 : AI 가속기(H100, HPC), 스토리지, 개",
       "excluded": "",
+      "support": "",
       "region_hint": "대전",
       "region_raw": "대전",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10649",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "대전",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "31cb39fd30de012a"
     },
     {
@@ -4252,14 +4266,15 @@
       "registered_on": "2025-04-17",
       "target": "바이오 및 제약 분야 스타트업",
       "excluded": "",
+      "support": "",
       "region_hint": "충북",
       "region_raw": "충북",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9898",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "e4455347fcc9cb27"
     },
     {
@@ -4280,8 +4295,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "894132e9a78218a5"
     },
     {
@@ -4303,7 +4318,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "dc63bc827f623f72"
     },
     {
@@ -4316,16 +4331,17 @@
       "starts_on": "2021-01-01",
       "ends_on": "2027-12-31",
       "registered_on": "2020-05-14",
-      "target": "all",
+      "target": "전체 지원사항 복합지원 프로그램 기간 2021.01.01 ~ 2027.12.31 26년 먼데이 배치 100(먼데이피칭) 프로그램 예산이 조기 소진되었습니다! 향후 추가 예산이 확보 되는대로 재개 할 예정이오니 이점 널리 양해 부탁드립니다. 감사합니다. -먼데이 배치 100 운영진(2026년4월23일)- '먼데이 배치 100' 지원 프로그램은 .기술 창업 대상이며, .바이오/의료기기/헬스케어/이차전지/반도체 분야는 전국 대상(外",
       "excluded": "",
+      "support": "",
       "region_hint": "충북",
       "region_raw": "충북",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=4407",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "대전·세종·충청",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "충북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "352751dcc90472d5"
     },
     {
@@ -4347,7 +4363,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c0f13cf4c088a905"
     },
     {
@@ -4360,16 +4376,17 @@
       "starts_on": "2025-12-03",
       "ends_on": "2027-12-31",
       "registered_on": "2025-12-03",
-      "target": "all",
+      "target": "기술창업 기반 예비창업자와 창업기업 < 심화상담 > - 창업기업의 심층적인 애로사항을 해결할 수 있도록 법률, 경영 등 9개 분야별 전문가와 심도 있는 상담을 지원 - 답변기한 : 14일 이내 - 지원한도 : 기업당 총 3백만원까지 지원(신청 건당 최대 1백만원) -",
       "excluded": "",
+      "support": "",
       "region_hint": "전북",
       "region_raw": "전북",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10229",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9af8ac2a1a3e7e8c"
     },
     {
@@ -4390,8 +4407,8 @@
       "is_open": "Y",
       "scope": "central",
       "scope_label": "중앙부처",
-      "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "부산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "58f069ff920ae033"
     },
     {
@@ -4404,8 +4421,9 @@
       "starts_on": "2026-02-27",
       "ends_on": "2028-12-31",
       "registered_on": "2026-02-27",
-      "target": "all",
+      "target": "예비~업력 7년 미만 기술 분야 (예비)창업가 *지역 제한 없음 ⊙ 상담요청 : 전화 033-248-7953 (평일 9시~18시) ★3/30(월)부터 전문가 매칭 상담 전용 온라인 플랫폼이 오픈됩니다!★ ⊙ 지원사항 ① 일반상담(전화/방문) - 정부 창업 지원사업 일정, 요건, 접근 전략 등 간단한 상담",
       "excluded": "",
+      "support": "",
       "region_hint": "강원",
       "region_raw": "강원",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10303",
@@ -4413,7 +4431,7 @@
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "0ec1238f9b705bfe"
     },
     {
@@ -4426,16 +4444,17 @@
       "starts_on": "2025-12-01",
       "ends_on": "2028-12-31",
       "registered_on": "2025-12-02",
-      "target": "all",
+      "target": "예비창업자 및 창업기업 2. 상담분야 : 지원사업 , 경영 , 마케팅 , 투자유치 , 법률 ( 국내 ٠ 외 ), 세무 ٠ 회계 , 해외진출 , 특허 ٠ 지재권 3. 이용방법 - 온라인상담 : 스타트업 원스톱 지 원센터 ( 클릭 ) 접속 – 회원가입 – 상담신청 – 요건검토 – 전문가 연계 - 전화상담 : 전남창조경제혁신센터 창업혁신본부 기술창업팀 (061-661-1931~2) - 현장상담 : 방문예약 – 전남센터 방문 – 상담",
       "excluded": "",
+      "support": "",
       "region_hint": "전남",
       "region_raw": "전남",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=10227",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전남",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "0fc13d954c0cda65"
     },
     {
@@ -4450,14 +4469,15 @@
       "registered_on": "2024-04-11",
       "target": "7년 미만 스타트업",
       "excluded": "",
+      "support": "",
       "region_hint": "부산",
       "region_raw": "부산",
       "url": "https://ccei.creativekorea.or.kr/service/business_view.do?seq=9280",
       "is_open": "Y",
       "scope": "ccei",
       "scope_label": "창조경제혁신센터",
-      "region": "부산·울산·경남",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "부산",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "1214d1f0d75b7ce5"
     },
     {
@@ -4480,7 +4500,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "4ffea13b7b479baa"
     },
     {
@@ -4503,7 +4523,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "d320ae00ead0b01f"
     },
     {
@@ -4526,7 +4546,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "9d064f2ab5cf2ee7"
     },
     {
@@ -4549,7 +4569,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "e46c8b655fa7a29b"
     },
     {
@@ -4572,7 +4592,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "4ae7f8a211036c16"
     },
     {
@@ -4595,7 +4615,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "5ff73dcc50e02dcf"
     },
     {
@@ -4618,7 +4638,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "c0bc9b96f68a93fe"
     },
     {
@@ -4641,7 +4661,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "강원",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "b335c29aa1e829f5"
     },
     {
@@ -4664,7 +4684,7 @@
       "scope": "local",
       "scope_label": "지자체·TP",
       "region": "경기",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "3e6c40f0c99ddaf1"
     },
     {
@@ -4686,8 +4706,8 @@
       "is_open": "Y",
       "scope": "local",
       "scope_label": "지자체·TP",
-      "region": "광주·전라",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "region": "전북",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "63da4f110b4ba911"
     },
     {
@@ -4710,7 +4730,7 @@
       "scope": "central",
       "scope_label": "중앙부처",
       "region": "전국",
-      "fetched_at": "2026-12-18T06:31:24+00:00",
+      "fetched_at": "2026-12-18T07:10:11+00:00",
       "content_hash": "a1d3bf50bb462543"
     }
   ]

@@ -1260,6 +1260,26 @@ details.grant__detail > summary .hint {
 .badge--scope-central { color: var(--signal); background: color-mix(in srgb, var(--signal) 12%, transparent); border-color: color-mix(in srgb, var(--signal) 32%, transparent); }
 .badge--scope-local { color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, transparent); border-color: color-mix(in srgb, var(--amber) 32%, transparent); }
 .badge--scope-ccei { color: var(--ink); background: var(--panel-3); border-color: var(--line); }
+.badge--scope-private { color: var(--muted); background: var(--bg-2); border-color: var(--line-soft); }
+.badge--upcoming { color: var(--signal); background: color-mix(in srgb, var(--signal) 10%, transparent); border-color: color-mix(in srgb, var(--signal) 36%, transparent); border-style: dashed; }
+
+.live-brief {
+  margin: 0 0 11px;
+  padding: 9px 11px;
+  border-left: 2px solid var(--line-soft);
+  border-radius: 0 8px 8px 0;
+  background: var(--panel-2);
+}
+.live-brief__list { margin: 0; display: grid; gap: 3px; }
+.live-brief__list > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; align-items: start; }
+.live-brief__list dt {
+  font-size: 0.7rem; font-weight: 700; color: var(--ink-2); line-height: 1.5;
+  white-space: nowrap;
+}
+.live-brief__list dd {
+  margin: 0; font-size: 0.79rem; line-height: 1.5; color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
 
 .match-hint {
   margin: 0 0 11px;

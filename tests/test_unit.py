@@ -133,14 +133,34 @@ class DataTests(unittest.TestCase):
         items = LIVE["items"]
         self.assertGreater(len(items), 20)
         scopes = {it["scope"] for it in items}
-        self.assertEqual(scopes, {"central", "local", "ccei"})
+        self.assertEqual(scopes, {"central", "local", "ccei", "private"})
         for it in items:
             self.assertIn(it["region"], fetch_grants.REGION_BUCKETS, it["title"])
             self.assertTrue(it["url"].startswith("https://"), it["title"])
             self.assertTrue(it["title"].strip())
         # 각 분류가 실제로 채워져 있는지 (가짜가 아닌 공개 소스 수집 결과)
-        for scope in ("central", "local", "ccei"):
+        for scope in ("central", "local", "ccei", "private"):
             self.assertGreater(sum(1 for it in items if it["scope"] == scope), 0, scope)
+        # 17개 시·도 버킷이 모두 REGION_BUCKETS 안에 있고, 옛 권역 묶음은 없다
+        self.assertEqual(len(fetch_grants.REGION_BUCKETS), 18)
+        for old in ("대전·세종·충청", "부산·울산·경남", "대구·경북", "광주·전라"):
+            self.assertNotIn(old, fetch_grants.REGION_BUCKETS)
+
+    def test_live_data_has_no_duplicate_normalized_titles(self):
+        keys = {}
+        for it in LIVE["items"]:
+            key = fetch_grants.dedupe_key(it)
+            self.assertNotIn(key, keys, f"중복 공고: {keys.get(key)!r} ↔ {it['title']!r}")
+            keys[key] = it["title"]
+
+    def test_live_summary_fields_are_strings(self):
+        for it in LIVE["items"]:
+            for key in ("target", "excluded", "support"):
+                if key in it:
+                    self.assertIsInstance(it[key], str, it["title"])
+        # 상세 힌트 보강으로 일부 지방·창경 공고에는 요약이 담긴다
+        self.assertGreater(sum(1 for it in LIVE["items"] if it.get("support")), 0)
+        self.assertGreater(sum(1 for it in LIVE["items"] if it.get("target")), 0)
 
     def test_live_data_matches_declared_counts(self):
         items = LIVE["items"]
@@ -153,40 +173,128 @@ class DataTests(unittest.TestCase):
 # 1-b. 수집 파이프라인 분류 함수 (scope / region)
 # --------------------------------------------------------------------------
 class PipelineTests(unittest.TestCase):
+    def test_region_buckets_are_17_sido(self):
+        self.assertEqual(
+            fetch_grants.REGION_BUCKETS,
+            ["전국", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+             "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"],
+        )
+        self.assertEqual(len(fetch_grants.SIDO_BUCKETS), 17)
+        self.assertEqual(fetch_grants.CAPITAL_REGIONS, {"서울", "경기", "인천"})
+
     def test_region_buckets_are_standardized(self):
         cases = [
             ("[경기] 남양주시 2027년 서울국제식품산업대전 참가 업체 모집", "경기도", "경기도", "경기"),
-            ("[경남] 거제시 2027년 해양수산사업 공고", "경상남도", "", "부산·울산·경남"),
-            ("[충남] 금산군 2026년 소상공인 노후시설 개선 사업", "충청남도", "", "대전·세종·충청"),
+            ("[경남] 거제시 2027년 해양수산사업 공고", "경상남도", "", "경남"),
+            ("[충남] 금산군 2026년 소상공인 노후시설 개선 사업", "충청남도", "", "충남"),
             ("동작구 청석창업지원센터 공유오피스 입주기업 모집", "동작구청", "", "서울"),
             ("2027 상반기 중랑창업지원센터 신규 입주기업 모집", "중랑창업지원센터", "", "서울"),
-            ("2027년 상반기 KDB NextONE 전북 1기 스타트업 모집", "씨엔티테크(주)", "", "광주·전라"),
-            ("제4차 대덕특구 기업 애로해결 바우처 지원사업", "대전창조경제혁신센터", "대전", "대전·세종·충청"),
-            ("2027년 AI데이터센터 서비스 이용자 정기모집", "부산경제진흥원", "", "부산·울산·경남"),
+            ("2027년 상반기 KDB NextONE 전북 1기 스타트업 모집", "씨엔티테크(주)", "", "전북"),
+            ("제4차 대덕특구 기업 애로해결 바우처 지원사업", "대전창조경제혁신센터", "대전", "대전"),
+            ("2027년 AI데이터센터 서비스 이용자 정기모집", "부산경제진흥원", "", "부산"),
             ("제주 로컬 창업 지원", "제주창조경제혁신센터", "제주", "제주"),
             ("강원 로컬벤처기업 육성사업", "강원창조경제혁신센터", "강원", "강원"),
             ("인천 스타트업 프로그램", "인천테크노파크", "", "인천"),
             ("전국 대학생 창업경진대회", "한국창업보육협회", "", "전국"),
+            # 17개 시·도 개별 세분화 (기존 권역 묶음 → 개별 시·도)
+            ("[부산] 소상공인 에너지바우처 지급 신청기간 연장 공고", "부산광역시", "부산광역시", "부산"),
+            ("[경남] 2027년 마을기업 모집 공고", "경상남도", "경상남도", "경남"),
+            ("[울산] 2026년 U-OASIS 프로그램 참가기업 모집", "울산창조경제혁신센터", "울산", "울산"),
+            ("[대구] 달서구 2026년 안심식당 신규업소 모집", "대구광역시", "대구광역시", "대구"),
+            ("[세종] 2027년 (예비)마을기업 모집 공고", "세종특별자치시", "세종특별자치시", "세종"),
+            ("[충북] 청주시 2027년 가족친화음식점 참여업소 모집", "충청북도", "충청북도", "충북"),
+            ("[충남] 금산군 2026년 소상공인 노후시설 개선 사업", "충청남도", "충청남도", "충남"),
+            ("[전북] 부안군 2027년 국산 콩 가공산업화 지원사업", "전북특별자치도", "전북특별자치도", "전북"),
+            ("[전남광주] 여수시 2027년 농업기술보급 시범사업", "전남광주통합특별시", "전남광주통합특별시", "전남"),
+            ("[전남광주] 광주여자대학교 RISE사업단 실증 지원", "전남광주통합특별시", "전남광주통합특별시", "광주"),
+            ("[경북] 포항시 2026년 창업보육센터 졸업기업 육성", "경상북도", "경상북도", "경북"),
+            ("[제주] 2027년 어업기반정비사업 대상자 모집", "제주특별자치도", "제주특별자치도", "제주"),
         ]
         for title, org, hint, expected in cases:
             with self.subTest(title=title):
                 self.assertEqual(fetch_grants.extract_region(title, org, hint), expected)
+
+    def test_extract_region_prevents_seoul_seongnam_mistagging(self):
+        """서울·성남·판교 등 지역 공고가 '전국'으로 오태깅되지 않는다."""
+        cases = [
+            ("2027년 성남시 스타트업 지원사업", "성남산업진흥원", "", "경기"),
+            ("판교 테크노밸리 입주기업 모집", "(주)오픈놀", "", "경기"),
+            ("수원시 청년창업 지원", "", "", "경기"),
+            ("용인시 스타트업 육성", "", "", "경기"),
+            ("고양시 창업 지원", "", "", "경기"),
+            ("화성시 기업지원 공고", "", "", "경기"),
+            ("부천시 스타트업 지원", "", "", "경기"),
+            ("안양시 창업 지원", "", "", "경기"),
+            ("안산시 청년창업", "", "", "경기"),
+            ("2026 서울그린바이오허브 19차 입주기업 모집", "(주)오픈놀", "", "서울"),
+            ("강남구 창업지원센터 입주기업 모집", "", "", "서울"),
+            ("서초구 스타트업 지원", "", "", "서울"),
+            ("마포구 창업 교육", "", "", "서울"),
+            ("구로구 기업 지원", "", "", "서울"),
+            ("성동구 창업공간 모집", "", "", "서울"),
+            ("영등포구 청년창업 지원", "", "", "서울"),
+            ("해운대 스타트업 지원", "", "", "부산"),
+            ("센텀 창업 지원사업", "", "", "부산"),
+            ("창원시 벤처투자 매칭", "", "", "경남"),
+            ("진주시 2027년 창업 지원사업", "", "", "경남"),
+            ("김해시 스타트업 육성", "", "", "경남"),
+            ("양산시 기업지원 공고", "", "", "경남"),
+            ("춘천시 창업 지원", "", "", "강원"),
+            ("원주시 스타트업 모집", "", "", "강원"),
+            ("강릉시 청년창업", "", "", "강원"),
+            # 대학·기관 소재지
+            ("한국항공대학교 창업보육센터 신규 입주기업 모집", "한국항공대학교 산학협력단", "", "경기"),
+            ("숭실대학교 캠퍼스타운 프로그래밍 캠프", "숭실대학교산학협력단", "", "서울"),
+            ("부산대학교 창업보육센터 모집", "부산대학교 산학협력단", "", "부산"),
+            ("경북대학교 상주캠퍼스 보육생 모집", "경북대학교 상주캠퍼스", "", "경북"),
+            ("충북대학교 글로벌 테크벤처센터 모집", "충북대학교", "", "충북"),
+            ("전남대학교 창업 지원", "전남대학교", "", "광주"),
+            ("남서울대학교 창업보육센터 입주기업 모집(천안소재)", "남서울대학교산학협력단", "", "충남"),
+            # 일반 단어 오탐 방지(대전환·음성·양산·예산 등)
+            ("2027년 대전환 대응 지원사업", "", "", "전국"),
+            ("2026년 음성 AI 콘텐츠 지원사업", "", "", "전국"),
+            ("시제품 양산 지원사업", "", "", "전국"),
+            ("2027년 예산 편성 안내", "", "", "전국"),
+            ("2027년 고령자 일자리 지원사업", "", "", "전국"),
+        ]
+        for title, org, hint, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(fetch_grants.extract_region(title, org, hint), expected)
+        # 성남·서울 공고가 전국으로 남지 않는다
+        self.assertNotEqual(fetch_grants.extract_region("2027년 성남시 스타트업 지원사업", "성남산업진흥원"), "전국")
+        self.assertEqual(fetch_grants.extract_region("2026 서울그린바이오허브 입주기업 모집", "(주)오픈놀"), "서울")
 
     def test_scope_classification(self):
         cases = [
             ("예비창업패키지 모집", "창업진흥원", dict(), "central"),
             ("데이터바우처 수요기업 모집", "한국데이터산업진흥원", dict(), "central"),
             ("스마트공장 지원", "중소기업기술정보진흥원", dict(agency_type=""), "central"),
+            ("수출 지원", "대한무역투자진흥공사", dict(), "central"),
+            ("임대공급 공고", "한국토지주택공사 경기남부지역본부", dict(agency_type="공공"), "central"),
             ("청년 창업 프로그램", "부산창조경제혁신센터", dict(), "ccei"),
             ("AI데이터센터 이용자 모집", "대전창조경제혁신센터", dict(source="ccei"), "ccei"),
+            ("창업도시 프로젝트", "대전광역시", dict(agency_type="대전창조경제혁신센터", ministry="대전광역시"), "ccei"),
             ("제조혁신 지원사업", "경기대진테크노파크", dict(), "local"),
             ("입주기업 모집", "동작구청", dict(agency_type="지자체"), "local"),
             ("2027년 스타트업 육성", "경기도", dict(agency_type="기초자치단체", ministry="경기도"), "local"),
-            ("대학생 창업캠프", "한국항공대학교 산학협력단", dict(agency_type="교육"), "local"),
+            ("유스센터 모집", "야탑유스센터", dict(agency_type="공공"), "local"),
+            ("부산 정보산업 지원", "부산정보산업진흥원", dict(agency_type="공공"), "local"),
+            # 대학·민간·협회·조합·기업은 private 버킷
+            ("대학생 창업캠프", "한국항공대학교 산학협력단", dict(agency_type="교육"), "private"),
+            ("인천대 아카데미", "국립대학법인 인천대학교", dict(agency_type="공공"), "private"),
+            ("스타트업 모집", "씨엔티테크(주)", dict(agency_type="민간"), "private"),
+            ("프로그램", "(주)오픈놀", dict(agency_type="민간"), "private"),
+            ("창업보육 사업", "한국창업보육협회", dict(), "private"),
+            ("지원사업", "(사)경기경영자총협회", dict(agency_type="민간"), "private"),
+            ("학술대회", "한국중소벤처기업학회", dict(), "private"),
+            ("노동아카데미", "대구노동권익센터", dict(agency_type="민간"), "private"),
+            ("2026년 3D프린팅 활용지원", "쓰리디프린팅연구조합", dict(agency_type="민간"), "private"),
         ]
         for title, org, kwargs, expected in cases:
             with self.subTest(org=org):
                 self.assertEqual(fetch_grants.classify_scope(title, org, **kwargs), expected)
+        self.assertEqual(fetch_grants.SCOPES, ["central", "local", "ccei", "private"])
+        self.assertEqual(fetch_grants.SCOPE_LABEL["private"], "대학·민간")
 
     def test_tag_item_adds_scope_and_region(self):
         item = {"source": "k-startup", "title": "[경기] 판교 스타트업 입주기업 모집",
@@ -202,7 +310,14 @@ class PipelineTests(unittest.TestCase):
                      "organization": "대구창조경제혁신센터", "region_hint": "대구"}
         tagged_ccei = fetch_grants.tag_item(ccei_item)
         self.assertEqual(tagged_ccei["scope"], "ccei")
-        self.assertEqual(tagged_ccei["region"], "대구·경북")
+        self.assertEqual(tagged_ccei["region"], "대구")
+
+        private_item = {"source": "k-startup", "title": "한국항공대학교 창업보육센터 입주기업 모집",
+                        "organization": "한국항공대학교 산학협력단", "agency_type": "교육"}
+        tagged_private = fetch_grants.tag_item(private_item)
+        self.assertEqual(tagged_private["scope"], "private")
+        self.assertEqual(tagged_private["scope_label"], "대학·민간")
+        self.assertEqual(tagged_private["region"], "경기")
 
     def test_normalize_dedupes_and_drops_expired(self):
         rows = [
@@ -219,6 +334,52 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("scope", out[0])
         self.assertEqual(out[0]["region"], "전국")
 
+    def test_normalize_title_dedupes_cross_source_but_keeps_regions_apart(self):
+        rows = [
+            # 같은 공고 — 띄어쓰기·따옴표만 다름 (서로 다른 출처)
+            {"source": "k-startup", "id": "a1", "title": "2027년 「모두의 창업 프로젝트」 멘토기관 모집 공고",
+             "organization": "창업진흥원", "agency_type": "공공", "starts_on": "2026-12-17", "ends_on": "2027-01-14", "url": "https://example.com/a1"},
+            {"source": "bizinfo", "id": "b1", "title": "2027년 모두의 창업 프로젝트 멘토기관 모집 공고",
+             "organization": "중소벤처기업부", "ministry": "중소벤처기업부", "starts_on": "2026-12-17", "ends_on": "2027-01-14",
+             "url": "https://example.com/b1", "support": "멘토기관 운영 지원"},
+            # 같은 제목이 같은 지역에서 두 번 — 하나만 남기고 빈 필드는 병합
+            {"source": "k-startup", "id": "c1", "title": "[안양대학교 창업보육센터] 2026년 하반기 신규 입주기업 모집",
+             "organization": "안양대학교 창업보육센터", "agency_type": "교육", "starts_on": "2026-10-15", "ends_on": "2026-12-31", "url": "https://example.com/c1"},
+            {"source": "k-startup", "id": "c2", "title": "[안양대학교 창업보육센터]  2026년 하반기 신규 입주기업 모집",
+             "organization": "안양대학교 창업보육센터", "agency_type": "교육", "starts_on": "2026-11-23", "ends_on": "2026-12-31", "url": "https://example.com/c2"},
+            # 제목은 비슷해도 지역이 다르면 다른 공고
+            {"source": "bizinfo", "id": "d1", "title": "[강원] 2027년 마을기업 모집 공고", "organization": "강원특별자치도", "ministry": "강원특별자치도", "ends_on": "2026-12-30", "url": "https://example.com/d1"},
+            {"source": "bizinfo", "id": "d2", "title": "[경남] 2027년 마을기업 모집 공고", "organization": "경상남도", "ministry": "경상남도", "ends_on": "2026-12-30", "url": "https://example.com/d2"},
+            # "스타트업 원스톱 지원센터" — 대구·전북 지역이 다르므로 별도 유지
+            {"source": "ccei", "id": "e1", "title": "「스타트업 원스톱 지원센터」", "organization": "대구창조경제혁신센터",
+             "agency_type": "창조경제혁신센터", "region_hint": "대구", "ends_on": "2027-11-30", "url": "https://example.com/e1"},
+            {"source": "ccei", "id": "e2", "title": "스타트업 원스톱 지원센터", "organization": "전북창조경제혁신센터",
+             "agency_type": "창조경제혁신센터", "region_hint": "전북", "ends_on": "2027-12-31", "url": "https://example.com/e2"},
+        ]
+        out = fetch_grants.normalize(rows, today="2026-12-18")
+        self.assertEqual(len(out), 6)  # 모두의 창업 1 + 안양대 1 + 마을기업 2 + 원스톱 2
+        merged = next(x for x in out if "모두의 창업" in x["title"])
+        self.assertEqual(merged["support"], "멘토기관 운영 지원")
+        anyang = [x for x in out if "안양대학교" in x["title"]]
+        self.assertEqual(len(anyang), 1)
+        self.assertEqual(anyang[0]["region"], "경기")
+        regions = sorted(x["region"] for x in out if "마을기업" in x["title"])
+        self.assertEqual(regions, ["강원", "경남"])
+        centers = sorted(x["region"] for x in out if "원스톱" in x["title"])
+        self.assertEqual(centers, ["대구", "전북"])
+
+    def test_normalize_title_prefix_and_symbols(self):
+        self.assertEqual(
+            fetch_grants.normalize_title("2027년 「모두의 창업 프로젝트」 멘토기관 모집 공고"),
+            fetch_grants.normalize_title("2027년 모두의 창업 프로젝트 멘토기관 모집 공고"),
+        )
+        self.assertEqual(
+            fetch_grants.normalize_title("[경기] 2027년 마을기업 모집 공고"),
+            fetch_grants.normalize_title("2027년 마을기업 모집 공고"),
+        )
+        self.assertEqual(fetch_grants.normalize_title("(마감) 2026년 스타트업 지원"), "2026년스타트업지원")
+        self.assertNotEqual(fetch_grants.normalize_title("2026년 스타트업 지원"), fetch_grants.normalize_title("2027년 스타트업 지원"))
+
     def test_parse_ccei_json_turns_rows_into_ccei_items(self):
         payload = {"result": {"size": 1, "list": [
             {"SEQ": "12345", "PROGRAM_TITLE": "창업 프로그램 모집", "CD_NM2": "부산",
@@ -234,7 +395,41 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(row["url"].endswith("seq=12345"))
         tagged = fetch_grants.tag_item(row)
         self.assertEqual(tagged["scope"], "ccei")
-        self.assertEqual(tagged["region"], "부산·울산·경남")
+        self.assertEqual(tagged["region"], "부산")
+
+    def test_detail_parsers_extract_summary_fields(self):
+        k_html = (
+            '<p class="tit">신청기간</p><p class="txt">2026.12.01~12.31</p></li>'
+            '<p class="tit">신청대상</p><p class="txt">- 창업 7년 미만 기업</p></li>'
+            '<p class="tit">제외대상</p><p class="txt">- 체납자</p></li>'
+            '<p class="tit">지원내용</p><p class="txt">- 사업화 자금 지원</p></li>'
+        )
+        k_fields = fetch_grants.parse_kstartup_detail(k_html)
+        self.assertEqual(k_fields["target"], "- 창업 7년 미만 기업".replace("- ", ""))
+        self.assertIn("체납자", k_fields["excluded"])
+        self.assertIn("사업화 자금", k_fields["support"])
+
+        c_html = (
+            '<div class="vw_article"><p>▶지원대상</p><p>- 대덕특구 소재 기업</p>'
+            '<p>▶ 지원내용</p><p>- 전문가 자문 및 바우처 지원</p>'
+            '<p>▶신청기간</p><p>- 2026.12.02~12.15</p></div>'
+        )
+        c_fields = fetch_grants.parse_ccei_detail(c_html)
+        self.assertIn("대덕특구 소재 기업", c_fields["target"])
+        self.assertIn("전문가 자문", c_fields["support"])
+        self.assertNotIn("2026.12.02", c_fields["support"])
+
+        b_html = (
+            '<span class="s_title">소관부처·지자체</span><div class="txt">경기도</div>'
+            '<span class="s_title">사업개요</span><div class="txt"><p>경기도 도예업체 전시회 참가 지원</p>'
+            '<p>☞ 지원대상 : 경기도 소재 도예업체</p></div>'
+        )
+        b_fields = fetch_grants.parse_bizinfo_detail(b_html)
+        self.assertIn("도예업체 전시회", b_fields["support"])
+        self.assertIn("도예업체", b_fields["target"])
+        self.assertEqual(fetch_grants._ccei_eligibility("all"), "제한 없음(전체)")
+        self.assertEqual(fetch_grants._ccei_eligibility("text"), "")
+        self.assertEqual(fetch_grants._ccei_eligibility("7년 이내 스타트업"), "7년 이내 스타트업")
 
 
 # --------------------------------------------------------------------------
@@ -603,7 +798,7 @@ class LogicTests(unittest.TestCase):
 class LiveRadarTests(unittest.TestCase):
     """실시간 공고 레이더(지자체·TP·창경) · 지역 필터 · 매칭 포인트 힌트."""
 
-    SCOPE_LABEL = {"central": "중앙부처", "local": "지자체·TP", "ccei": "창조경제혁신센터"}
+    SCOPE_LABEL = {"central": "중앙부처", "local": "지자체·TP", "ccei": "창조경제혁신센터", "private": "대학·민간"}
 
     @classmethod
     def setUpClass(cls):
@@ -669,10 +864,14 @@ class LiveRadarTests(unittest.TestCase):
     def test_agency_filter_chips(self):
         self.open_live_view()
         total = len(LIVE["items"])
-        for scope in ("ccei", "local", "central"):
+        labels = self.page.eval_on_selector_all(
+            "#agencyChips .chip", "els => els.map(e => e.textContent.trim())")
+        self.assertEqual(labels, ["전체", "중앙부처", "지자체·TP", "창조경제혁신센터", "대학·민간"])
+        for scope in ("ccei", "local", "central", "private"):
             self.page.click(f'#agencyChips [data-agency="{scope}"]')
             self.page.wait_for_timeout(60)
             expected = sum(1 for it in LIVE["items"] if it["scope"] == scope)
+            self.assertGreater(expected, 0, scope)
             self.assertEqual(self.page.locator("#liveList .live-card").count(), expected, scope)
             scopes = self.page.eval_on_selector_all(
                 "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.scope)))")
@@ -713,6 +912,7 @@ class LiveRadarTests(unittest.TestCase):
         expected = sum(
             1 for it in LIVE["items"]
             if "창조경제" in " ".join([it["title"], it["organization"], it.get("category") or "",
+                                      it.get("target") or "", it.get("support") or "", it.get("excluded") or "",
                                       it["region"], self.SCOPE_LABEL[it["scope"]]]).lower()
         )
         self.assertGreater(expected, 0)
@@ -739,12 +939,14 @@ class LiveRadarTests(unittest.TestCase):
                 const g = window.__KGR_DATA__.grants.find(x => x.id === 'pre-startup-package');
                 const a = window.KGR.matchHint(g, {age:'pre', companyType:'pre', certs:['youth'], location:'서울'}, ['AI'], now);
                 const b = window.KGR.matchHint(g, {age:'lt3', companyType:'sole', certs:[], location:'부산'}, [], now);
-                const item = window.__KGR_LIVE__.items.find(x => x.scope === 'ccei' && x.region === '대전·세종·충청');
+                const item = window.__KGR_LIVE__.items.find(x => x.scope === 'ccei' && x.region === '대전');
                 const kw = item.title.includes('창업') ? ['창업'] : [item.category];
-                const lh = window.KGR.liveHint(item, {location:'대전·세종·충청'}, kw, now);
+                const lh = window.KGR.liveHint(item, {location:'대전'}, kw, now);
                 const localItem = window.__KGR_LIVE__.items.find(x => x.scope === 'local' && x.region === '경기');
                 const lh2 = window.KGR.liveHint(localItem, {location:'경기'}, [], now);
-                return {a, b, lh, lh2};
+                const privateItem = window.__KGR_LIVE__.items.find(x => x.scope === 'private');
+                const lh3 = window.KGR.liveHint(privateItem, {location:'all'}, [], now);
+                return {a, b, lh, lh2, lh3};
             }"""
         )
         self.assertEqual(len(out["a"]), 2)
@@ -754,11 +956,12 @@ class LiveRadarTests(unittest.TestCase):
         self.assertIn("대상 아님", out["b"][0])
         self.assertEqual(len(out["lh"]), 2)
         self.assertIn("창조경제혁신센터", out["lh"][0])
-        self.assertIn("내 소재지(대전·세종·충청)", out["lh"][1])
+        self.assertIn("내 소재지(대전)", out["lh"][1])
         self.assertIn("관심 키워드", out["lh"][1])
         self.assertEqual(len(out["lh2"]), 2)
         self.assertIn("경기", out["lh2"][0])
         self.assertIn("내 소재지(경기)", out["lh2"][1])
+        self.assertIn("대학·민간", out["lh3"][0])
 
     def test_visible_live_pure_filters(self):
         out = self.page.evaluate(
@@ -766,16 +969,18 @@ class LiveRadarTests(unittest.TestCase):
                 const now = new Date('2026-12-18T10:00:00+09:00');
                 const all = window.__KGR_LIVE__.items;
                 const ccei = window.KGR.visibleLive(all, {location:'all'}, [], {agency:'ccei'}, now);
-                const region = window.KGR.visibleLive(all, {location:'부산·울산·경남'}, ['창업'], {agency:'local', onlyMyRegion:true}, now);
+                const region = window.KGR.visibleLive(all, {location:'부산'}, ['창업'], {agency:'local', onlyMyRegion:true}, now);
                 const dl = window.KGR.liveDeadline({ends_on:'2026-12-21'}, now);
+                const privateRows = window.KGR.visibleLive(all, {location:'all'}, [], {agency:'private'}, now);
                 return {
                   cceiCount: ccei.length,
                   cceiScopes: Array.from(new Set(ccei.map(r => r.item.scope))),
                   regionCount: region.length,
                   regionScopes: Array.from(new Set(region.map(r => r.item.scope))),
                   regionRegions: Array.from(new Set(region.map(r => r.item.region))),
-                  firstDday: region[0].dl.dday,
-                  lastDday: region[region.length - 1].dl.dday,
+                  openDdays: region.filter(r => r.dl.kind === 'open').map(r => r.dl.dday),
+                  upDdays: region.filter(r => r.dl.kind === 'upcoming').map(r => r.dl.startDday),
+                  privateCount: privateRows.length,
                   dl
                 };
             }"""
@@ -785,11 +990,121 @@ class LiveRadarTests(unittest.TestCase):
         self.assertEqual(out["cceiScopes"], ["ccei"])
         self.assertGreater(out["regionCount"], 0)
         self.assertEqual(out["regionScopes"], ["local"])
-        self.assertTrue(set(out["regionRegions"]).issubset({"부산·울산·경남", "전국"}), out["regionRegions"])
-        if out["firstDday"] is not None and out["lastDday"] is not None:
-            self.assertLessEqual(out["firstDday"], out["lastDday"])
+        self.assertTrue(set(out["regionRegions"]).issubset({"부산", "전국"}), out["regionRegions"])
+        self.assertEqual(out["openDdays"], sorted(out["openDdays"]))
+        self.assertEqual(out["upDdays"], sorted(out["upDdays"]))
+        self.assertEqual(out["privateCount"], sum(1 for it in LIVE["items"] if it["scope"] == "private"))
         self.assertEqual(out["dl"]["label"], "D-3")
         self.assertTrue(out["dl"]["urgent"])
+
+    def test_busan_and_gyeongnam_are_separate_regions(self):
+        """부산/경남이 한 권역으로 묶이지 않고 개별로 필터된다."""
+        out = self.page.evaluate(
+            """() => {
+                const now = new Date('2026-12-18T10:00:00+09:00');
+                const all = window.__KGR_LIVE__.items;
+                const b = window.KGR.visibleLive(all, {location:'부산'}, [], {onlyMyRegion:true}, now);
+                const g = window.KGR.visibleLive(all, {location:'경남'}, [], {onlyMyRegion:true}, now);
+                const u = window.KGR.visibleLive(all, {location:'울산'}, [], {onlyMyRegion:true}, now);
+                return {
+                  bRegion: Array.from(new Set(b.map(r => r.item.region))),
+                  gRegion: Array.from(new Set(g.map(r => r.item.region))),
+                  uRegion: Array.from(new Set(u.map(r => r.item.region))),
+                  bTitles: b.map(r => r.item.title),
+                  gTitles: g.map(r => r.item.title)
+                };
+            }"""
+        )
+        self.assertTrue(set(out["bRegion"]).issubset({"부산", "전국"}), out["bRegion"])
+        self.assertTrue(set(out["gRegion"]).issubset({"경남", "전국"}), out["gRegion"])
+        self.assertTrue(set(out["uRegion"]).issubset({"울산", "전국"}), out["uRegion"])
+        self.assertIn("부산", out["bRegion"])
+        self.assertIn("경남", out["gRegion"])
+        self.assertIn("울산", out["uRegion"])
+        # 부산 필터 결과에 경남 전용 공고가 섞이지 않는다
+        gyeongnam_only = {it["title"] for it in LIVE["items"] if it["region"] == "경남"} - {
+            it["title"] for it in LIVE["items"] if it["region"] in {"부산", "전국"}
+        }
+        self.assertTrue(gyeongnam_only)
+        self.assertFalse(gyeongnam_only & set(out["bTitles"]))
+        busan_only = {it["title"] for it in LIVE["items"] if it["region"] == "부산"} - {
+            it["title"] for it in LIVE["items"] if it["region"] in {"경남", "전국"}
+        }
+        self.assertTrue(busan_only)
+        self.assertFalse(busan_only & set(out["gTitles"]))
+
+    def test_location_select_has_17_sido(self):
+        self.assertEqual(
+            self.page.eval_on_selector_all("#locationSelect option", "els => els.map(e => e.value)"),
+            ["all", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+             "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"],
+        )
+        self.assertEqual(self.page.eval_on_selector("#locationSelect option", "el => el.textContent"), "전국/미정")
+        # 수도권/비수도권 자동 동기화
+        for loc, expected in (("인천", "capital"), ("제주", "noncapital"), ("경기", "capital"), ("부산", "noncapital")):
+            self.page.select_option("#locationSelect", loc)
+            self.page.wait_for_timeout(40)
+            self.assertEqual(self.page.evaluate("() => window.__KGR_APP__.state.profile.region"), expected, loc)
+
+    def test_upcoming_is_separated_from_open_and_sorted_after(self):
+        out = self.page.evaluate(
+            """() => {
+                const now = new Date('2026-12-18T10:00:00+09:00');
+                const up = window.KGR.liveDeadline({starts_on:'2026-12-21', ends_on:'2026-12-28'}, now);
+                const today = window.KGR.liveDeadline({starts_on:'2026-12-18', ends_on:'2026-12-18'}, now);
+                const open = window.KGR.liveDeadline({starts_on:'2026-12-10', ends_on:'2026-12-21'}, now);
+                const rows = window.KGR.visibleLive(window.__KGR_LIVE__.items, {location:'all'}, [], {agency:'all'}, now);
+                return {
+                  up, today, open,
+                  kinds: rows.map(r => r.dl.kind),
+                  upCount: rows.filter(r => r.dl.kind === 'upcoming').length
+                };
+            }"""
+        )
+        self.assertEqual(out["up"]["kind"], "upcoming")
+        self.assertEqual(out["up"]["label"], "접수 예정")
+        self.assertEqual(out["today"]["kind"], "open")
+        self.assertEqual(out["today"]["label"], "오늘 마감")
+        self.assertEqual(out["open"]["kind"], "open")
+        self.assertEqual(out["open"]["label"], "D-3")
+        kinds = out["kinds"]
+        self.assertGreater(out["upCount"], 0)
+        first_up = kinds.index("upcoming")
+        last_open = max(i for i, k in enumerate(kinds) if k == "open")
+        self.assertLess(last_open, first_up, "접수중 공고가 접수 예정보다 먼저 배치되어야 함")
+        self.assertNotIn("upcoming", kinds[:last_open + 1])
+
+    def test_upcoming_badge_and_summary_render(self):
+        self.open_live_view()
+        # 접수 예정 배지가 카드에 표시된다
+        up_cards = self.page.locator("#liveList .live-card[data-status='upcoming']")
+        self.assertGreater(up_cards.count(), 0)
+        first_up = up_cards.first
+        self.assertEqual(first_up.locator(".badge--upcoming").inner_text().strip(), "접수 예정")
+        self.assertEqual(first_up.locator(".badge--seal").count(), 0)
+        # 모든 실시간 카드에 지원대상/분야 요약이 붙는다
+        total = len(LIVE["items"])
+        self.assertEqual(self.page.locator("#liveList .live-card .live-brief").count(), total)
+        self.assertEqual(self.page.locator("#liveList .live-brief__list dt").count() >= total, True)
+        enriched = sum(1 for it in LIVE["items"] if it.get("support") or (it.get("target") and it["target"] != "제한 없음(전체)"))
+        self.assertGreater(enriched, 0)
+        live_text = self.page.inner_text("#liveView")
+        self.assertIn("지원대상·지원내용 요약", live_text)
+        self.assertIn("핵심 14종 카드 전용", live_text)
+
+    def test_core_and_live_basis_dates_are_distinguishable(self):
+        self.assertEqual(self.page.inner_text("#basisDate").strip(), GRANTS["meta"]["checkedAt"])
+        core_line = self.page.inner_text("#coreView .result-line")
+        self.assertIn("핵심 공고 기준일", core_line)
+        self.assertIn(GRANTS["meta"]["checkedAt"], core_line)
+        self.assertIn("핵심 기준일", self.page.inner_text("#radarTimestamp"))
+        self.open_live_view()
+        live_line = self.page.inner_text("#liveView .result-line")
+        self.assertIn("실시간 공고 수집 기준일", live_line)
+        stamp = self.page.inner_text("#liveUpdatedAt")
+        self.assertIn("KST", stamp)
+        self.assertRegex(stamp, r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} KST$")
+        self.assertNotEqual(stamp, GRANTS["meta"]["checkedAt"])
 
     def test_no_horizontal_overflow_mobile_live_view(self):
         mobile = self.context.new_page()

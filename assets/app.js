@@ -151,6 +151,14 @@
     emp.innerHTML = K.EMPLOYEES.map(function (e) {
       return '<option value="' + e.id + '">' + esc(e.label) + '</option>';
     }).join('');
+    var loc = $('#locationSelect');
+    if (loc) {
+      loc.innerHTML = '<option value="all">전국/미정</option>' + K.REGION_BUCKETS.filter(function (r) {
+        return r !== '전국';
+      }).map(function (r) {
+        return '<option value="' + esc(r) + '">' + esc(r) + '</option>';
+      }).join('');
+    }
   }
 
   function syncProfileUI() {
@@ -238,7 +246,7 @@
 
     var openCount = rows.filter(function (r) { return r.dl.kind === 'open'; }).length;
     $('#radarCount').textContent = '포착 ' + items.length + '건 · 접수중 ' + openCount + '건';
-    $('#radarTimestamp').textContent = state.data.meta.checkedAt + ' 기준';
+    $('#radarTimestamp').textContent = '핵심 기준일 ' + state.data.meta.checkedAt;
   }
 
   /* ---------------- 렌더: 카드 ---------------- */
@@ -420,6 +428,39 @@
     return iso ? String(iso).slice(0, 10).replace(/-/g, '.') : '미정';
   }
 
+  /* UTC ISO 시각을 KST 수집 기준일시로 표기 */
+  function kstStamp(iso) {
+    if (!iso) return '–';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(d).forEach(function (p) { parts[p.type] = p.value; });
+      return parts.year + '-' + parts.month + '-' + parts.day + ' ' + parts.hour + ':' + parts.minute + ' KST';
+    } catch (e) {
+      return String(iso).slice(0, 16).replace('T', ' ') + ' UTC';
+    }
+  }
+
+  function liveBriefHtml(it) {
+    var rows = [];
+    var target = String(it.target || '').trim();
+    var support = String(it.support || '').trim();
+    var excluded = String(it.excluded || '').trim();
+    var category = String(it.category || '').trim();
+    if (target) rows.push(['지원대상', target]);
+    if (support) rows.push(['지원내용', support]);
+    if (excluded) rows.push(['제외대상', excluded]);
+    if (category) rows.push(['분야', category]);
+    if (!rows.length) rows.push(['분야·대상', '목록 메타만 수집됨 — 공고 원문에서 확인']);
+    return '<dl class="live-brief__list">' + rows.map(function (r) {
+      return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+    }).join('') + '</dl>';
+  }
+
   function liveCardHtml(row) {
     var it = row.item;
     var dl = row.dl;
@@ -430,20 +471,24 @@
     var hintLines = K.liveHint(it, state.profile, state.keywords, state.now);
     var period = (it.starts_on || it.ends_on)
       ? liveDateText(it.starts_on) + ' ~ ' + liveDateText(it.ends_on)
-      : (it.ends_on ? '~ ' + liveDateText(it.ends_on) : '공고문 확인');
+      : '공고문 확인';
+    var deadlineText = dl.kind === 'upcoming'
+      ? dl.label + (it.starts_on ? ' · 시작 ' + liveDateText(it.starts_on) : '')
+      : dl.label + (it.ends_on ? ' · ' + liveDateText(it.ends_on) : '');
     var facts = [
-      { k: '마감', v: dl.label + (it.ends_on ? ' · ' + liveDateText(it.ends_on) : ''), hot: dl.urgent || (dl.kind === 'open' && dl.dday !== null && dl.dday <= 21) },
+      { k: '마감', v: deadlineText, hot: dl.urgent || (dl.kind === 'open' && dl.dday !== null && dl.dday <= 21) },
       { k: '신청기간', v: period, hot: false },
       { k: '기관', v: it.organization || '공고문 확인', hot: false },
       { k: '출처', v: sourceLabel, hot: false }
     ];
     return '<article class="live-card" data-id="' + esc(it.id || '') + '" data-scope="' + esc(scope) +
-      '" data-region="' + esc(region) + '" data-source="' + esc(it.source || '') + '">' +
+      '" data-region="' + esc(region) + '" data-source="' + esc(it.source || '') + '" data-status="' + esc(dl.kind) + '">' +
       '<div class="live-card__head">' +
         '<div class="grant__badges">' +
           '<span class="badge badge--scope badge--scope-' + esc(scope) + '">' + esc(scopeLabel) + '</span>' +
           '<span class="badge badge--soft">' + esc(region) + '</span>' +
           (dl.kind === 'open' ? '<span class="badge badge--seal">' + esc(dl.label) + '</span>' : '') +
+          (dl.kind === 'upcoming' ? '<span class="badge badge--upcoming">접수 예정</span>' : '') +
           (dl.kind === 'unknown' ? '<span class="badge badge--soft">마감일 미정</span>' : '') +
           '<span class="badge badge--soft">' + esc(sourceLabel) + '</span>' +
         '</div>' +
@@ -456,6 +501,7 @@
         '<div class="match-hint"><span class="match-hint__label">내 프로필 핵심 포인트</span><ul>' +
           hintLines.map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('') +
         '</ul></div>' +
+        '<div class="live-brief"><span class="match-hint__label">지원대상/분야 요약</span>' + liveBriefHtml(it) + '</div>' +
         '<dl class="facts">' +
           facts.map(function (f) {
             return '<div class="fact' + (f.hot ? ' fact--hot' : '') + '"><dt>' + esc(f.k) + '</dt><dd>' + esc(f.v) + '</dd></div>';
@@ -492,7 +538,7 @@
     $('#liveCountN').textContent = items.length;
     var statLive = $('#statLive');
     if (statLive) statLive.textContent = items.length;
-    $('#liveUpdatedAt').textContent = (state.live.generated_at || '').slice(0, 10) || '–';
+    $('#liveUpdatedAt').textContent = kstStamp(state.live.generated_at);
     var srcLabels = (state.live.sources || []).map(function (s) { return SOURCE_LABEL[s] || s; });
     $('#liveSourceNote').textContent = srcLabels.length ? '출처: ' + srcLabels.join(' · ') : '';
   }
@@ -622,8 +668,8 @@
   function setLocation(value) {
     state.profile.location = K.REGION_BUCKETS.indexOf(value) !== -1 ? value : 'all';
     if (state.profile.location !== 'all') {
-      /* 시·도 선택 시 기존 수도권/비수도권 구분도 맞춰 준다 */
-      state.profile.region = (value === '서울' || value === '경기' || value === '인천') ? 'capital' : 'noncapital';
+      /* 시·도 선택 시 기존 수도권/비수도권 구분도 맞춰 준다 (서울·경기·인천 = 수도권) */
+      state.profile.region = K.CAPITAL_REGIONS.indexOf(value) !== -1 ? 'capital' : 'noncapital';
     }
     saveProfile();
     refresh(true);
@@ -951,7 +997,7 @@
     bindEvents();
     setupPwa();
 
-    $('#basisDate').textContent = '2026-12-09';
+    $('#basisDate').textContent = '–';
 
     fetch(DATA_URL, { cache: 'no-cache' })
       .then(function (res) {
@@ -962,6 +1008,7 @@
         state.data = data;
         window.__KGR_DATA__ = data;
         state.now = new Date();
+        $('#basisDate').textContent = (data.meta && data.meta.checkedAt) || '–';
 
         var params = new URLSearchParams(location.search);
         var preset = params.get('filter');
