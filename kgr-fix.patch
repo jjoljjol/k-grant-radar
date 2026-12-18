@@ -1,0 +1,366 @@
+diff --git a/README.md b/README.md
+index 6a1c70b..a40169e 100644
+--- a/README.md
++++ b/README.md
+@@ -17,7 +17,7 @@ A static, serverless PWA. No login, no backend, no tracking. Everything you ente
+ | **Bonus-point calculator** | Check the grant's real bonus items (e.g. CES award, climate-tech, special region) and see your expected score, capped at the notice's limit. Items without a published score are shown as `점수 미확인` instead of being guessed. |
+ | **Document checklist with D-Day** | Every grant lists its required documents with the issuing office (홈택스, 정부24, 중소기업현황정보시스템, …) and validity period. Tick them off; progress is saved. |
+ | **Annual pipeline & duplicate warnings** | Shows the 예비 → 초기 → 도약 track, the "one startup-commercialization grant per year" rule, the 3-time cap, and voucher limits. |
+-| **Live announcement radar** | A second tab lists currently open announcements from local governments, techno-parks, regional agencies and the 17+ 창조경제혁신센터, collected daily from key-free public sources (K-Startup open list, bizinfo public list, CCEI JSON). Filter by `전체 / 중앙부처 / 지자체·TP / 창조경제혁신센터 / 대학·민간`, by status (`전체 / 접수중 / 접수 예정`), toggle `내 지역만 보기` against one of the 17 individual 시·도 (+ nationwide), and search. Cards show a `지원대상/분야 요약` plus a collapsible `심층 판독` (eligibility read vs profile, expected document checklist linked to `grants.json` documents, bonus/duplicate-funding cautions). Live readings are reference-only from collected text and category; curated-14 are verified against original notices. |
++| **Live announcement radar** | A second tab lists currently open announcements from local governments, techno-parks, regional agencies and the 17+ 창조경제혁신센터, collected daily from key-free public sources (K-Startup open list, bizinfo public list, CCEI JSON). Filter by `전체 / 중앙부처 / 지자체·TP / 창조경제혁신센터 / 대학·민간`, by status (`전체 / 접수중 / 접수 예정 / 일정 미정`) with a count summary, toggle `내 지역만 보기` against one of the 17 individual 시·도 (+ nationwide), and search. Cards show a `지원대상/분야 요약` plus a collapsible `심층 판독` (eligibility read vs profile, expected document checklist linked to `grants.json` documents, preference/duplicate-funding checks). Live readings are reference-only from collected text and category and do not include bonus scores — check the original notice's bonus table; curated-14 are verified against original notices. |
+ | **Profile match hints** | Every card (the 14 curated grants and each live announcement) shows a 1–2 line `내 프로필 핵심 포인트` — the matching basis and what your profile should emphasize, updated live as you change age, location, certifications or keywords. |
+ | **PWA** | Installable, offline-capable (`sw.js`), light/dark themes, mobile-first. AdSense-enabled. |
+ 
+diff --git a/assets/app.js b/assets/app.js
+index e78f875..0e2b53a 100644
+--- a/assets/app.js
++++ b/assets/app.js
+@@ -498,14 +498,15 @@
+     }).join('');
+     var open = !!state.openLiveDetails[it.id];
+     return '<details class="live-deep"' + (open ? ' open' : '') + '>' +
+-      '<summary>심층 판독 · 자격·가점·구비서류 보기 <span class="hint">' + esc(deep.category.label) +
++      '<summary>심층 판독 · 자격·우대·구비서류 보기 <span class="hint">' + esc(deep.category.label) +
+         ' · 서류 <span class="live-deep__prog mono">' + done + '/' + total + '</span></span></summary>' +
+       '<div class="live-deep__body">' +
+         '<div class="detail-block"><h4>자격 판독 <small>참고</small></h4><ul class="verdict">' + eligHtml + '</ul></div>' +
+         '<div class="detail-block"><h4>예상 구비서류 체크리스트</h4>' +
+           '<div class="docs">' + (docRows || '<p class="subtle">예상 서류를 확인하지 못했습니다 — 공고 원문에서 확인하세요.</p>') + '</div>' +
+           '<p class="subtle" style="margin-top:6px">분야·본문 유형 기반 예상 목록입니다. 체크 상태는 이 브라우저에만 저장되며 실제 제출서류는 공고 원문을 따릅니다.</p></div>' +
+-        '<div class="detail-block"><h4>가점·중복수혜 주의사항</h4><ul class="verdict">' + pointsHtml + '</ul></div>' +
++        '<div class="detail-block"><h4>우대·중복수혜 확인사항</h4><ul class="verdict">' + pointsHtml + '</ul>' +
++          '<p class="subtle" style="margin-top:6px">실시간 공고는 가점 항목·점수 데이터를 제공하지 않습니다 — 가점 항목·점수는 공고 원문 가점표에서 확인하세요.</p></div>' +
+         '<p class="subtle live-deep__note">수집된 본문·유형 기반 참고 판독입니다. 최종 신청 전 공고 원문을 확인하세요.</p>' +
+       '</div></details>';
+   }
+@@ -587,6 +588,15 @@
+     var rows = K.visibleLive(items, state.profile, state.keywords, liveUi, state.now);
+     $('#liveList').innerHTML = rows.map(liveCardHtml).join('');
+     $('#liveResultCount').textContent = rows.length;
++    var baseRows = K.visibleLive(items, state.profile, state.keywords, Object.assign({}, liveUi, { status: 'all' }), state.now);
++    var counts = { open: 0, upcoming: 0, unknown: 0, closed: 0 };
++    baseRows.forEach(function (r) {
++      if (counts[r.dl.kind] !== undefined) counts[r.dl.kind] += 1;
++    });
++    var summaryParts = ['접수중 ' + counts.open, '접수 예정 ' + counts.upcoming, '일정 미정 ' + counts.unknown];
++    if (counts.closed) summaryParts.push('마감 ' + counts.closed);
++    var summaryEl = $('#liveStatusSummary');
++    if (summaryEl) summaryEl.textContent = summaryParts.join(' · ');
+     $('#liveEmptyState').hidden = rows.length > 0;
+     $('#liveCountN').textContent = items.length;
+     var statLive = $('#statLive');
+diff --git a/assets/core.js b/assets/core.js
+index b6edfdd..01a2d75 100644
+--- a/assets/core.js
++++ b/assets/core.js
+@@ -414,7 +414,7 @@
+ 
+   /**
+    * 실시간 공고 목록 필터·정렬.
+-   * ui: { agency: 'all'|'central'|'local'|'ccei'|'private', status: 'all'|'open'|'upcoming',
++   * ui: { agency: 'all'|'central'|'local'|'ccei'|'private', status: 'all'|'open'|'upcoming'|'unknown',
+    *       onlyMyRegion: bool, q: string }
+    * 정렬: 접수중 → 접수 예정 → 마감일 미정 → 마감
+    */
+@@ -432,6 +432,7 @@
+       if (agency !== 'all' && it.scope !== agency) return false;
+       if (status === 'open' && row.dl.kind !== 'open') return false;
+       if (status === 'upcoming' && row.dl.kind !== 'upcoming') return false;
++      if (status === 'unknown' && row.dl.kind !== 'unknown') return false;
+       if (onlyMyRegion && loc) {
+         if (it.region !== loc && it.region !== '전국') return false;
+       }
+@@ -637,7 +638,8 @@
+   /**
+    * 실시간 공고 심층 판독(참고용).
+    * target·excluded·region과 내 프로필을 대조한 자격 판독, 분야별 예상 구비서류,
+-   * 가점·중복수혜 주의사항을 반환한다. 최종 판단은 공고 원문 기준이다.
++   * 우대·중복수혜 확인사항을 반환한다. 실시간 공고는 가점 항목·점수 데이터를 제공하지
++   * 않으므로 가점은 공고 원문 가점표에서 확인해야 한다.
+    */
+   function liveDeepRead(item, profile, data, now) {
+     var it = item || {};
+@@ -709,7 +711,7 @@
+     /* 예상 구비서류 */
+     var documents = liveDeepDocuments(cat.key, data);
+ 
+-    /* 가점·중복수혜 주의사항 */
++    /* 우대·중복수혜 확인사항 (가점 항목·점수는 수집하지 않는다) */
+     var points = [];
+     var certs = Array.isArray(p.certs) ? p.certs : [];
+     certs.forEach(function (c) {
+@@ -740,7 +742,7 @@
+       points.push({ type: 'cond', text: '지자체·TP·창경 사업은 타 지역·타 기관 유사 사업과 중복 지원 제한이 있을 수 있습니다 — 원문 확인.' });
+     }
+     if (!points.length) {
+-      points.push({ type: 'cond', text: '가점·우대 항목과 중복수혜 제한은 수집된 본문에서 확인되지 않았습니다 — 공고문 가점표를 확인하세요.' });
++      points.push({ type: 'cond', text: '실시간 공고는 가점 항목·점수를 제공하지 않습니다 — 우대·중복수혜 제한은 공고 원문 가점표를 확인하세요.' });
+     }
+ 
+     return {
+diff --git a/index.html b/index.html
+index 08b2246..eeb150b 100644
+--- a/index.html
++++ b/index.html
+@@ -326,6 +326,7 @@
+             <button type="button" class="chip" data-status="all" aria-pressed="true">전체</button>
+             <button type="button" class="chip" data-status="open" aria-pressed="false">접수중</button>
+             <button type="button" class="chip" data-status="upcoming" aria-pressed="false">접수 예정</button>
++            <button type="button" class="chip" data-status="unknown" aria-pressed="false">일정 미정</button>
+           </div>
+           <label class="toggle live-region-toggle"><input type="checkbox" id="myRegionToggle"> 내 지역만 보기 <small id="myRegionEcho">소재지: 전국/미정</small></label>
+         </div>
+@@ -343,7 +344,7 @@
+           <input id="liveSearchInput" type="search" placeholder="실시간 공고 검색 (지역·기관·키워드)" aria-label="실시간 공고 검색" autocomplete="off">
+         </div>
+         <div class="result-line">
+-          <span><b id="liveResultCount">0</b>건 · 실시간 공고 수집 기준일 <span class="mono" id="liveUpdatedAt">–</span></span>
++          <span><b id="liveResultCount">0</b>건 · 실시간 공고 수집 기준일 <span class="mono" id="liveUpdatedAt">–</span> · <span id="liveStatusSummary"></span></span>
+           <span class="subtle" id="liveSourceNote"></span>
+         </div>
+         <div class="grants live-list" id="liveList"></div>
+@@ -354,8 +355,9 @@
+         <p class="subtle" style="margin:14px 0 0;font-size:.76rem">
+           K-Startup 모집중 공고 · 기업마당 공개 지원사업 공고 · 창조경제혁신센터 사업공고에서 수집한 목록 메타데이터와
+           주요 지방·창경 공고 상세 첫 화면의 <strong>지원대상·지원내용 요약</strong>입니다.
+-          각 카드의 <strong>심층 판독</strong>에서 프로필 대비 자격·예상 구비서류·가점을 참고 판독할 수 있으며, 최종 자격·제출서류·가점은 각 카드의 <strong>공고 원문</strong>에서 확인하세요.
+-          <strong>핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·가점 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다.</strong>
++          각 카드의 <strong>심층 판독</strong>에서 프로필 대비 자격·예상 구비서류·우대/중복수혜 확인사항을 참고 판독할 수 있으며, 최종 자격·제출서류·가점은 각 카드의 <strong>공고 원문</strong>에서 확인하세요.
++          <strong>실시간 공고는 가점 항목·점수 데이터를 제공하지 않습니다. 가점 항목·점수는 공고 원문 가점표에서 확인하세요.</strong>
++          <strong>핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·우대 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다.</strong>
+         </p>
+       </div>
+ 
+diff --git a/scripts/fetch_grants.py b/scripts/fetch_grants.py
+index c0fe25a..68ed424 100644
+--- a/scripts/fetch_grants.py
++++ b/scripts/fetch_grants.py
+@@ -849,6 +849,8 @@ def parse_ccei_json(payload: Any) -> list[dict[str, Any]]:
+         if not title or not seq:
+             continue
+         center = str(row.get("CD_NM2") or "").strip()
++        # R_SDATE/R_EDATE가 접수기간, C_SDATE/C_EDATE는 프로그램(사업) 기간이다.
++        # 접수기간이 비어 있으면 프로그램 기간으로 대체하지 않고 일정 미정으로 둔다.
+         out.append({
+             "source": "ccei",
+             "id": seq,
+@@ -856,8 +858,8 @@ def parse_ccei_json(payload: Any) -> list[dict[str, Any]]:
+             "organization": f"{center}창조경제혁신센터" if center else "창조경제혁신센터",
+             "agency_type": "창조경제혁신센터",
+             "category": str(row.get("SUPPORT_NM") or "").strip(),
+-            "starts_on": to_iso(row.get("C_SDATE")),
+-            "ends_on": to_iso(row.get("C_EDATE")),
++            "starts_on": to_iso(row.get("R_SDATE")),
++            "ends_on": to_iso(row.get("R_EDATE")),
+             "registered_on": to_iso(row.get("REG_DATE") or row.get("MOD_DATE")),
+             "target": _ccei_eligibility(row.get("ELIGIBILITY")),
+             "excluded": "",
+@@ -909,7 +911,8 @@ def fetch_ccei(pages: int = 3, per_page: int = 20) -> list[dict[str, Any]]:
+ # ---------------------------------------------------------------------------
+ # 상세 첫 화면 1차 파싱 (지원대상 · 제외대상 · 지원내용 요약)
+ # ---------------------------------------------------------------------------
+-DETAIL_TEXT_LIMIT = 280
++DETAIL_TEXT_LIMIT = 300
++DETAIL_TRUNCATION_SUFFIX = " … (요약 일부 생략 · 원문에서 확인)"
+ _DETAIL_SECTION_RE = re.compile(
+     r"(?:▶|►|◆|■|□)\s*(지원대상|신청대상|지원자격|신청자격|지원내용|지원사항|지원규모|제외대상|지원제외|신청제외)"
+ )
+@@ -929,7 +932,20 @@ def _clip_detail(text: str, limit: int = DETAIL_TEXT_LIMIT) -> str:
+     text = re.sub(r"^[:\-–]\s*", "", text)
+     if len(text) <= limit:
+         return text
+-    return text[: limit - 1].rstrip() + "…"
++    budget = max(20, limit - len(DETAIL_TRUNCATION_SUFFIX))
++    head = text[:budget]
++    # 문장 경계(마침표·물음표·느낌표 뒤 공백)가 앞쪽에 있으면 그 지점에서 자른다.
++    cut = None
++    for m in re.finditer(r"(?<!\d)[.!?。](?:\s|$)", head):
++        cut = m.end()
++    if cut is not None and cut >= budget // 2:
++        head = head[:cut]
++    else:
++        space = head.rfind(" ")
++        if space >= budget // 2:
++            head = head[:space]
++    head = head.rstrip(" ,;·-–…")
++    return head + DETAIL_TRUNCATION_SUFFIX
+ 
+ 
+ def _first_label(fields: dict[str, str], labels: tuple[str, ...]) -> str:
+diff --git a/sw.js b/sw.js
+index 1f090db..6c22c4e 100644
+--- a/sw.js
++++ b/sw.js
+@@ -3,7 +3,7 @@
+  * 정적 셸과 데이터를 캐시해 오프라인에서도 열린다.
+  * 캐시 버전을 올리면 새 배포가 반영된다.
+  */
+-const VERSION = 'kgr-v1.3.0';
++const VERSION = 'kgr-v1.4.0';
+ const SHELL = [
+   './',
+   './index.html',
+diff --git a/tests/test_unit.py b/tests/test_unit.py
+index 505dbeb..b3f323e 100644
+--- a/tests/test_unit.py
++++ b/tests/test_unit.py
+@@ -205,6 +205,35 @@ class DataTests(unittest.TestCase):
+         for scope, n in LIVE.get("scope_counts", {}).items():
+             self.assertEqual(n, sum(1 for it in items if it["scope"] == scope))
+ 
++    def test_live_ccei_reception_dates_are_not_program_periods(self):
++        """회귀: 창경 공고는 R_*(접수기간)만 쓰고 C_*(프로그램 기간)를 접수기간으로 쓰지 않는다."""
++        items = LIVE["items"]
++        by_id = {it.get("id"): it for it in items if it.get("source") == "ccei"}
++        # CES 2027 대전통합관(10487): 접수 2026.06.18~2026.07.01(마감) — 프로그램 기간 2027.01.06~01.09로 잡히면 안 된다
++        self.assertNotIn("10487", by_id)
++        # 접수기간이 지난 다른 창경 공고도 남아 있지 않다
++        for expired_id in ("10226", "10423", "10649", "10664"):
++            self.assertNotIn(expired_id, by_id)
++        # 모든 실시간 공고는 수집 기준일 이후 마감이거나 일정 미정(양 끝 없음)이다
++        today = GRANTS["meta"]["checkedAt"]
++        for it in items:
++            ends = it.get("ends_on")
++            if ends:
++                self.assertGreaterEqual(ends, today, f"{it.get('title')} ({ends})")
++
++    def test_live_detail_summaries_signal_truncation(self):
++        """요약이 잘린 카드는 말줄임표만 남기지 않고 원문 확인 안내를 붙인다."""
++        for it in LIVE["items"]:
++            for key in ("target", "excluded", "support"):
++                val = it.get(key) or ""
++                self.assertFalse(val.endswith("…"), f"{it['title']} {key}가 말줄임표로 끝남")
++                if "요약 일부 생략" in val:
++                    self.assertIn("원문에서 확인", val)
++        truncated = [it for it in LIVE["items"] if "요약 일부 생략" in (it.get("support") or "")]
++        self.assertGreater(len(truncated), 0)
++        for it in truncated:
++            self.assertIn("원문에서 확인", it["support"])
++
+ 
+ # --------------------------------------------------------------------------
+ # 1-b. 수집 파이프라인 분류 함수 (scope / region)
+@@ -445,22 +474,53 @@ class PipelineTests(unittest.TestCase):
+         self.assertNotEqual(fetch_grants.normalize_title("2026년 스타트업 지원"), fetch_grants.normalize_title("2027년 스타트업 지원"))
+ 
+     def test_parse_ccei_json_turns_rows_into_ccei_items(self):
+-        payload = {"result": {"size": 1, "list": [
++        payload = {"result": {"size": 2, "list": [
+             {"SEQ": "12345", "PROGRAM_TITLE": "창업 프로그램 모집", "CD_NM2": "부산",
+-             "C_SDATE": "2026.12.01", "C_EDATE": "2027.01.15", "SUPPORT_NM": "자금지원",
++             "R_SDATE": "2026.12.01", "R_EDATE": "2027.01.15",
++             "C_SDATE": "2027.02.01", "C_EDATE": "2027.03.31", "SUPPORT_NM": "자금지원",
++             "ELIGIBILITY": "all", "MOD_DATE": "2026.12.01"},
++            {"SEQ": "12346", "PROGRAM_TITLE": "프로그램 기간만 있는 공고", "CD_NM2": "대전",
++             "R_SDATE": "", "R_EDATE": "",
++             "C_SDATE": "2026.12.01", "C_EDATE": "2027.01.15", "SUPPORT_NM": "복합지원",
+              "ELIGIBILITY": "all", "MOD_DATE": "2026.12.01"},
+         ]}}
+         rows = fetch_grants.parse_ccei_json(payload)
+-        self.assertEqual(len(rows), 1)
++        self.assertEqual(len(rows), 2)
+         row = rows[0]
+         self.assertEqual(row["source"], "ccei")
+         self.assertEqual(row["starts_on"], "2026-12-01")
+         self.assertEqual(row["ends_on"], "2027-01-15")
++        # 접수기간(R_*)이 없으면 프로그램 기간(C_*)을 접수기간으로 쓰지 않는다
++        self.assertIsNone(rows[1]["starts_on"])
++        self.assertIsNone(rows[1]["ends_on"])
+         self.assertTrue(row["url"].endswith("seq=12345"))
+         tagged = fetch_grants.tag_item(row)
+         self.assertEqual(tagged["scope"], "ccei")
+         self.assertEqual(tagged["region"], "부산")
+ 
++    def test_parse_ccei_uses_reception_dates_not_program_dates(self):
++        """회귀: CES 2027 대전통합관은 접수 2026.06.18~07.01, 프로그램 기간 2027.01.06~01.09."""
++        payload = {"result": {"list": [
++            {"SEQ": "10487", "PROGRAM_TITLE": "「CES 2027 대전통합관」 전시 참가기업 모집 연장 공고(~7/1)",
++             "CD_NM2": "대전", "R_SDATE": "2026.06.18", "R_EDATE": "2026.07.01",
++             "C_SDATE": "2027.01.06", "C_EDATE": "2027.01.09"},
++        ]}}
++        row = fetch_grants.parse_ccei_json(payload)[0]
++        self.assertEqual((row["starts_on"], row["ends_on"]), ("2026-06-18", "2026-07-01"))
++        # 수집 기준일 기준 이미 지난 접수기간은 normalize에서 제외된다
++        self.assertEqual(fetch_grants.normalize([row], today="2026-12-18"), [])
++
++    def test_clip_detail_marks_truncation_with_original_notice_hint(self):
++        long = "첫 번째 문장은 조금 길게 작성합니다. " + "가" * 400 + "."
++        out = fetch_grants._clip_detail(long, limit=60)
++        self.assertLessEqual(len(out), 60)
++        self.assertIn("요약 일부 생략", out)
++        self.assertIn("원문에서 확인", out)
++        # 가능하면 문장 경계에서 자른다
++        self.assertEqual(out, "첫 번째 문장은 조금 길게 작성합니다. … (요약 일부 생략 · 원문에서 확인)")
++        short = "짧은 요약입니다."
++        self.assertEqual(fetch_grants._clip_detail(short), short)
++
+     def test_detail_parsers_extract_summary_fields(self):
+         k_html = (
+             '<p class="tit">신청기간</p><p class="txt">2026.12.01~12.31</p></li>'
+@@ -1226,16 +1286,23 @@ class LiveRadarTests(unittest.TestCase):
+         self.open_live_view()
+         labels = self.page.eval_on_selector_all(
+             "#statusChips .chip", "els => els.map(e => e.textContent.trim())")
+-        self.assertEqual(labels, ["전체", "접수중", "접수 예정"])
++        self.assertEqual(labels, ["전체", "접수중", "접수 예정", "일정 미정"])
+         expected = self.page.evaluate(
+             """() => {
+                 const now = new Date('2026-12-18T10:00:00+09:00');
+                 const items = window.__KGR_LIVE__.items;
+                 const count = status => window.KGR.visibleLive(items, {location:'all'}, [], {status}, now).length;
+-                return {open: count('open'), upcoming: count('upcoming'), all: items.length};
++                return {open: count('open'), upcoming: count('upcoming'), unknown: count('unknown'), all: items.length};
+             }"""
+         )
+         self.assertGreater(expected["upcoming"], 0)
++        self.assertGreater(expected["unknown"], 0)
++        # 요약 수치에 접수중·접수 예정·일정 미정이 모두 보이고 합이 전체와 맞는다
++        self.assertEqual(expected["open"] + expected["upcoming"] + expected["unknown"], expected["all"])
++        summary = self.page.inner_text("#liveStatusSummary")
++        self.assertIn("접수중 " + str(expected["open"]), summary)
++        self.assertIn("접수 예정 " + str(expected["upcoming"]), summary)
++        self.assertIn("일정 미정 " + str(expected["unknown"]), summary)
+         # 접수 예정
+         self.page.click('#statusChips [data-status="upcoming"]')
+         self.page.wait_for_timeout(80)
+@@ -1254,6 +1321,13 @@ class LiveRadarTests(unittest.TestCase):
+         statuses = self.page.eval_on_selector_all(
+             "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.status)))")
+         self.assertEqual(statuses, ["open"])
++        # 일정 미정
++        self.page.click('#statusChips [data-status="unknown"]')
++        self.page.wait_for_timeout(80)
++        self.assertEqual(self.page.locator("#liveList .live-card").count(), expected["unknown"])
++        statuses = self.page.eval_on_selector_all(
++            "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.status)))")
++        self.assertEqual(statuses, ["unknown"])
+         # 전체 복귀
+         self.page.click('#statusChips [data-status="all"]')
+         self.page.wait_for_timeout(80)
+@@ -1268,8 +1342,11 @@ class LiveRadarTests(unittest.TestCase):
+         first.locator("details.live-deep > summary").click()
+         self.page.wait_for_timeout(80)
+         deep_text = first.locator(".live-deep").inner_text()
+-        for token in ("자격 판독", "소재지", "제외요건", "업력 확인", "예상 구비서류 체크리스트", "가점·중복수혜 주의사항"):
++        for token in ("자격 판독", "소재지", "제외요건", "업력 확인", "예상 구비서류 체크리스트", "우대·중복수혜 확인사항", "가점 항목·점수는 공고 원문 가점표에서 확인"):
+             self.assertIn(token, deep_text)
++        # 실시간 카드가 실제 가점이 있는 것처럼 읽히지 않는다
++        self.assertIn("심층 판독 · 자격·우대·구비서류 보기", deep_text)
++        self.assertNotIn("가점·중복수혜 주의사항", deep_text)
+         self.assertGreater(first.locator("[data-live-doc]").count(), 0)
+         # 구비서류 체크가 localStorage에 저장된다
+         cb = first.locator("[data-live-doc]").first
+@@ -1282,9 +1359,12 @@ class LiveRadarTests(unittest.TestCase):
+         self.assertTrue(saved.get(doc_id))
+         live_text = self.page.inner_text("#liveView")
+         self.assertIn(
+-            "핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·가점 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다",
++            "핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·우대 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다",
+             live_text,
+         )
++        self.assertIn("실시간 공고는 가점 항목·점수 데이터를 제공하지 않습니다", live_text)
++        self.assertNotIn("가점 참고 판독", live_text)
++        self.assertNotIn("심층 판독에서 프로필 대비 자격·예상 구비서류·가점", live_text)
+ 
+     def test_live_deep_read_logic(self):
+         """심층 판독 순수 로직: 소재지·제외요건·업력 판독, 서류 연동, 가점·중복 경고."""
