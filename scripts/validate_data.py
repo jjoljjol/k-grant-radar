@@ -27,6 +27,12 @@ STATUSES = {"open", "closed", "expected", "rolling"}
 CATEGORIES = {"창업사업화", "R&D", "투자연계 R&D", "수출", "바우처", "융자", "제조혁신", "성장지원"}
 AGES = {"pre", "lt3", "lt7", "gte7"}
 COMPANY_TYPES = {"pre", "sole", "corp"}
+LIVE_SCOPES = {"central", "local", "ccei"}
+LIVE_REGIONS = {
+    "전국", "서울", "경기", "인천", "강원", "대전·세종·충청",
+    "부산·울산·경남", "대구·경북", "광주·전라", "제주",
+}
+DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?)?$")
 
 errors: list[str] = []
@@ -279,12 +285,86 @@ def validate(path: Path) -> None:
         print("  접수중: " + ", ".join(open_now))
 
 
+def validate_live(path: Path) -> None:
+    """실시간 공고 데이터(data/live_announcements.json) 검증."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        err(f"live: 파일을 읽지 못했습니다: {exc}")
+        return
+    if not isinstance(data, dict):
+        err("live: 최상위는 객체여야 합니다")
+        return
+    for key in ("generated_at", "sources", "note", "count", "items"):
+        if key not in data:
+            err(f"live: '{key}' 누락")
+    sources = data.get("sources")
+    if not isinstance(sources, list) or not sources:
+        err("live.sources 누락")
+    items = data.get("items")
+    if not isinstance(items, list):
+        err("live.items 누락")
+        return
+    if data.get("count") != len(items):
+        err(f"live.count({data.get('count')})가 items 수({len(items)})와 다름")
+    seen_ids: set[str] = set()
+    scope_counts: dict[str, int] = {}
+    for i, item in enumerate(items):
+        where = f"live.items[{i}]"
+        if not isinstance(item, dict):
+            err(f"{where}: 객체가 아님")
+            continue
+        for key in ("source", "title", "organization", "url", "scope", "region", "content_hash"):
+            if key not in item or not isinstance(item.get(key), str) or not item.get(key).strip():
+                err(f"{where}: '{key}' 누락 또는 빈 값")
+        title = item.get("title") or ""
+        if len(title) < 4:
+            err(f"{where}: title이 너무 짧음")
+        if item.get("scope") not in LIVE_SCOPES:
+            err(f"{where}: scope 값 오류 '{item.get('scope')}'")
+        else:
+            scope_counts[item["scope"]] = scope_counts.get(item["scope"], 0) + 1
+        if item.get("region") not in LIVE_REGIONS:
+            err(f"{where}: region 값 오류 '{item.get('region')}'")
+        url = item.get("url") or ""
+        if not url.startswith("https://"):
+            err(f"{where}: url은 https여야 함 ({url})")
+        for dk in ("starts_on", "ends_on"):
+            val = item.get(dk)
+            if val is not None and (not isinstance(val, str) or not DATE_ONLY_RE.match(val)):
+                err(f"{where}.{dk} 날짜 형식 오류: {val}")
+        s, e = item.get("starts_on"), item.get("ends_on")
+        if isinstance(s, str) and isinstance(e, str) and DATE_ONLY_RE.match(s) and DATE_ONLY_RE.match(e) and s > e:
+            err(f"{where}: starts_on({s})이 ends_on({e})보다 늦음")
+        dedupe = f"{item.get('source')}|{item.get('id') or title}"
+        if dedupe in seen_ids:
+            err(f"{where}: 중복 항목 {dedupe}")
+        seen_ids.add(dedupe)
+    print(f"검사한 실시간 공고: {len(items)}건 · " + ", ".join(f"{k}={v}" for k, v in sorted(scope_counts.items())))
+
+
 def main(argv: list[str]) -> int:
-    path = Path(argv[1]) if len(argv) > 1 else Path(__file__).resolve().parent.parent / "data" / "grants.json"
-    if not path.exists():
-        print(f"파일이 없습니다: {path}")
-        return 2
-    validate(path)
+    if len(argv) > 1:
+        path = Path(argv[1])
+        if not path.exists():
+            print(f"파일이 없습니다: {path}")
+            return 2
+        try:
+            head = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            head = {}
+        if isinstance(head, dict) and "items" in head and "grants" not in head:
+            validate_live(path)
+        else:
+            validate(path)
+    else:
+        base = Path(__file__).resolve().parent.parent / "data"
+        validate(base / "grants.json")
+        live = base / "live_announcements.json"
+        if live.exists():
+            validate_live(live)
+        else:
+            warn("data/live_announcements.json 이 없습니다 (수집기를 실행해 생성하세요)")
     for w in warnings:
         print(f"[warn] {w}")
     for e in errors:

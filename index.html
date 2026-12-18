@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K-Grant Radar — 정부지원사업 자격·가점·구비서류 체크</title>
-<meta name="description" content="내 업력·지역·매출·인증을 넣으면 예비창업패키지, 초기창업패키지, 창업도약패키지, TIPS, 수출바우처, 데이터바우처, 혁신바우처 등 정부지원사업의 자격·중복 제한·가점·구비서류를 한 화면에서 판독합니다. 무료, 로그인 없음.">
+<title>K-Grant Radar — 정부지원사업 자격·가점·구비서류 체크 + 지자체·창경 실시간 공고 레이더</title>
+<meta name="description" content="내 업력·지역·매출·인증을 넣으면 예비창업패키지, 초기창업패키지, 창업도약패키지, TIPS, 수출바우처, 데이터바우처, 혁신바우처 등 정부지원사업의 자격·중복 제한·가점·구비서류를 한 화면에서 판독합니다. 지자체·테크노파크·창조경제혁신센터 실시간 공고 레이더와 프로필별 매칭 포인트까지. 무료, 로그인 없음.">
 <meta name="author" content="jjoljjol <jjoljjol@users.noreply.github.com>">
 <meta name="theme-color" content="#060c13" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
 <link rel="canonical" href="https://jjoljjol.github.io/k-grant-radar/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="K-Grant Radar — 정부지원사업 자격·가점·구비서류 체크">
-<meta property="og:description" content="내 조건으로 스캔하는 정부지원 레이더. 14개 사업의 자격·중복 제한·가점·서류를 1분 안에.">
+<meta property="og:description" content="내 조건으로 스캔하는 정부지원 레이더. 핵심 14개 사업 + 지자체·창경 실시간 공고, 자격·중복 제한·가점·서류를 1분 안에.">
 <meta property="og:url" content="https://jjoljjol.github.io/k-grant-radar/">
 <meta property="og:image" content="https://jjoljjol.github.io/k-grant-radar/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
@@ -84,6 +84,7 @@
         <div class="hero__stats" aria-live="polite">
           <span class="stat">수록 사업 <b id="statTotal">–</b></span>
           <span class="stat stat--hot">접수중 <b id="statOpen">–</b></span>
+          <span class="stat">실시간 공고 <b id="statLive">–</b></span>
           <span class="stat">내게 맞음 <b id="statFit">–</b></span>
           <span class="stat">관심 <b id="statSaved">–</b></span>
         </div>
@@ -182,6 +183,22 @@
           </div>
 
           <div class="field">
+            <div class="field__label"><span>사업자 소재지(시·도)</span><span class="subtle" style="font-size:.68rem">지역 공고 매칭</span></div>
+            <select class="select" id="locationSelect" data-field="location" aria-label="사업자 소재지 시·도">
+              <option value="all">전국/미정</option>
+              <option value="서울">서울</option>
+              <option value="경기">경기</option>
+              <option value="인천">인천</option>
+              <option value="강원">강원</option>
+              <option value="대전·세종·충청">대전·세종·충청</option>
+              <option value="부산·울산·경남">부산·울산·경남</option>
+              <option value="대구·경북">대구·경북</option>
+              <option value="광주·전라">광주·전라</option>
+              <option value="제주">제주</option>
+            </select>
+          </div>
+
+          <div class="field">
             <div class="field__label"><span>기업 형태</span></div>
             <div class="seg" role="group" aria-label="기업 형태" data-field="companyType">
               <button type="button" data-value="pre">예비</button>
@@ -254,6 +271,12 @@
     </aside>
 
     <section aria-labelledby="listTitle">
+      <div class="view-tabs" id="viewTabs" role="tablist" aria-label="레이더 보기">
+        <button class="view-tab" role="tab" aria-selected="true" data-view="core" id="viewTabCore">핵심 공고 레이더 <span class="n">14</span></button>
+        <button class="view-tab" role="tab" aria-selected="false" data-view="live" id="viewTabLive">실시간 공고 레이더 <span class="n" id="liveCountN">0</span></button>
+      </div>
+
+      <div id="coreView">
       <div class="toolbar">
         <div class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
@@ -286,6 +309,36 @@
         <b>조건에 맞는 사업이 없습니다</b>
         필터를 `전체`로 바꾸거나 키워드를 지워 보세요.
       </div>
+      </div>
+
+      <div id="liveView" hidden>
+        <div class="live-toolbar">
+          <div class="chips live-chips" id="agencyChips" role="group" aria-label="기관 분류 필터">
+            <button type="button" class="chip" data-agency="all" aria-pressed="true">전체</button>
+            <button type="button" class="chip" data-agency="central" aria-pressed="false">중앙부처</button>
+            <button type="button" class="chip" data-agency="local" aria-pressed="false">지자체·TP</button>
+            <button type="button" class="chip" data-agency="ccei" aria-pressed="false">창조경제혁신센터</button>
+          </div>
+          <label class="toggle live-region-toggle"><input type="checkbox" id="myRegionToggle"> 내 지역만 보기 <small id="myRegionEcho">소재지: 전국/미정</small></label>
+        </div>
+        <div class="search live-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          <input id="liveSearchInput" type="search" placeholder="실시간 공고 검색 (지역·기관·키워드)" aria-label="실시간 공고 검색" autocomplete="off">
+        </div>
+        <div class="result-line">
+          <span><b id="liveResultCount">0</b>건 · 실시간 공고 기준 <span class="mono" id="liveUpdatedAt">–</span></span>
+          <span class="subtle" id="liveSourceNote"></span>
+        </div>
+        <div class="grants live-list" id="liveList"></div>
+        <div class="empty" id="liveEmptyState" hidden>
+          <b>조건에 맞는 실시간 공고가 없습니다</b>
+          기관 필터를 `전체`로 바꾸거나 `내 지역만 보기`를 꺼 보세요.
+        </div>
+        <p class="subtle" style="margin:14px 0 0;font-size:.76rem">
+          K-Startup 모집중 공고 · 기업마당 공개 지원사업 공고 · 창조경제혁신센터 사업공고에서 수집한 목록 메타데이터입니다.
+          자격·제출서류는 각 카드의 <strong>공고 원문</strong>에서 확인하세요.
+        </p>
+      </div>
 
       <div class="ad-slot">
         <div class="ad-slot__label">ADVERTISEMENT</div>
@@ -297,8 +350,8 @@
       </div>
 
       <p class="subtle" style="margin:16px 0 0;font-size:.76rem">
-        수록 데이터는 2026-12-09에 공고문·기관 안내를 확인해 정리했습니다. 금액·일정·자격은 매년 바뀌므로
-        신청 전 <strong>공고문 원문</strong>을 확인하세요. 각 카드의 `출처`에 원문 링크가 있습니다.
+        수록 데이터는 2026-12-09에 공고문·기관 안내를 확인해 정리했고, 실시간 공고는 매일 공개 목록에서 수집합니다.
+        금액·일정·자격은 매년 바뀌므로 신청 전 <strong>공고문 원문</strong>을 확인하세요. 각 카드의 `출처`에 원문 링크가 있습니다.
       </p>
     </section>
   </div>

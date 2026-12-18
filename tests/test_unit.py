@@ -36,6 +36,10 @@ assert spec and spec.loader
 spec.loader.exec_module(validate_data)
 
 GRANTS = json.loads((ROOT / "data" / "grants.json").read_text(encoding="utf-8"))
+LIVE_PATH = ROOT / "data" / "live_announcements.json"
+LIVE = json.loads(LIVE_PATH.read_text(encoding="utf-8"))
+
+import fetch_grants  # noqa: E402  (scripts/ 가 sys.path에 추가되어 있음)
 
 
 # --------------------------------------------------------------------------
@@ -117,6 +121,120 @@ class DataTests(unittest.TestCase):
         self.assertIn(("icons/icon-192.png", "any"), sizes)
         self.assertIn(("icons/icon-512.png", "any"), sizes)
         self.assertIn(("icons/icon-maskable-512.png", "maskable"), sizes)
+
+    # --- 실시간 공고 데이터 -------------------------------------------------
+    def test_live_data_validates(self):
+        validate_data.errors.clear()
+        validate_data.warnings.clear()
+        validate_data.validate_live(LIVE_PATH)
+        self.assertEqual(validate_data.errors, [], msg="\n".join(validate_data.errors))
+
+    def test_live_data_has_scope_and_region_coverage(self):
+        items = LIVE["items"]
+        self.assertGreater(len(items), 20)
+        scopes = {it["scope"] for it in items}
+        self.assertEqual(scopes, {"central", "local", "ccei"})
+        for it in items:
+            self.assertIn(it["region"], fetch_grants.REGION_BUCKETS, it["title"])
+            self.assertTrue(it["url"].startswith("https://"), it["title"])
+            self.assertTrue(it["title"].strip())
+        # 각 분류가 실제로 채워져 있는지 (가짜가 아닌 공개 소스 수집 결과)
+        for scope in ("central", "local", "ccei"):
+            self.assertGreater(sum(1 for it in items if it["scope"] == scope), 0, scope)
+
+    def test_live_data_matches_declared_counts(self):
+        items = LIVE["items"]
+        self.assertEqual(LIVE["count"], len(items))
+        for scope, n in LIVE.get("scope_counts", {}).items():
+            self.assertEqual(n, sum(1 for it in items if it["scope"] == scope))
+
+
+# --------------------------------------------------------------------------
+# 1-b. 수집 파이프라인 분류 함수 (scope / region)
+# --------------------------------------------------------------------------
+class PipelineTests(unittest.TestCase):
+    def test_region_buckets_are_standardized(self):
+        cases = [
+            ("[경기] 남양주시 2027년 서울국제식품산업대전 참가 업체 모집", "경기도", "경기도", "경기"),
+            ("[경남] 거제시 2027년 해양수산사업 공고", "경상남도", "", "부산·울산·경남"),
+            ("[충남] 금산군 2026년 소상공인 노후시설 개선 사업", "충청남도", "", "대전·세종·충청"),
+            ("동작구 청석창업지원센터 공유오피스 입주기업 모집", "동작구청", "", "서울"),
+            ("2027 상반기 중랑창업지원센터 신규 입주기업 모집", "중랑창업지원센터", "", "서울"),
+            ("2027년 상반기 KDB NextONE 전북 1기 스타트업 모집", "씨엔티테크(주)", "", "광주·전라"),
+            ("제4차 대덕특구 기업 애로해결 바우처 지원사업", "대전창조경제혁신센터", "대전", "대전·세종·충청"),
+            ("2027년 AI데이터센터 서비스 이용자 정기모집", "부산경제진흥원", "", "부산·울산·경남"),
+            ("제주 로컬 창업 지원", "제주창조경제혁신센터", "제주", "제주"),
+            ("강원 로컬벤처기업 육성사업", "강원창조경제혁신센터", "강원", "강원"),
+            ("인천 스타트업 프로그램", "인천테크노파크", "", "인천"),
+            ("전국 대학생 창업경진대회", "한국창업보육협회", "", "전국"),
+        ]
+        for title, org, hint, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(fetch_grants.extract_region(title, org, hint), expected)
+
+    def test_scope_classification(self):
+        cases = [
+            ("예비창업패키지 모집", "창업진흥원", dict(), "central"),
+            ("데이터바우처 수요기업 모집", "한국데이터산업진흥원", dict(), "central"),
+            ("스마트공장 지원", "중소기업기술정보진흥원", dict(agency_type=""), "central"),
+            ("청년 창업 프로그램", "부산창조경제혁신센터", dict(), "ccei"),
+            ("AI데이터센터 이용자 모집", "대전창조경제혁신센터", dict(source="ccei"), "ccei"),
+            ("제조혁신 지원사업", "경기대진테크노파크", dict(), "local"),
+            ("입주기업 모집", "동작구청", dict(agency_type="지자체"), "local"),
+            ("2027년 스타트업 육성", "경기도", dict(agency_type="기초자치단체", ministry="경기도"), "local"),
+            ("대학생 창업캠프", "한국항공대학교 산학협력단", dict(agency_type="교육"), "local"),
+        ]
+        for title, org, kwargs, expected in cases:
+            with self.subTest(org=org):
+                self.assertEqual(fetch_grants.classify_scope(title, org, **kwargs), expected)
+
+    def test_tag_item_adds_scope_and_region(self):
+        item = {"source": "k-startup", "title": "[경기] 판교 스타트업 입주기업 모집",
+                "organization": "경기도", "agency_type": "지자체"}
+        tagged = fetch_grants.tag_item(item)
+        self.assertEqual(tagged["scope"], "local")
+        self.assertEqual(tagged["region"], "경기")
+        self.assertEqual(tagged["scope_label"], "지자체·TP")
+        # 원본은 건드리지 않는다
+        self.assertNotIn("scope", item)
+
+        ccei_item = {"source": "ccei", "title": "창업 프로그램 참가자 모집",
+                     "organization": "대구창조경제혁신센터", "region_hint": "대구"}
+        tagged_ccei = fetch_grants.tag_item(ccei_item)
+        self.assertEqual(tagged_ccei["scope"], "ccei")
+        self.assertEqual(tagged_ccei["region"], "대구·경북")
+
+    def test_normalize_dedupes_and_drops_expired(self):
+        rows = [
+            {"source": "k-startup", "id": "1", "title": "살아있는 공고", "organization": "창업진흥원",
+             "starts_on": "2026-12-01", "ends_on": "2026-12-31", "url": "https://example.com/1"},
+            {"source": "k-startup", "id": "1", "title": "살아있는 공고", "organization": "창업진흥원",
+             "starts_on": "2026-12-01", "ends_on": "2026-12-31", "url": "https://example.com/1"},
+            {"source": "k-startup", "id": "2", "title": "지난 공고", "organization": "창업진흥원",
+             "starts_on": "2026-11-01", "ends_on": "2026-11-30", "url": "https://example.com/2"},
+        ]
+        out = fetch_grants.normalize(rows, today="2026-12-18")
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["id"], "1")
+        self.assertIn("scope", out[0])
+        self.assertEqual(out[0]["region"], "전국")
+
+    def test_parse_ccei_json_turns_rows_into_ccei_items(self):
+        payload = {"result": {"size": 1, "list": [
+            {"SEQ": "12345", "PROGRAM_TITLE": "창업 프로그램 모집", "CD_NM2": "부산",
+             "C_SDATE": "2026.12.01", "C_EDATE": "2027.01.15", "SUPPORT_NM": "자금지원",
+             "ELIGIBILITY": "all", "MOD_DATE": "2026.12.01"},
+        ]}}
+        rows = fetch_grants.parse_ccei_json(payload)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["source"], "ccei")
+        self.assertEqual(row["starts_on"], "2026-12-01")
+        self.assertEqual(row["ends_on"], "2027-01-15")
+        self.assertTrue(row["url"].endswith("seq=12345"))
+        tagged = fetch_grants.tag_item(row)
+        self.assertEqual(tagged["scope"], "ccei")
+        self.assertEqual(tagged["region"], "부산·울산·경남")
 
 
 # --------------------------------------------------------------------------
@@ -479,6 +597,221 @@ class LogicTests(unittest.TestCase):
         self.assertIn(theme, {"light", "dark"})
         self.page.click("#themeToggle")
         self.page.wait_for_timeout(80)
+
+
+@unittest.skipUnless(HAS_BROWSER, "Playwright/Chromium이 없어 브라우저 테스트를 건너뜁니다")
+class LiveRadarTests(unittest.TestCase):
+    """실시간 공고 레이더(지자체·TP·창경) · 지역 필터 · 매칭 포인트 힌트."""
+
+    SCOPE_LABEL = {"central": "중앙부처", "local": "지자체·TP", "ccei": "창조경제혁신센터"}
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(BROWSER_DIR))
+        ensure_chromium_libs()
+        from playwright.sync_api import sync_playwright
+        cls.server = Server().__enter__()
+        cls._pw = sync_playwright().start()
+        cls.browser = cls._pw.chromium.launch()
+        cls.context = cls.browser.new_context(viewport={"width": 1280, "height": 900})
+        cls.page = cls.context.new_page()
+        cls.errors = []
+        cls.page.on("pageerror", lambda e: cls.errors.append(str(e)))
+        cls.page.on("console", cls._on_console)
+
+    @classmethod
+    def _on_console(cls, msg):
+        if msg.type != "error":
+            return
+        text = msg.text
+        if "adsbygoogle" in text or "net::ERR" in text or "Failed to load resource" in text:
+            return
+        cls.errors.append(text)
+
+    @classmethod
+    def tearDownClass(cls):
+        try:
+            cls.context.close()
+            cls.browser.close()
+        finally:
+            cls._pw.stop()
+            cls.server.__exit__(None, None, None)
+
+    def setUp(self):
+        self.page.goto(self.server.url + "index.html", wait_until="domcontentloaded")
+        self.page.evaluate("() => localStorage.clear()")
+        self.page.reload(wait_until="domcontentloaded")
+        self.page.wait_for_selector("#radarBlips .blip", timeout=8000)
+        self.page.wait_for_function(
+            "() => window.__KGR_LIVE__ && window.__KGR_LIVE__.items.length > 0", timeout=8000)
+
+    def open_live_view(self):
+        self.page.click("#viewTabLive")
+        self.page.wait_for_selector("#liveList .live-card", timeout=5000)
+
+    # 테스트 -------------------------------------------------------------
+    def test_live_view_renders_all_cards_and_core_still_works(self):
+        total = len(LIVE["items"])
+        self.open_live_view()
+        self.assertTrue(self.page.is_visible("#liveView"))
+        self.assertFalse(self.page.is_visible("#coreView"))
+        self.assertEqual(self.page.locator("#liveList .live-card").count(), total)
+        self.assertEqual(self.page.locator("#liveList .match-hint").count(), total)
+        self.assertGreater(self.page.locator("#liveList .live-card .match-hint li").count(), 0)
+        self.assertEqual(self.page.inner_text("#liveResultCount"), str(total))
+        self.assertEqual(self.page.inner_text("#liveCountN"), str(total))
+        # 핵심 14종 카드는 숨겨져 있어도 그대로 유지
+        self.assertEqual(self.page.locator(".grant").count(), len(GRANTS["grants"]))
+        self.page.click("#viewTabCore")
+        self.assertTrue(self.page.is_visible("#coreView"))
+        self.assertFalse(self.page.is_visible("#liveView"))
+
+    def test_agency_filter_chips(self):
+        self.open_live_view()
+        total = len(LIVE["items"])
+        for scope in ("ccei", "local", "central"):
+            self.page.click(f'#agencyChips [data-agency="{scope}"]')
+            self.page.wait_for_timeout(60)
+            expected = sum(1 for it in LIVE["items"] if it["scope"] == scope)
+            self.assertEqual(self.page.locator("#liveList .live-card").count(), expected, scope)
+            scopes = self.page.eval_on_selector_all(
+                "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.scope)))")
+            self.assertEqual(scopes, [scope])
+            pressed = self.page.eval_on_selector(
+                f'#agencyChips [data-agency="{scope}"]', "el => el.getAttribute('aria-pressed')")
+            self.assertEqual(pressed, "true")
+        self.page.click('#agencyChips [data-agency="all"]')
+        self.page.wait_for_timeout(60)
+        self.assertEqual(self.page.locator("#liveList .live-card").count(), total)
+
+    def test_my_region_toggle_filters_to_profile_location(self):
+        self.page.select_option("#locationSelect", "경기")
+        self.page.wait_for_timeout(80)
+        # 시·도 선택 시 수도권/비수도권 구분도 자동 반영
+        region_state = self.page.evaluate("() => window.__KGR_APP__.state.profile.region")
+        self.assertEqual(region_state, "capital")
+        self.open_live_view()
+        self.assertFalse(self.page.is_disabled("#myRegionToggle"))
+        self.page.check("#myRegionToggle")
+        self.page.wait_for_timeout(80)
+        regions = self.page.eval_on_selector_all(
+            "#liveList .live-card", "els => Array.from(new Set(els.map(e => e.dataset.region)))")
+        self.assertTrue(regions, "경기+전국 공고가 있어야 함")
+        self.assertTrue(set(regions).issubset({"경기", "전국"}), regions)
+        self.assertIn("경기", self.page.inner_text("#myRegionEcho"))
+        shown = self.page.locator("#liveList .live-card").count()
+        total = len(LIVE["items"])
+        self.assertLess(shown, total)
+        self.page.uncheck("#myRegionToggle")
+        self.page.wait_for_timeout(80)
+        self.assertEqual(self.page.locator("#liveList .live-card").count(), total)
+
+    def test_live_search_filters_cards(self):
+        self.open_live_view()
+        self.page.fill("#liveSearchInput", "창조경제")
+        self.page.wait_for_timeout(300)
+        expected = sum(
+            1 for it in LIVE["items"]
+            if "창조경제" in " ".join([it["title"], it["organization"], it.get("category") or "",
+                                      it["region"], self.SCOPE_LABEL[it["scope"]]]).lower()
+        )
+        self.assertGreater(expected, 0)
+        self.assertEqual(self.page.locator("#liveList .live-card").count(), expected)
+
+    def test_match_hint_on_curated_card_changes_with_profile(self):
+        hint_pre = self.page.inner_text("#g-pre-startup-package .match-hint")
+        self.assertIn("예비창업", hint_pre)
+        self.assertIn("신청 대상", hint_pre)
+        self.assertIn("사업화 자금", hint_pre)
+        self.page.click('[data-field="age"] button[data-value="lt3"]')
+        self.page.click('[data-field="companyType"] button[data-value="sole"]')
+        self.page.wait_for_timeout(100)
+        hint_sole = self.page.inner_text("#g-pre-startup-package .match-hint")
+        self.assertIn("대상 아님", hint_sole)
+        self.assertNotEqual(hint_pre, hint_sole)
+        # 모든 핵심 사업 카드에 힌트가 붙는다
+        self.assertEqual(self.page.locator(".grant .match-hint").count(), len(GRANTS["grants"]))
+
+    def test_hint_logic_pure_functions(self):
+        out = self.page.evaluate(
+            """() => {
+                const now = new Date('2026-12-18T10:00:00+09:00');
+                const g = window.__KGR_DATA__.grants.find(x => x.id === 'pre-startup-package');
+                const a = window.KGR.matchHint(g, {age:'pre', companyType:'pre', certs:['youth'], location:'서울'}, ['AI'], now);
+                const b = window.KGR.matchHint(g, {age:'lt3', companyType:'sole', certs:[], location:'부산'}, [], now);
+                const item = window.__KGR_LIVE__.items.find(x => x.scope === 'ccei' && x.region === '대전·세종·충청');
+                const kw = item.title.includes('창업') ? ['창업'] : [item.category];
+                const lh = window.KGR.liveHint(item, {location:'대전·세종·충청'}, kw, now);
+                const localItem = window.__KGR_LIVE__.items.find(x => x.scope === 'local' && x.region === '경기');
+                const lh2 = window.KGR.liveHint(localItem, {location:'경기'}, [], now);
+                return {a, b, lh, lh2};
+            }"""
+        )
+        self.assertEqual(len(out["a"]), 2)
+        self.assertIn("예비창업", out["a"][0])
+        self.assertIn("서울 소재", out["a"][0])
+        self.assertIn("신청 대상", out["a"][0])
+        self.assertIn("대상 아님", out["b"][0])
+        self.assertEqual(len(out["lh"]), 2)
+        self.assertIn("창조경제혁신센터", out["lh"][0])
+        self.assertIn("내 소재지(대전·세종·충청)", out["lh"][1])
+        self.assertIn("관심 키워드", out["lh"][1])
+        self.assertEqual(len(out["lh2"]), 2)
+        self.assertIn("경기", out["lh2"][0])
+        self.assertIn("내 소재지(경기)", out["lh2"][1])
+
+    def test_visible_live_pure_filters(self):
+        out = self.page.evaluate(
+            """() => {
+                const now = new Date('2026-12-18T10:00:00+09:00');
+                const all = window.__KGR_LIVE__.items;
+                const ccei = window.KGR.visibleLive(all, {location:'all'}, [], {agency:'ccei'}, now);
+                const region = window.KGR.visibleLive(all, {location:'부산·울산·경남'}, ['창업'], {agency:'local', onlyMyRegion:true}, now);
+                const dl = window.KGR.liveDeadline({ends_on:'2026-12-21'}, now);
+                return {
+                  cceiCount: ccei.length,
+                  cceiScopes: Array.from(new Set(ccei.map(r => r.item.scope))),
+                  regionCount: region.length,
+                  regionScopes: Array.from(new Set(region.map(r => r.item.scope))),
+                  regionRegions: Array.from(new Set(region.map(r => r.item.region))),
+                  firstDday: region[0].dl.dday,
+                  lastDday: region[region.length - 1].dl.dday,
+                  dl
+                };
+            }"""
+        )
+        ccei_total = sum(1 for it in LIVE["items"] if it["scope"] == "ccei")
+        self.assertEqual(out["cceiCount"], ccei_total)
+        self.assertEqual(out["cceiScopes"], ["ccei"])
+        self.assertGreater(out["regionCount"], 0)
+        self.assertEqual(out["regionScopes"], ["local"])
+        self.assertTrue(set(out["regionRegions"]).issubset({"부산·울산·경남", "전국"}), out["regionRegions"])
+        if out["firstDday"] is not None and out["lastDday"] is not None:
+            self.assertLessEqual(out["firstDday"], out["lastDday"])
+        self.assertEqual(out["dl"]["label"], "D-3")
+        self.assertTrue(out["dl"]["urgent"])
+
+    def test_no_horizontal_overflow_mobile_live_view(self):
+        mobile = self.context.new_page()
+        mobile_errors = []
+        mobile.on("pageerror", lambda e: mobile_errors.append(str(e)))
+        mobile.goto(self.server.url + "index.html", wait_until="domcontentloaded")
+        mobile.wait_for_selector("#radarBlips .blip", timeout=8000)
+        mobile.wait_for_function("() => window.__KGR_LIVE__ && window.__KGR_LIVE__.items.length > 0", timeout=8000)
+        mobile.click("#viewTabLive")
+        mobile.wait_for_selector("#liveList .live-card", timeout=5000)
+        metrics = mobile.evaluate("() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+        self.assertLessEqual(metrics["sw"], metrics["cw"] + 1, f"가로 넘침: {metrics}")
+        self.assertEqual(mobile_errors, [])
+        mobile.close()
+
+    def test_no_console_errors_during_flow(self):
+        self.open_live_view()
+        self.page.click('#agencyChips [data-agency="local"]')
+        self.page.click('#agencyChips [data-agency="all"]')
+        self.page.click("#viewTabCore")
+        self.page.wait_for_timeout(120)
+        self.assertEqual(self.errors, [], msg=" | ".join(self.errors))
 
 
 if __name__ == "__main__":

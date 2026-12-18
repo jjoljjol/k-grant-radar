@@ -9,11 +9,13 @@
 
   var K = window.KGR;
   var DATA_URL = 'data/grants.json';
+  var LIVE_URL = 'data/live_announcements.json';
   var RECOMMENDED = ['AI', '바이오', 'R&D', '수출', '초기창업', '바우처', '제조', '소상공인', '재창업', '청년'];
 
   var DEFAULT_PROFILE = {
     age: 'pre',
     region: 'capital',
+    location: 'all',
     companyType: 'pre',
     revenue: 'none',
     employees: 'none',
@@ -25,12 +27,22 @@
     newIndustry: false
   };
 
+  var SOURCE_LABEL = {
+    'k-startup': 'K-Startup',
+    'bizinfo': '기업마당',
+    'ccei': '창조경제혁신센터'
+  };
+
   var state = {
     data: null,
+    live: null,
     profile: Object.assign({}, DEFAULT_PROFILE),
     keywords: [],
     bookmarks: {},
-    ui: { q: '', filter: 'all', sort: 'fit' },
+    ui: {
+      q: '', filter: 'all', sort: 'fit', view: 'core',
+      live: { agency: 'all', onlyMyRegion: false, q: '' }
+    },
     points: {},
     docs: {},
     openDetails: {},
@@ -107,6 +119,7 @@
     if (!raw || typeof raw !== 'object') return p;
     if (['pre', 'lt3', 'lt7', 'gte7'].indexOf(raw.age) !== -1) p.age = raw.age;
     if (['capital', 'noncapital'].indexOf(raw.region) !== -1) p.region = raw.region;
+    if (K.REGION_BUCKETS.indexOf(raw.location) !== -1) p.location = raw.location;
     if (['pre', 'sole', 'corp'].indexOf(raw.companyType) !== -1) p.companyType = raw.companyType;
     if (K.REVENUE.some(function (r) { return r.id === raw.revenue; })) p.revenue = raw.revenue;
     if (K.EMPLOYEES.some(function (r) { return r.id === raw.employees; })) p.employees = raw.employees;
@@ -153,6 +166,8 @@
     });
     $('#revenueSelect').value = p.revenue;
     $('#employeeSelect').value = p.employees;
+    var locSel = $('#locationSelect');
+    if (locSel) locSel.value = p.location || 'all';
     $$('#certChips .mini-chip').forEach(function (chip) {
       var on = p.certs.indexOf(chip.getAttribute('data-cert')) !== -1;
       chip.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -316,6 +331,10 @@
     var difficulty = K.docDifficulty(g);
     var metaBits = [g.agency, g.ministry, g.category].filter(Boolean);
     var open = !!state.openDetails[g.id];
+    var hintLines = K.matchHint(g, state.profile, state.keywords, state.now);
+    var hintHtml = '<div class="match-hint"><span class="match-hint__label">내 프로필 핵심 포인트</span><ul>' +
+      hintLines.map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('') +
+      '</ul></div>';
 
     var cycleLine = g.cycle.label + (g.cycle.nextWindow ? ' · 다음: ' + g.cycle.nextWindow : '');
     var exclusionHtml = (g.exclusions || []).length
@@ -382,6 +401,7 @@
       '</div>' +
       '<div class="grant__body">' +
         '<p class="grant__summary">' + esc(g.summary) + '</p>' +
+        hintHtml +
         '<dl class="facts">' +
           '<div class="fact"><dt>지원</dt><dd>' + esc(g.support.amount) + '</dd></div>' +
           '<div class="fact' + (factDeadline.hot ? ' fact--hot' : '') + '"><dt>마감</dt><dd>' + esc(factDeadline.text) + '</dd></div>' +
@@ -392,6 +412,102 @@
       '</div>' +
       detail +
       '</article>';
+  }
+
+  /* ---------------- 렌더: 실시간 공고 레이더 ---------------- */
+
+  function liveDateText(iso) {
+    return iso ? String(iso).slice(0, 10).replace(/-/g, '.') : '미정';
+  }
+
+  function liveCardHtml(row) {
+    var it = row.item;
+    var dl = row.dl;
+    var scope = it.scope || 'central';
+    var scopeLabel = K.SCOPE_LABEL[scope] || scope;
+    var region = it.region || '전국';
+    var sourceLabel = SOURCE_LABEL[it.source] || it.source || '공개 목록';
+    var hintLines = K.liveHint(it, state.profile, state.keywords, state.now);
+    var period = (it.starts_on || it.ends_on)
+      ? liveDateText(it.starts_on) + ' ~ ' + liveDateText(it.ends_on)
+      : (it.ends_on ? '~ ' + liveDateText(it.ends_on) : '공고문 확인');
+    var facts = [
+      { k: '마감', v: dl.label + (it.ends_on ? ' · ' + liveDateText(it.ends_on) : ''), hot: dl.urgent || (dl.kind === 'open' && dl.dday !== null && dl.dday <= 21) },
+      { k: '신청기간', v: period, hot: false },
+      { k: '기관', v: it.organization || '공고문 확인', hot: false },
+      { k: '출처', v: sourceLabel, hot: false }
+    ];
+    return '<article class="live-card" data-id="' + esc(it.id || '') + '" data-scope="' + esc(scope) +
+      '" data-region="' + esc(region) + '" data-source="' + esc(it.source || '') + '">' +
+      '<div class="live-card__head">' +
+        '<div class="grant__badges">' +
+          '<span class="badge badge--scope badge--scope-' + esc(scope) + '">' + esc(scopeLabel) + '</span>' +
+          '<span class="badge badge--soft">' + esc(region) + '</span>' +
+          (dl.kind === 'open' ? '<span class="badge badge--seal">' + esc(dl.label) + '</span>' : '') +
+          (dl.kind === 'unknown' ? '<span class="badge badge--soft">마감일 미정</span>' : '') +
+          '<span class="badge badge--soft">' + esc(sourceLabel) + '</span>' +
+        '</div>' +
+        '<h3 class="live-card__title"><a href="' + esc(it.url || '#') + '" target="_blank" rel="noopener">' + esc(it.title) + ' ↗</a></h3>' +
+        '<div class="grant__meta">' +
+          [it.organization, it.category, it.agency_type].filter(Boolean).map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') +
+        '</div>' +
+      '</div>' +
+      '<div class="grant__body">' +
+        '<div class="match-hint"><span class="match-hint__label">내 프로필 핵심 포인트</span><ul>' +
+          hintLines.map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('') +
+        '</ul></div>' +
+        '<dl class="facts">' +
+          facts.map(function (f) {
+            return '<div class="fact' + (f.hot ? ' fact--hot' : '') + '"><dt>' + esc(f.k) + '</dt><dd>' + esc(f.v) + '</dd></div>';
+          }).join('') +
+        '</dl>' +
+      '</div>' +
+      '</article>';
+  }
+
+  function renderLive() {
+    if (!state.live) return;
+    var liveUi = state.ui.live;
+    var loc = state.profile.location && state.profile.location !== 'all' ? state.profile.location : null;
+    var toggle = $('#myRegionToggle');
+    if (!loc) {
+      liveUi.onlyMyRegion = false;
+      if (toggle) { toggle.checked = false; toggle.disabled = true; }
+    } else if (toggle) {
+      toggle.disabled = false;
+      toggle.checked = !!liveUi.onlyMyRegion;
+    }
+    var echo = $('#myRegionEcho');
+    if (echo) echo.textContent = '소재지: ' + (loc || '전국/미정') + (loc && liveUi.onlyMyRegion ? ' · 전국 공고 포함' : '');
+
+    $$('#agencyChips .chip').forEach(function (chip) {
+      chip.setAttribute('aria-pressed', chip.getAttribute('data-agency') === liveUi.agency ? 'true' : 'false');
+    });
+
+    var items = state.live.items || [];
+    var rows = K.visibleLive(items, state.profile, state.keywords, liveUi, state.now);
+    $('#liveList').innerHTML = rows.map(liveCardHtml).join('');
+    $('#liveResultCount').textContent = rows.length;
+    $('#liveEmptyState').hidden = rows.length > 0;
+    $('#liveCountN').textContent = items.length;
+    var statLive = $('#statLive');
+    if (statLive) statLive.textContent = items.length;
+    $('#liveUpdatedAt').textContent = (state.live.generated_at || '').slice(0, 10) || '–';
+    var srcLabels = (state.live.sources || []).map(function (s) { return SOURCE_LABEL[s] || s; });
+    $('#liveSourceNote').textContent = srcLabels.length ? '출처: ' + srcLabels.join(' · ') : '';
+  }
+
+  function setView(view) {
+    state.ui.view = view === 'live' ? 'live' : 'core';
+    var core = $('#coreView');
+    var live = $('#liveView');
+    if (core) core.hidden = state.ui.view !== 'core';
+    if (live) live.hidden = state.ui.view !== 'live';
+    $$('#viewTabs .view-tab').forEach(function (tab) {
+      tab.setAttribute('aria-selected', tab.getAttribute('data-view') === state.ui.view ? 'true' : 'false');
+    });
+    if (state.ui.view === 'live') renderLive();
+    announce(state.ui.view === 'live' ? '실시간 공고 레이더 ' + $('#liveResultCount').textContent + '건' : '핵심 공고 레이더 ' + $('#resultCount').textContent + '건');
   }
 
   /* ---------------- 렌더: 목록·통계 ---------------- */
@@ -492,6 +608,7 @@
     renderPipeline();
     if (full) renderList();
     else renderList();
+    renderLive();
   }
 
   function setProfileField(field, value) {
@@ -500,6 +617,17 @@
     saveProfile();
     refresh(true);
     announce('조건이 바뀌었습니다. ' + K.profileSummary(state.profile));
+  }
+
+  function setLocation(value) {
+    state.profile.location = K.REGION_BUCKETS.indexOf(value) !== -1 ? value : 'all';
+    if (state.profile.location !== 'all') {
+      /* 시·도 선택 시 기존 수도권/비수도권 구분도 맞춰 준다 */
+      state.profile.region = (value === '서울' || value === '경기' || value === '인천') ? 'capital' : 'noncapital';
+    }
+    saveProfile();
+    refresh(true);
+    announce('소재지가 바뀌었습니다. ' + K.profileSummary(state.profile));
   }
 
   function toggleCert(cert) {
@@ -584,6 +712,46 @@
 
     $('#revenueSelect').addEventListener('change', function (e) { setProfileField('revenue', e.target.value); });
     $('#employeeSelect').addEventListener('change', function (e) { setProfileField('employees', e.target.value); });
+    $('#locationSelect').addEventListener('change', function (e) { setLocation(e.target.value); });
+
+    /* 레이더 보기 전환 (핵심 14종 ↔ 실시간 공고) */
+    $('#viewTabs').addEventListener('click', function (e) {
+      var tab = e.target.closest('.view-tab');
+      if (tab) setView(tab.getAttribute('data-view'));
+    });
+
+    /* 실시간 공고 기관 필터 칩 */
+    $('#agencyChips').addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-agency]');
+      if (!chip) return;
+      state.ui.live.agency = chip.getAttribute('data-agency');
+      renderLive();
+      announce('실시간 공고 ' + $('#liveResultCount').textContent + '건');
+    });
+
+    /* 내 지역만 보기 토글 */
+    $('#myRegionToggle').addEventListener('change', function (e) {
+      if (!state.profile.location || state.profile.location === 'all') {
+        e.target.checked = false;
+        toast('먼저 내 조건에서 사업자 소재지(시·도)를 선택하세요.');
+        return;
+      }
+      state.ui.live.onlyMyRegion = e.target.checked;
+      renderLive();
+      announce('내 지역(' + state.profile.location + ') 공고 ' + $('#liveResultCount').textContent + '건');
+    });
+
+    /* 실시간 공고 검색 */
+    var liveSearchTimer = null;
+    $('#liveSearchInput').addEventListener('input', function (e) {
+      var value = e.target.value;
+      clearTimeout(liveSearchTimer);
+      liveSearchTimer = setTimeout(function () {
+        state.ui.live.q = value;
+        renderLive();
+        announce('실시간 공고 검색 결과 ' + $('#liveResultCount').textContent + '건');
+      }, 140);
+    });
 
     $('#certChips').addEventListener('click', function (e) {
       var btn = e.target.closest('[data-cert]');
@@ -821,6 +989,17 @@
         if (!data.grants.length) {
           $('#grants').innerHTML = '<div class="empty"><b>데이터가 비어 있습니다</b>data/grants.json을 확인하세요.</div>';
         }
+        /* 실시간 공고(지자체·TP·창경)는 별도 파일 — 없거나 실패해도 핵심 레이더는 동작 */
+        return fetch(LIVE_URL, { cache: 'no-cache' })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .catch(function () { return null; });
+      })
+      .then(function (live) {
+        state.live = (live && Array.isArray(live.items))
+          ? live
+          : { generated_at: '', sources: [], items: [] };
+        window.__KGR_LIVE__ = state.live;
+        renderLive();
       })
       .catch(function (err) {
         $('#grants').innerHTML = '<div class="empty"><b>데이터를 불러오지 못했습니다</b>' +
@@ -833,5 +1012,5 @@
   else boot();
 
   /* 테스트에서 내부 상태를 읽을 수 있게 최소 노출 */
-  window.__KGR_APP__ = { state: state, focusGrant: focusGrant, computeRows: computeRows };
+  window.__KGR_APP__ = { state: state, focusGrant: focusGrant, computeRows: computeRows, setView: setView, renderLive: renderLive };
 })();

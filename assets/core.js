@@ -41,6 +41,32 @@
   var AGE_IDS = ['pre', 'lt3', 'lt7', 'gte7'];
   var COMPANY_TYPES = ['pre', 'sole', 'corp'];
 
+  /* 지자체·창경 실시간 공고의 지역 표준화 버킷 */
+  var REGION_BUCKETS = ['전국', '서울', '경기', '인천', '강원', '대전·세종·충청', '부산·울산·경남', '대구·경북', '광주·전라', '제주'];
+  var SCOPE_LABEL = { central: '중앙부처', local: '지자체·TP', ccei: '창조경제혁신센터' };
+
+  /* 매칭 포인트(레이더 관점) 한 줄 힌트용 문장 */
+  var CATEGORY_ANGLE = {
+    '창업사업화': '사업화 자금·발표평가형 — 문제·MVP·매출 계획을 먼저 보여 주세요.',
+    'R&D': '연구개발계획서·기술성 평가 — 핵심 기술의 차별성과 1년 로드맵이 먼저입니다.',
+    '투자연계 R&D': '운영사 추천·투자 연계가 전제 — TIPS 운영사와 먼저 접점을 만드세요.',
+    '수출': '수출 바우처 사용처(전시·인증·물류)와 목표 시장을 숫자로 적어 두세요.',
+    '바우처': '필요한 서비스 범위와 견적을 먼저 정하면 심사가 쉬워집니다.',
+    '융자': '경영·재무 요건 중심 — 매출·신용·담보 상태를 먼저 점검하세요.',
+    '제조혁신': '스마트공장 구축 계획과 제조 현장 조건(업력·매출·기존 수혜)을 확인하세요.',
+    '성장지원': '성장 단계 기업 — 사업화·R&D·해외진출 중 내 강점 영역을 고르세요.'
+  };
+  var STAGE_ANGLE = {
+    pre: '예비창업 단계 — 아이디어·팀·실행력을 먼저 봅니다.',
+    lt3: '창업 3년 이내 — 매출·고객·성장 지표를 숫자로 제시하세요.',
+    lt7: '창업 3~7년 — 매출·고용 성장과 신규 시장 확장 계획이 핵심입니다.',
+    gte7: '창업 7년 초과 — 신규 사업 전환·기술 고도화 관점이 필요합니다.'
+  };
+  var CERT_LABEL = {
+    venture: '벤처기업', innobiz: '이노비즈', mainbiz: '메인비즈',
+    patent: '특허', women: '여성기업', youth: '만 39세 이하'
+  };
+
   function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
 
   function todayKST(now) {
@@ -336,6 +362,7 @@
     bits.push(STAGE_LABEL[p.age] || '업력 미선택');
     if (p.region === 'capital') bits.push('수도권');
     else if (p.region === 'noncapital') bits.push('비수도권');
+    if (p.location && p.location !== 'all') bits.push(p.location);
     if (p.companyType === 'pre') bits.push('예비');
     else if (p.companyType === 'sole') bits.push('개인사업자');
     else if (p.companyType === 'corp') bits.push('법인');
@@ -345,6 +372,164 @@
     if (certs.indexOf('youth') !== -1) bits.push('청년');
     if (certs.indexOf('venture') !== -1) bits.push('벤처');
     return bits.join(' · ');
+  }
+
+  /* ---------------- 실시간 공고 레이더 (지자체·TP·창경) ---------------- */
+
+  /** 실시간 공고 마감 상태 */
+  function liveDeadline(item, now) {
+    var ends = item && item.ends_on;
+    if (!ends) return { kind: 'unknown', label: '마감일 미정', dday: null, urgent: false };
+    var d = dday(ends, now);
+    if (d === null) return { kind: 'unknown', label: '일정 확인', dday: null, urgent: false };
+    if (d < 0) return { kind: 'closed', label: '마감', dday: d, urgent: false };
+    return {
+      kind: 'open',
+      label: d === 0 ? '오늘 마감' : 'D-' + d,
+      dday: d,
+      urgent: d <= 7
+    };
+  }
+
+  /** 실시간 공고 키워드 일치 */
+  function liveKeywordHit(item, keywords) {
+    if (!keywords || !keywords.length) return { score: 55, matched: [] };
+    var it = item || {};
+    var hay = [it.title, it.organization, it.category, it.region, SCOPE_LABEL[it.scope] || it.scope]
+      .join(' ').toLowerCase();
+    var matched = [];
+    keywords.forEach(function (kw) {
+      var k = String(kw).trim().toLowerCase();
+      if (!k) return;
+      if (hay.indexOf(k) !== -1) matched.push(kw);
+    });
+    var denom = Math.max(1, Math.min(keywords.length, 3));
+    var score = clamp(Math.round(100 * matched.length / denom), 0, 100);
+    return { score: score, matched: matched };
+  }
+
+  /**
+   * 실시간 공고 목록 필터·정렬.
+   * ui: { agency: 'all'|'central'|'local'|'ccei', onlyMyRegion: bool, q: string }
+   */
+  function visibleLive(items, profile, keywords, ui, now) {
+    var state = ui || {};
+    var q = (state.q || '').trim().toLowerCase();
+    var agency = state.agency || 'all';
+    var onlyMyRegion = !!state.onlyMyRegion;
+    var loc = profile && profile.location && profile.location !== 'all' ? profile.location : null;
+    var rows = (items || []).map(function (item) {
+      return { item: item, dl: liveDeadline(item, now), kw: liveKeywordHit(item, keywords) };
+    }).filter(function (row) {
+      var it = row.item;
+      if (agency !== 'all' && it.scope !== agency) return false;
+      if (onlyMyRegion && loc) {
+        if (it.region !== loc && it.region !== '전국') return false;
+      }
+      if (q) {
+        var hay = [it.title, it.organization, it.category, it.region, SCOPE_LABEL[it.scope]]
+          .join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    rows.sort(function (a, b) {
+      var rank = function (r) { return r.dl.kind === 'open' ? 0 : r.dl.kind === 'unknown' ? 1 : 2; };
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      if (a.dl.dday !== null && b.dl.dday !== null && a.dl.dday !== b.dl.dday) return a.dl.dday - b.dl.dday;
+      return String(a.item.title).localeCompare(String(b.item.title), 'ko');
+    });
+    return rows;
+  }
+
+  function firstReason(ev, type) {
+    var list = (ev && ev.reasons) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].type === type) return list[i].text;
+    }
+    return '';
+  }
+
+  /**
+   * 수록 사업(14종) 카드용 '내 프로필 핵심 포인트' 1~2줄.
+   * 자격 매칭 근거 + 이 공고에서 잡아야 할 어필 포인트.
+   */
+  function matchHint(grant, profile, keywords, now) {
+    var g = grant || {};
+    var p = profile || {};
+    var ev = evaluate(g, p);
+    var dl = deadlineInfo(g, now);
+    var kw = keywordHit(g, keywords || []).matched;
+    var lines = [];
+
+    /* 1줄: 내 프로필 → 공고 매칭 근거 */
+    var profileBits = [STAGE_LABEL[p.age] || '업력 미입력'];
+    if (p.companyType === 'pre') profileBits.push('예비');
+    else if (p.companyType === 'sole') profileBits.push('개인사업자');
+    else if (p.companyType === 'corp') profileBits.push('법인');
+    if (p.location && p.location !== 'all') profileBits.push(p.location + ' 소재');
+    var who = '내 프로필(' + profileBits.join(' · ') + ')';
+    if (ev.level === 'ok') {
+      lines.push(who + ' → ' + stageText((g.rules || {}).age) + ' 신청 대상에 맞습니다.');
+    } else if (ev.level === 'cond') {
+      lines.push(who + ' → 조건부 확인: ' + firstReason(ev, 'cond'));
+    } else if (ev.level === 'warn') {
+      lines.push(who + ' → 중복 주의: ' + firstReason(ev, 'warn'));
+    } else {
+      lines.push(who + ' → 대상 아님: ' + firstReason(ev, 'no'));
+    }
+
+    /* 2줄: 이 공고에서 잡아야 할 어필 포인트 */
+    var hooks = [];
+    if (kw.length) hooks.push('관심 키워드 ' + kw.join('·') + ' 일치');
+    var certs = p.certs || [];
+    var pointsText = ((g.points || []).map(function (x) { return x.label || ''; }).join(' ') + ' ' + (g.summary || '')).toLowerCase();
+    certs.forEach(function (c) {
+      var label = CERT_LABEL[c];
+      if (!label) return;
+      if (label === '만 39세 이하' && (g.rules || {}).youthOnly) hooks.push(label + ' 조건 충족');
+      else if (label !== '만 39세 이하' && pointsText.indexOf(label.split(' ')[0].toLowerCase()) !== -1) hooks.push(label + ' 가점·우대 항목 있음');
+    });
+    if (dl.kind === 'open' && dl.dday !== null && dl.dday <= 7) hooks.push(dl.label + ' 마감 — 오늘 자격·서류 확인');
+    else if (dl.kind === 'expected') hooks.push('공고 대기' + (g.cycle && g.cycle.nextWindow ? ' (' + g.cycle.nextWindow + ')' : '') + ' — 공고문 나오면 자격 재확인');
+    else if (dl.kind === 'open' && dl.dday !== null && dl.dday <= 21) hooks.push(dl.label + ' — 서류 준비 시작');
+
+    var angle = CATEGORY_ANGLE[g.category] || STAGE_ANGLE[p.age] || '';
+    var prefix = hooks.length ? hooks.join(' · ') + '. ' : '';
+    lines.push((prefix + angle).trim());
+    return lines;
+  }
+
+  /**
+   * 실시간 공고 카드용 '내 프로필 핵심 포인트' 1~2줄.
+   */
+  function liveHint(item, profile, keywords, now) {
+    var it = item || {};
+    var p = profile || {};
+    var dl = liveDeadline(it, now);
+    var scope = it.scope || 'central';
+    var region = it.region || '전국';
+    var loc = p.location && p.location !== 'all' ? p.location : null;
+    var lines = [];
+
+    if (scope === 'ccei') {
+      lines.push('창조경제혁신센터' + (region === '전국' ? '' : '(' + region + ')') + ' 공고 — 센터 프로그램·입주·상담은 상시 접수인 경우가 많습니다.');
+    } else if (scope === 'local') {
+      lines.push((region === '전국' ? '지역 기관' : region) + ' 공고 — 거주지·사업장 소재지 요건을 먼저 확인하세요.');
+    } else {
+      lines.push('중앙부처 공고 — 자격 요건과 중복 수혜 제한을 공고문에서 확인하세요.');
+    }
+
+    var bits = [];
+    if (loc && region === loc) bits.push('내 소재지(' + loc + ') 일치');
+    else if (region === '전국') bits.push('전국 대상');
+    var kw = liveKeywordHit(it, keywords || []).matched;
+    if (kw.length) bits.push('관심 키워드 ' + kw.join('·') + ' 일치');
+    if (dl.kind === 'open' && dl.dday !== null && dl.dday <= 7) bits.push(dl.label + ' 마감 — 지금 바로 확인');
+    else if (dl.kind === 'open' && dl.dday !== null && dl.dday <= 21) bits.push(dl.label + ' — 서류·자격 준비 시작');
+    if (it.category) bits.push(it.category + ' 분야');
+    lines.push(bits.length ? bits.join(' · ') + '.' : '소재지·키워드를 넣으면 매칭 포인트가 여기에 표시됩니다.');
+    return lines;
   }
 
   /** 필터·정렬 */
@@ -388,9 +573,16 @@
     STAGE_LABEL: STAGE_LABEL,
     REVENUE: REVENUE,
     EMPLOYEES: EMPLOYEES,
+    REGION_BUCKETS: REGION_BUCKETS,
+    SCOPE_LABEL: SCOPE_LABEL,
     todayKST: todayKST,
     dday: dday,
     deadlineInfo: deadlineInfo,
+    liveDeadline: liveDeadline,
+    liveKeywordHit: liveKeywordHit,
+    visibleLive: visibleLive,
+    matchHint: matchHint,
+    liveHint: liveHint,
     stageText: stageText,
     revenueOf: revenueOf,
     evaluate: evaluate,
