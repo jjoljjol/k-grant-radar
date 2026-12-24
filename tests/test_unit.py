@@ -124,17 +124,18 @@ class DataTests(unittest.TestCase):
 
     # --- 2차 리뷰 결함 2·3·4 회귀 테스트 -----------------------------------
     def test_curated_checked_at_and_live_basis_date_match(self):
-        """핵심 14종과 실시간 공고의 기준일이 모두 2026-12-18로 맞춰져 있어야 한다."""
-        self.assertEqual(GRANTS["meta"]["checkedAt"], "2026-12-18")
+        """핵심 18종 기준일(2026-12-24, 2027 통합공고 확인)과 실시간 공고 수집일(2026-12-18)을 각각 기록한다."""
+        self.assertEqual(GRANTS["meta"]["checkedAt"], "2026-12-24")
         gen = datetime.fromisoformat(LIVE["generated_at"].replace("Z", "+00:00"))
         kst = timezone(timedelta(hours=9))
         self.assertEqual(gen.astimezone(kst).strftime("%Y-%m-%d"), "2026-12-18")
         idx = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn("2026-12-18(checkedAt)", idx)
+        self.assertIn("2026-12-24(checkedAt)", idx)
+        self.assertNotIn("2026-12-18(checkedAt)", idx)
         self.assertNotIn("2026-12-09(checkedAt)", idx)
 
     def test_curated_status_consistent_with_checked_at(self):
-        """checkedAt(2026-12-18) 기준 open/closed 마감일과 공개 모집 상태가 어긋나지 않는다."""
+        """checkedAt(2026-12-24) 기준 open/closed 마감일과 공개 모집 상태가 어긋나지 않는다."""
         checked = GRANTS["meta"]["checkedAt"]
         for grant in GRANTS["grants"]:
             cycle = grant["cycle"]
@@ -152,6 +153,61 @@ class DataTests(unittest.TestCase):
         self.assertEqual(by["semas-policy-fund"]["cycle"]["status"], "rolling")
         self.assertEqual(by["export-voucher"]["cycle"]["status"], "expected")
         self.assertEqual(by["innovation-voucher"]["cycle"]["status"], "expected")
+
+    # --- 2027 통합공고(제2026-693호) · 모두의 창업 패치 회귀 테스트 -------------
+    def test_2027_integrated_notice_programs_and_budgets(self):
+        """2027 통합공고의 예산·공고 월과 신설 사업 카드가 데이터에 반영되어 있다."""
+        by = {g["id"]: g for g in GRANTS["grants"]}
+        # 신규 최상위 카드: 모두의 창업 프로젝트
+        modoo = by["modoo-startup"]
+        self.assertEqual(modoo["cycle"]["status"], "expected")
+        self.assertIn("2월 또는 3월", modoo["cycle"]["nextWindow"])
+        self.assertIn("4,411", modoo["support"]["amount"])
+        self.assertIn("4,221", modoo["support"]["amount"])
+        self.assertIn("2만 명", modoo["scale"])
+        # 2027년 1월 공고 3종 예산·공고 월
+        self.assertIn("469.2", by["early-startup-package"]["support"]["detail"])
+        self.assertIn("2027년 1월", by["early-startup-package"]["cycle"]["nextWindow"])
+        self.assertIn("585", by["growth-package"]["support"]["detail"])
+        self.assertIn("2027년 1월", by["growth-package"]["cycle"]["nextWindow"])
+        self.assertIn("469", by["restart-package"]["support"]["detail"])
+        self.assertIn("2027년 1월", by["restart-package"]["cycle"]["nextWindow"])
+        # 신설·변화 사업 카드
+        self.assertIn("1,700", by["startup-city-project"]["support"]["amount"])
+        self.assertIn("595", by["restart-school"]["support"]["amount"])
+        self.assertIn("334", by["restart-cheer"]["support"]["amount"])
+        self.assertTrue(by["youth-academy"]["cycle"]["nextWindow"].startswith("2027년 3월"))
+        self.assertIn("300억원", by["youth-academy"]["support"]["detail"])
+        self.assertTrue(any("300억원" in n for n in by["youth-academy"]["notes"]))
+        # 2027년 통합공고 기준 창업중심대학은 7년 이내 창업기업 대상
+        self.assertEqual(by["startup-university"]["rules"]["age"], ["lt3", "lt7"])
+
+    def test_pre_startup_package_not_in_2027_notice_and_points_fixed(self):
+        """예비창업패키지는 2027 통합공고 목록 미포함으로 표시하고, 2026년 2차 공고의 가점 오류를 고쳤다."""
+        by = {g["id"]: g for g in GRANTS["grants"]}
+        pre = by["pre-startup-package"]
+        self.assertIn("2027년 통합공고", pre["cycle"]["label"])
+        self.assertIn("미포함", pre["cycle"]["label"])
+        self.assertNotIn("폐지 확정", pre["cycle"]["label"])
+        # 2026년 2차 수정공고(제2026-207호) 10쪽 기준 가점 최대 3점
+        self.assertEqual(pre.get("maxPoints"), 3)
+        self.assertEqual(len(pre["points"]), 3)
+        self.assertEqual({p["id"] for p in pre["points"]}, {"ai-grad", "contest-minister", "climate-tech"})
+        self.assertEqual(sum(p["score"] for p in pre["points"]), 4)
+        self.assertIn("면제", pre["pointsNote"])
+        self.assertIn("우선선정", pre["pointsNote"])
+        self.assertIn("attach2-proof", pre["documents"])
+        self.assertIn("2026년 7월 28일", " ".join(pre["notes"]))
+
+    def test_2027_policy_tracks_are_valid(self):
+        """8대 분류 정의가 8개이고, 태그된 사업의 policyTrack이 모두 그 안에 있다."""
+        tracks = GRANTS.get("policyTracks", {})
+        self.assertEqual(len(tracks.get("names", [])), 8)
+        names = set(tracks["names"])
+        tagged = [g for g in GRANTS["grants"] if g.get("policyTrack")]
+        self.assertGreaterEqual(len(tagged), 9)
+        for g in tagged:
+            self.assertIn(g["policyTrack"], names, g["id"])
 
     def test_service_worker_cache_version_bumped(self):
         sw = (ROOT / "sw.js").read_text(encoding="utf-8")
@@ -214,8 +270,10 @@ class DataTests(unittest.TestCase):
         # 접수기간이 지난 다른 창경 공고도 남아 있지 않다
         for expired_id in ("10226", "10423", "10649", "10664"):
             self.assertNotIn(expired_id, by_id)
-        # 모든 실시간 공고는 수집 기준일 이후 마감이거나 일정 미정(양 끝 없음)이다
-        today = GRANTS["meta"]["checkedAt"]
+        # 모든 실시간 공고는 실시간 공고 수집일 이후 마감이거나 일정 미정(양 끝 없음)이다
+        # (실시간 데이터는 2026-12-18 스냅샷, 핵심 데이터 checkedAt은 2027 통합공고 확인일 2026-12-24)
+        gen = datetime.fromisoformat(LIVE["generated_at"].replace("Z", "+00:00"))
+        today = gen.astimezone(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
         for it in items:
             ends = it.get("ends_on")
             if ends:
@@ -869,7 +927,8 @@ class LogicTests(unittest.TestCase):
     def test_blip_click_opens_matching_card(self):
         self.page.eval_on_selector("#radarCard", "el => el.scrollIntoView({block: 'center'})")
         self.page.wait_for_timeout(80)
-        self.page.click('.blip[data-id="tips"] .dot')
+        # .blip:hover .dot { r: 6 } CSS 때문에 실제 마우스 클릭은 element is not stable로 대기할 수 있어 클릭 이벤트를 직접 보낸다
+        self.page.locator('.blip[data-id="tips"] .dot').dispatch_event("click")
         self.page.wait_for_timeout(120)
         focused = self.page.eval_on_selector(".grant.is-focus", "el => el.id")
         self.assertEqual(focused, "g-tips")
@@ -979,7 +1038,7 @@ class LiveRadarTests(unittest.TestCase):
         self.assertGreater(self.page.locator("#liveList .live-card .match-hint li").count(), 0)
         self.assertEqual(self.page.inner_text("#liveResultCount"), str(total))
         self.assertEqual(self.page.inner_text("#liveCountN"), str(total))
-        # 핵심 14종 카드는 숨겨져 있어도 그대로 유지
+        # 핵심 18종 카드는 숨겨져 있어도 그대로 유지
         self.assertEqual(self.page.locator(".grant").count(), len(GRANTS["grants"]))
         self.page.click("#viewTabCore")
         self.assertTrue(self.page.is_visible("#coreView"))
@@ -1214,7 +1273,7 @@ class LiveRadarTests(unittest.TestCase):
         self.assertGreater(enriched, 0)
         live_text = self.page.inner_text("#liveView")
         self.assertIn("지원대상·지원내용 요약", live_text)
-        self.assertIn("핵심 14종은 공고문 원문 검증 기준", live_text)
+        self.assertIn("핵심 18종은 공고문 원문 검증 기준", live_text)
 
     def test_core_and_live_basis_dates_are_distinguishable(self):
         self.assertEqual(self.page.inner_text("#basisDate").strip(), GRANTS["meta"]["checkedAt"])
@@ -1289,16 +1348,22 @@ class LiveRadarTests(unittest.TestCase):
         self.assertEqual(labels, ["전체", "접수중", "접수 예정", "일정 미정"])
         expected = self.page.evaluate(
             """() => {
-                const now = new Date('2026-12-18T10:00:00+09:00');
+                const app = window.__KGR_APP__;
+                const now = app.state.now;  // 앱이 화면에 쓰는 오늘(한국시간) 기준으로 집계
                 const items = window.__KGR_LIVE__.items;
                 const count = status => window.KGR.visibleLive(items, {location:'all'}, [], {status}, now).length;
-                return {open: count('open'), upcoming: count('upcoming'), unknown: count('unknown'), all: items.length};
+                const base = window.KGR.visibleLive(items, {location:'all'}, [], {status:'all'}, now);
+                const closed = base.filter(r => r.dl.kind === 'closed').length;
+                return {open: count('open'), upcoming: count('upcoming'), unknown: count('unknown'), closed, all: items.length};
             }"""
         )
         self.assertGreater(expected["upcoming"], 0)
         self.assertGreater(expected["unknown"], 0)
-        # 요약 수치에 접수중·접수 예정·일정 미정이 모두 보이고 합이 전체와 맞는다
-        self.assertEqual(expected["open"] + expected["upcoming"] + expected["unknown"], expected["all"])
+        # 요약 수치에 접수중·접수 예정·일정 미정이 모두 보이고 합이 전체와 맞는다(수집일 이후 지난 공고는 마감으로 따로 센다)
+        self.assertEqual(
+            expected["open"] + expected["upcoming"] + expected["unknown"] + expected["closed"],
+            expected["all"],
+        )
         summary = self.page.inner_text("#liveStatusSummary")
         self.assertIn("접수중 " + str(expected["open"]), summary)
         self.assertIn("접수 예정 " + str(expected["upcoming"]), summary)
@@ -1359,7 +1424,7 @@ class LiveRadarTests(unittest.TestCase):
         self.assertTrue(saved.get(doc_id))
         live_text = self.page.inner_text("#liveView")
         self.assertIn(
-            "핵심 14종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·우대 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다",
+            "핵심 18종은 공고문 원문 검증 기준이며, 실시간 공고의 자격·서류·우대 안내는 수집된 본문·유형 기반 참고 판독이므로 최종 신청 전 원문 확인이 필요합니다",
             live_text,
         )
         self.assertIn("실시간 공고는 가점 항목·점수 데이터를 제공하지 않습니다", live_text)

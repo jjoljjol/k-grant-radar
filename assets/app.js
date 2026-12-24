@@ -344,6 +344,7 @@
     var factDeadline = deadlineFact(row);
     var difficulty = K.docDifficulty(g);
     var metaBits = [g.agency, g.ministry, g.category].filter(Boolean);
+    if (g.policyTrack) metaBits.push('2027 8대 분류 · ' + g.policyTrack);
     var open = !!state.openDetails[g.id];
     var hintLines = K.matchHint(g, state.profile, state.keywords, state.now);
     var hintHtml = '<div class="match-hint"><span class="match-hint__label">내 프로필 핵심 포인트</span><ul>' +
@@ -374,7 +375,8 @@
       '<p class="subtle">자기부담: ' + esc(g.support.selfFunding) + '</p>';
 
     var eligibilityHtml =
-      '<p class="subtle">' + esc(K.stageText(g.rules.age) || '') + ' · ' + esc(g.category) + '</p>' +
+      '<p class="subtle">' + esc(K.stageText(g.rules.age) || '') + ' · ' + esc(g.category) +
+      (g.policyTrack ? ' · 2027 통합공고 8대 분류: ' + esc(g.policyTrack) : '') + '</p>' +
       '<ul>' + (g.rules.conditional || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
 
     var detail =
@@ -823,7 +825,7 @@
     $('#employeeSelect').addEventListener('change', function (e) { setProfileField('employees', e.target.value); });
     $('#locationSelect').addEventListener('change', function (e) { setLocation(e.target.value); });
 
-    /* 레이더 보기 전환 (핵심 14종 ↔ 실시간 공고) */
+    /* 레이더 보기 전환 (핵심 18종 ↔ 실시간 공고) */
     $('#viewTabs').addEventListener('click', function (e) {
       var tab = e.target.closest('.view-tab');
       if (tab) setView(tab.getAttribute('data-view'));
@@ -1114,6 +1116,8 @@
         window.__KGR_DATA__ = data;
         state.now = new Date();
         $('#basisDate').textContent = (data.meta && data.meta.checkedAt) || '–';
+        var coreN = document.querySelector('#viewTabCore .n');
+        if (coreN) coreN.textContent = data.grants.length;
 
         var params = new URLSearchParams(location.search);
         var preset = params.get('filter');

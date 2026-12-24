@@ -98,6 +98,16 @@ def validate(path: Path) -> None:
     elif not pipeline["rules"]:
         err("pipeline.rules가 비어 있음")
 
+    # 2027년 통합공고 8대 분류(선택 필드) — 정의가 있으면 이름이 8개인지, 사업별 태그가 정의 안에 있는지 확인
+    tracks = data.get("policyTracks")
+    track_names: set[str] = set()
+    if tracks is not None:
+        names = tracks.get("names") if isinstance(tracks, dict) else None
+        if not isinstance(names, list) or len(names) != 8:
+            err("policyTracks.names는 8개 목록이어야 함")
+        else:
+            track_names = {str(n) for n in names}
+
     docs = data.get("documents")
     doc_ids: set[str] = set()
     if not isinstance(docs, list) or not docs:
@@ -146,6 +156,13 @@ def validate(path: Path) -> None:
 
         if grant.get("category") not in CATEGORIES:
             warn(f"{where}: 알 수 없는 category '{grant.get('category')}'")
+
+        ptrack = grant.get("policyTrack")
+        if ptrack is not None:
+            if not isinstance(ptrack, str) or not ptrack.strip():
+                err(f"{where}: policyTrack이 빈 값임")
+            elif track_names and ptrack not in track_names:
+                err(f"{where}: policyTrack '{ptrack}'이 8대 분류에 없음")
 
         summary = grant.get("summary", "")
         if isinstance(summary, str) and len(summary) < 20:
