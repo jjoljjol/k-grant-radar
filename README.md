@@ -19,6 +19,7 @@ A static, serverless PWA. No login, no backend, no tracking. Everything you ente
 | **Annual pipeline & duplicate warnings** | Shows the 예비 → 초기 → 도약 track, the "one startup-commercialization grant per year" rule, the 3-time cap, and voucher limits. |
 | **Live announcement radar** | A second tab lists currently open announcements from local governments, techno-parks, regional agencies and the 17+ 창조경제혁신센터, collected daily from key-free public sources (K-Startup open list, bizinfo public list, CCEI JSON). Filter by `전체 / 중앙부처 / 지자체·TP / 창조경제혁신센터 / 대학·민간`, by status (`전체 / 접수중 / 접수 예정 / 일정 미정`) with a count summary, toggle `내 지역만 보기` against one of the 17 individual 시·도 (+ nationwide), and search. Cards show a `지원대상/분야 요약` plus a collapsible `심층 판독` (eligibility read vs profile, expected document checklist linked to `grants.json` documents, preference/duplicate-funding checks). Live readings are reference-only from collected text and category and do not include bonus scores — check the original notice's bonus table; curated-18 are verified against original notices. |
 | **Profile match hints** | Every card (the 18 curated grants and each live announcement) shows a 1–2 line `내 프로필 핵심 포인트` — the matching basis and what your profile should emphasize, updated live as you change age, location, certifications or keywords. |
+| **`작성` write bridge (neutral hub)** | Every grant card (curated 18 and live announcements) has a `작성` toggle. It opens a neutral hub panel that copies a clean 10–15 line grant summary (name, agency, status, budget, eligibility, cautions, documents, official source link, K-Grant Radar link — no personal data) to the clipboard, then lets the user open one of the external writing helpers with `utm_source=k-grant-radar&utm_medium=hub&utm_campaign=write_bridge&grant=<id>`: 위비즈 (webiz.im), 독스헌트/DocsHunt (docshunt.ai), genDOC (gendoc.ai). K-Grant Radar does not write applications; `공고 정보만 복사` always stays neutral and first. Partners live in `WRITE_BRIDGE_PARTNERS` in `assets/core.js` (`{id, name, url, utmCampaign, badge, description, brandColor, brandStrong, brandText, brandSoft, deepLinkTemplate}`) — adding a service is one array entry; `deepLinkTemplate` is reserved for partners that later support grant deep links. |
 | **PWA** | Installable, offline-capable (`sw.js`), light/dark themes, mobile-first. AdSense-enabled. |
 
 ## Covered programs (18, checked 2026-12-24)
@@ -153,6 +154,8 @@ MIT © 2026 jjoljjol · brand **AIorSI** · <https://github.com/jjoljjol>
 제공하는 정적 PWA입니다. 서버가 없고 로그인도 없으며, 입력값은 브라우저 localStorage에만 저장됩니다.
 
 - 사업계획서 작성 대행은 하지 않습니다. 자격·서류·일정 확인만 합니다.
+- 공고 카드의 `작성` 토글은 지원서를 대신 써 주지 않고, 공고 요약만 클립보드에 복사해 외부 작성 도우미(위비즈 · 독스헌트 · genDOC)로 연결하는 **중립 허브**입니다. `공고 정보만 복사` 버튼은 어느 서비스에도 종속되지 않습니다.
+- 기본 정렬(적합도순)과 레이더에서는 `모두의 창업 프로젝트`를 최상단 1순위로 고정합니다.
 - 모든 수치는 2026년 공고문과 2027년 창업지원사업 통합공고(제2026-693호, 2026-12-24) 기준이며, 카드마다 원문 출처 링크와 확인일이 붙어 있습니다.
 - 실행: `python3 -m http.server 8000` → <http://localhost:8000>
 - 검증: `python3 scripts/validate_data.py`, `python3 -m unittest discover -s tests -v`
