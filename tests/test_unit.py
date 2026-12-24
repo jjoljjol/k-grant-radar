@@ -1493,7 +1493,7 @@ class WriteBridgeTests(unittest.TestCase):
 
     WRITE_EXPECT = [
         ("복사하고 위비즈 열기 ↗", "https://webiz.im/", "rgb(26, 111, 225)", "외부 작성 도우미 · 위비즈 (webiz.im)"),
-        ("복사하고 독스헌트 (DocsHunt) 열기 ↗", "https://docshunt.ai/", "rgb(30, 109, 246)", "외부 작성 도우미 · 독스헌트 (DocsHunt) · docshunt.ai"),
+        ("복사하고 독스헌트 열기 ↗", "https://docshunt.ai/", "rgb(30, 109, 246)", "외부 작성 도우미 · 독스헌트 (DocsHunt) · docshunt.ai"),
         ("복사하고 genDOC 열기 ↗", "https://gendoc.ai/", "rgb(37, 99, 235)", "외부 작성 도우미 · genDOC (gendoc.ai)"),
     ]
 
@@ -1835,6 +1835,78 @@ class WriteBridgeTests(unittest.TestCase):
         self.assertIsNotNone(box)
         self.assertGreaterEqual(box["x"], 0)
         self.assertLessEqual(box["x"] + box["width"], metrics["cw"] + 1)
+        mobile_ctx.close()
+
+    def test_write_buttons_equal_size_aligned_desktop_and_mobile(self):
+        """작성 패널 버튼: 중립 복사 버튼은 별도 한 줄, 파트너 3개는 동일 폭·높이(44px) 그리드 정렬."""
+        self.reset_page()
+        panel = self.open_write_panel()
+        geo = panel.evaluate(
+            """(panel) => {
+                const rect = el => { const r = el.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; };
+                const btns = [...panel.querySelectorAll('.write-panel__actions .btn')].map(b => ({
+                    text: b.innerText.trim(), ...rect(b),
+                    clipped: b.scrollWidth > b.clientWidth + 1
+                }));
+                const cards = [...panel.querySelectorAll('.write-partner')].map(c => {
+                    const r = c.getBoundingClientRect();
+                    const dot = c.querySelector('.write-partner__dot').getBoundingClientRect();
+                    const badge = c.querySelector('.write-partner__badge').getBoundingClientRect();
+                    return {
+                        h: r.height,
+                        dotCenter: Math.round(dot.top + dot.height / 2 - r.top),
+                        badgeCenter: Math.round(badge.top + badge.height / 2 - r.top),
+                        badgeRight: Math.round(r.right - badge.right)
+                    };
+                });
+                return {btns, cards};
+            }"""
+        )
+        btns = geo["btns"]
+        self.assertEqual(len(btns), 4)
+        copy_btn, partners = btns[0], btns[1:]
+        self.assertEqual(copy_btn["text"], "공고 정보만 복사")
+        # 중립 복사 버튼은 단독 한 줄(전체 폭), 파트너 3개는 그 아래 같은 줄·동일 크기
+        self.assertGreater(copy_btn["w"], partners[0]["w"] * 2)
+        self.assertTrue(all(b["y"] > copy_btn["y"] + 20 for b in partners))
+        self.assertEqual(len({round(b["y"]) for b in partners}), 1)
+        self.assertLessEqual(max(b["w"] for b in partners) - min(b["w"] for b in partners), 1)
+        self.assertTrue(all(round(b["h"]) == 44 for b in btns), btns)
+        self.assertTrue(all(not b["clipped"] for b in btns), btns)
+        self.assertLessEqual(max(b["x"] for b in partners) + partners[-1]["w"], copy_btn["x"] + copy_btn["w"] + 1)
+        # 파트너 카드 3개 동일 높이 + 좌측 점·우측 배지 세로 중앙 정렬
+        cards = geo["cards"]
+        self.assertEqual(len(cards), 3)
+        self.assertLessEqual(max(c["h"] for c in cards) - min(c["h"] for c in cards), 1)
+        for c in cards:
+            self.assertLessEqual(abs(c["dotCenter"] - c["badgeCenter"]), 1)
+            self.assertLessEqual(abs(c["dotCenter"] - c["h"] / 2), 1.5)
+
+        # 모바일(<=640px): 4개 버튼이 같은 폭·높이(44px)로 세로 스택
+        mobile_ctx = self.browser.new_context(viewport={"width": 390, "height": 844})
+        mobile = mobile_ctx.new_page()
+        mobile.goto(self.server.url + "index.html", wait_until="domcontentloaded")
+        mobile.wait_for_selector("#radarBlips .blip", timeout=8000)
+        mobile.wait_for_selector("#g-modoo-startup [data-write-toggle]", timeout=8000)
+        mobile.click("#g-modoo-startup [data-write-toggle]")
+        mobile.wait_for_timeout(150)
+        m = mobile.evaluate(
+            """() => {
+                const panel = document.querySelector('#g-modoo-startup .write-panel');
+                return [...panel.querySelectorAll('.write-panel__actions .btn')].map(b => {
+                    const r = b.getBoundingClientRect();
+                    return {x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
+                            clipped: b.scrollWidth > b.clientWidth + 1};
+                });
+            }"""
+        )
+        self.assertEqual(len(m), 4)
+        self.assertTrue(all(x["h"] == 44 for x in m), m)
+        self.assertLessEqual(max(x["w"] for x in m) - min(x["w"] for x in m), 1)
+        self.assertEqual(len({x["x"] for x in m}), 1)
+        self.assertEqual([x["y"] for x in m], sorted(x["y"] for x in m))
+        self.assertEqual(len({x["y"] for x in m}), 4)
+        self.assertTrue(all(not x["clipped"] for x in m), m)
         mobile_ctx.close()
 
     def test_no_console_errors(self):

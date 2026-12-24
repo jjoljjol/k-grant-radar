@@ -376,9 +376,11 @@
     }).join('');
     var partnerButtons = WRITE_PARTNERS.map(function (p) {
       var href = K.writePartnerUrl(p.id, id);
+      var shortName = String(p.name || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim() || p.name;
       return '<a class="btn write-panel__open" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"' +
         ' data-write-open="' + esc(p.id) + '" data-write-kind="' + esc(kind) + '" data-write-id="' + esc(id) + '"' +
-        ' style="' + partnerStyle(p) + '">' + esc('복사하고 ' + p.name + ' 열기 ↗') + '</a>';
+        ' style="' + partnerStyle(p) + '" title="' + esc('복사하고 ' + p.name + ' 열기') + '"' +
+        ' aria-label="' + esc('공고 정보를 복사하고 ' + p.name + ' 열기 (새 탭)') + '">' + esc('복사하고 ' + shortName + ' 열기 ↗') + '</a>';
     }).join('');
     return '<div class="write-bridge" data-write-bridge="' + esc(key) + '">' +
       '<div class="write-bridge__bar">' +
@@ -400,7 +402,7 @@
           '<pre class="write-panel__fulltext" id="' + esc(pid) + '-full" data-write-full="' + esc(key) + '" hidden>' + esc(text) + '</pre>' +
         '</div>' +
         '<div class="write-panel__actions">' +
-          '<button class="btn write-panel__copy" type="button" data-write-copy="' + esc(key) + '">공고 정보만 복사</button>' +
+          '<button class="btn write-panel__copy" type="button" data-write-copy="' + esc(key) + '" aria-label="공고 정보만 복사 — 클립보드에 복사">공고 정보만 복사</button>' +
           partnerButtons +
         '</div>' +
         '<p class="write-panel__status" role="status" aria-live="polite" data-write-status="' + esc(key) + '"></p>' +
