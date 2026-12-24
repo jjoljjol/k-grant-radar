@@ -213,7 +213,7 @@ class DataTests(unittest.TestCase):
         sw = (ROOT / "sw.js").read_text(encoding="utf-8")
         m = re.search(r"const VERSION = 'kgr-v(\d+)\.(\d+)\.(\d+)'", sw)
         self.assertIsNotNone(m)
-        self.assertGreaterEqual(tuple(int(x) for x in m.groups()), (1, 3, 0))
+        self.assertGreaterEqual(tuple(int(x) for x in m.groups()), (1, 6, 0))
 
     # --- 실시간 공고 데이터 -------------------------------------------------
     def test_live_data_validates(self):
@@ -1483,6 +1483,436 @@ class LiveRadarTests(unittest.TestCase):
         self.page.click('#agencyChips [data-agency="all"]')
         self.page.click("#viewTabCore")
         self.page.wait_for_timeout(120)
+        self.assertEqual(self.errors, [], msg=" | ".join(self.errors))
+
+
+
+@unittest.skipUnless(HAS_BROWSER, "Playwright/Chromium이 없어 브라우저 테스트를 건너뜁니다")
+class WriteBridgeTests(unittest.TestCase):
+    """공고 상세 '작성' 토글 — 요약 클립보드 자동 복사 + 외부 작성 도우미 중립 허브 브리지."""
+
+    WRITE_EXPECT = [
+        ("복사하고 위비즈 열기 ↗", "https://webiz.im/", "rgb(26, 111, 225)", "외부 작성 도우미 · 위비즈 (webiz.im)"),
+        ("복사하고 독스헌트 열기 ↗", "https://docshunt.ai/", "rgb(30, 109, 246)", "외부 작성 도우미 · 독스헌트 (DocsHunt) · docshunt.ai"),
+        ("복사하고 genDOC 열기 ↗", "https://gendoc.ai/", "rgb(37, 99, 235)", "외부 작성 도우미 · genDOC (gendoc.ai)"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(BROWSER_DIR))
+        ensure_chromium_libs()
+        from playwright.sync_api import sync_playwright
+        cls.server = Server().__enter__()
+        cls._pw = sync_playwright().start()
+        cls.browser = cls._pw.chromium.launch()
+        cls.context = cls.browser.new_context(viewport={"width": 1280, "height": 900})
+        cls.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        # 파트너 새 탭은 외부 네트워크 대신 스텁으로 응답해 팝업 URL만 확인한다
+        for pattern in ("https://webiz.im/**", "https://docshunt.ai/**", "https://gendoc.ai/**"):
+            cls.context.route(pattern, lambda route: route.fulfill(status=200, content_type="text/html", body="<html><body>partner stub</body></html>"))
+        cls.page = cls.context.new_page()
+        cls.errors = []
+        cls.page.on("pageerror", lambda e: cls.errors.append(str(e)))
+        cls.page.on("console", cls._on_console)
+        cls.page.goto(cls.server.url + "index.html", wait_until="domcontentloaded")
+        cls.page.wait_for_selector("#radarBlips .blip", timeout=8000)
+        cls.page.wait_for_selector("#g-modoo-startup [data-write-toggle]", timeout=8000)
+
+    @classmethod
+    def _on_console(cls, msg):
+        if msg.type != "error":
+            return
+        text = msg.text
+        if "adsbygoogle" in text or "net::ERR" in text or "Failed to load resource" in text:
+            return
+        cls.errors.append(text)
+
+    @classmethod
+    def tearDownClass(cls):
+        try:
+            cls.browser.close()
+        finally:
+            cls._pw.stop()
+            cls.server.__exit__(None, None, None)
+
+    def reset_page(self):
+        self.page.reload(wait_until="domcontentloaded")
+        self.page.wait_for_selector("#radarBlips .blip", timeout=8000)
+        self.page.wait_for_selector("#g-modoo-startup [data-write-toggle]", timeout=8000)
+
+    def open_write_panel(self, card_selector="#g-modoo-startup"):
+        self.page.click(f"{card_selector} [data-write-toggle]")
+        panel = self.page.locator(f"{card_selector} .write-panel")
+        panel.wait_for(state="visible", timeout=3000)
+        return panel
+
+    def test_write_summary_text_builder(self):
+        out = self.page.evaluate(
+            """() => {
+                const data = window.__KGR_DATA__;
+                const now = new Date('2026-12-24T17:00:00+09:00');
+                const get = id => data.grants.find(g => g.id === id);
+                const ids = ['modoo-startup', 'pre-startup-package', 'youth-academy'];
+                const res = {};
+                for (const id of ids) res[id] = window.KGR.writeSummary(get(id), data, now);
+                const all = {};
+                for (const g of data.grants) all[g.id] = window.KGR.writeSummary(g, data, now);
+                const liveItem = window.__KGR_LIVE__.items.find(it => it.support) || window.__KGR_LIVE__.items[0];
+                return {
+                  res, all,
+                  live: window.KGR.liveWriteSummary(liveItem, data, now),
+                  preview: window.KGR.writePreview(res['modoo-startup'], 5),
+                  partners: window.KGR.WRITE_BRIDGE_PARTNERS,
+                  labels: window.KGR.WRITE_BRIDGE_PARTNERS.map(p => window.KGR.writePartnerLabel(p)),
+                  urls: window.KGR.WRITE_BRIDGE_PARTNERS.map(p => window.KGR.writePartnerUrl(p.id, 'modoo-startup')),
+                  webizUrl: window.KGR.writeBridgeUrl('modoo-startup'),
+                  templateUrl: window.KGR.writePartnerUrl({id:'t', name:'T', host:'t.example', url:'https://t.example/', utmCampaign:'write_bridge', deepLinkTemplate:'https://t.example/write?grant={grant}'}, 'modoo-startup')
+                };
+            }"""
+        )
+        modoo = out["res"]["modoo-startup"]
+        self.assertTrue(modoo.startswith("[모두의 창업 프로젝트]"))
+        for label in [
+            "주관·운영:", "상태:", "지원 규모·예산:", "핵심 자격:", "주의사항:", "구비서류:",
+            "공식 출처:", "원문 링크:",
+            "K-Grant Radar: https://jjoljjol.github.io/k-grant-radar/#g-modoo-startup",
+        ]:
+            self.assertIn(label, modoo)
+        self.assertIn("2월 또는 3월", modoo)
+        self.assertIn("4,411억원", modoo)
+
+        pre = out["res"]["pre-startup-package"]
+        self.assertTrue(pre.startswith("[예비창업패키지]"))
+        self.assertIn("2027년 통합공고", pre)
+        self.assertIn("미포함", pre)
+
+        youth = out["res"]["youth-academy"]
+        self.assertTrue(youth.startswith("[청년창업사관학교"))
+        self.assertIn("300억", youth)
+        self.assertIn("다년제", youth)
+
+        for gid, text in out["all"].items():
+            n = len(text.splitlines())
+            self.assertGreaterEqual(n, 10, f"{gid}: {n}줄")
+            self.assertLessEqual(n, 15, f"{gid}: {n}줄")
+            self.assertIn("K-Grant Radar: https://jjoljjol.github.io/k-grant-radar/#g-", text, gid)
+            self.assertIn("원문 링크: https://", text, gid)
+            self.assertNotIn("박종봉", text, gid)
+            self.assertNotIn("jbpark", text, gid)
+
+        live = out["live"]
+        self.assertTrue(live.startswith("["))
+        self.assertIn("원문 링크: https://", live)
+        self.assertIn("K-Grant Radar: https://jjoljjol.github.io/k-grant-radar/", live)
+        self.assertLessEqual(len(live.splitlines()), 15)
+
+        preview = out["preview"].splitlines()
+        self.assertEqual(len(preview), 6)
+        self.assertEqual(preview[-1], "…")
+        self.assertTrue(preview[0].startswith("[모두의 창업 프로젝트]"))
+
+        partners = out["partners"]
+        self.assertEqual([p["id"] for p in partners], ["webiz", "docshunt", "gendoc"])
+        self.assertEqual([p["name"] for p in partners], ["위비즈", "독스헌트 (DocsHunt)", "genDOC"])
+        self.assertEqual([p["url"] for p in partners], ["https://webiz.im/", "https://docshunt.ai/", "https://gendoc.ai/"])
+        self.assertEqual([p["badge"] for p in partners], ["협업 중", "외부 서비스", "외부 서비스"])
+        self.assertEqual(out["labels"], [row[3] for row in self.WRITE_EXPECT])
+        for p in partners:
+            self.assertRegex(p["brandColor"], r"^#[0-9a-fA-F]{6}$", p["id"])
+            self.assertRegex(p["brandStrong"], r"^#[0-9a-fA-F]{6}$", p["id"])
+            self.assertRegex(p["brandSoft"], r"^#[0-9a-fA-F]{6}$", p["id"])
+            self.assertIsNone(p["deepLinkTemplate"], p["id"])
+        for idx, (_, base, _, _) in enumerate(self.WRITE_EXPECT):
+            self.assertEqual(
+                out["urls"][idx],
+                base + "?utm_source=k-grant-radar&utm_medium=hub&utm_campaign=write_bridge&grant=modoo-startup",
+            )
+        self.assertEqual(out["webizUrl"], out["urls"][0])
+        self.assertEqual(
+            out["templateUrl"],
+            "https://t.example/write?grant=modoo-startup&utm_source=k-grant-radar&utm_medium=hub&utm_campaign=write_bridge&grant=modoo-startup",
+        )
+
+    def test_modoo_startup_is_first_in_default_list_and_radar(self):
+        self.reset_page()
+        out = self.page.evaluate(
+            """() => {
+                const ids = Array.from(document.querySelectorAll('#grants .grant')).map(e => e.dataset.id);
+                const topBlip = document.querySelector('#radarBlips .blip').dataset.id;
+                const rows = window.KGR.visibleGrants(
+                    window.__KGR_DATA__.grants, window.__KGR_APP__.state.profile, [], {},
+                    {q:'', filter:'all', sort:'fit'}, new Date('2026-12-24T17:00:00+09:00')
+                ).map(r => r.grant.id);
+                const pts = window.KGR.radarPoints([
+                    {id:'other', combined:100}, {id:'modoo-startup', combined:10, pin:1}
+                ], 200, 200, 176);
+                return {
+                    ids, topBlip, rows,
+                    modooY: pts.find(p => p.id === 'modoo-startup').y,
+                    otherY: pts.find(p => p.id === 'other').y
+                };
+            }"""
+        )
+        self.assertEqual(out["ids"][0], "modoo-startup")
+        self.assertEqual(out["rows"][0], "modoo-startup")
+        self.assertLess(out["rows"].index("modoo-startup"), out["rows"].index("pre-startup-package"))
+        self.assertEqual(out["topBlip"], "modoo-startup")
+        self.assertLess(out["modooY"], out["otherY"])
+
+    def test_write_toggle_panel_partner_buttons_and_copy(self):
+        self.reset_page()
+        sel = "#g-modoo-startup"
+        toggle = self.page.locator(f"{sel} [data-write-toggle]")
+        self.assertTrue(toggle.is_visible())
+        self.assertEqual(toggle.inner_text().strip(), "작성")
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+        panel = self.page.locator(f"{sel} .write-panel")
+        self.assertTrue(panel.is_hidden())
+
+        toggle.click()
+        panel.wait_for(state="visible", timeout=3000)
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+        text = panel.inner_text()
+        self.assertIn("지원서는 직접 고민해서 작성하세요 · K-Grant Radar는 공고 요약만 복사해 외부 작성 도우미로 연결하는 중립 허브입니다.", text)
+        for _, _, _, label in self.WRITE_EXPECT:
+            self.assertIn(label, text)
+        self.assertEqual(panel.locator(".write-partner__badge").all_inner_texts(), ["협업 중", "외부 서비스", "외부 서비스"])
+
+        # 중립 복사 버튼이 항상 맨 앞
+        buttons = panel.locator(".write-panel__actions .btn")
+        self.assertEqual(buttons.nth(0).inner_text().strip(), "공고 정보만 복사")
+        self.assertEqual(buttons.nth(0).evaluate("el => el.tagName"), "BUTTON")
+
+        anchors = panel.locator("a.write-panel__open")
+        self.assertEqual(anchors.count(), 3)
+        for i, (label, base, rgb, _) in enumerate(self.WRITE_EXPECT):
+            a = anchors.nth(i)
+            self.assertEqual(a.inner_text().strip(), label)
+            self.assertEqual(
+                a.get_attribute("href"),
+                base + "?utm_source=k-grant-radar&utm_medium=hub&utm_campaign=write_bridge&grant=modoo-startup",
+            )
+            self.assertEqual(a.get_attribute("target"), "_blank")
+            rel = a.get_attribute("rel") or ""
+            self.assertIn("noopener", rel)
+            self.assertIn("noreferrer", rel)
+            self.assertEqual(a.evaluate("el => getComputedStyle(el).backgroundColor"), rgb)
+            self.assertEqual(a.evaluate("el => getComputedStyle(el).color"), "rgb(255, 255, 255)")
+            chip = panel.locator(".write-partner").nth(i)
+            self.assertEqual(chip.evaluate("el => getComputedStyle(el).borderLeftColor"), rgb)
+
+        preview = panel.locator("[data-write-preview]").inner_text()
+        self.assertTrue(preview.startswith("[모두의 창업 프로젝트]"))
+        self.assertIn("…", preview)
+        self.assertLessEqual(len(preview.splitlines()), 6)
+
+        panel.locator("[data-write-more]").click()
+        full = panel.locator("[data-write-full]")
+        self.assertTrue(full.is_visible())
+        self.assertIn("K-Grant Radar: https://jjoljjol.github.io/k-grant-radar/#g-modoo-startup", full.inner_text())
+
+        # 복사 전용 버튼: 클립보드 복사 + 토스트
+        self.page.evaluate("() => navigator.clipboard.writeText('reset')")
+        panel.locator("[data-write-copy]").click()
+        self.page.wait_for_function(
+            "() => document.querySelector('#g-modoo-startup [data-write-status]').textContent.includes('복사됨')",
+            timeout=3000,
+        )
+        self.assertEqual(self.page.inner_text("#toast"), "공고 정보 복사됨! 붙여넣기 하세요")
+        self.assertEqual(panel.locator("[data-write-status]").inner_text(), "공고 정보 복사됨! 붙여넣기 하세요")
+        clip = self.page.evaluate("() => navigator.clipboard.readText()")
+        self.assertTrue(clip.startswith("[모두의 창업 프로젝트]"))
+        self.assertIn("구비서류:", clip)
+        self.assertIn("K-Grant Radar: https://jjoljjol.github.io/k-grant-radar/#g-modoo-startup", clip)
+
+        toggle.click()
+        self.assertTrue(panel.is_hidden())
+        self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+
+    def test_write_open_copies_then_opens_partner_with_utm(self):
+        self.reset_page()
+        panel = self.open_write_panel()
+        anchors = panel.locator("a.write-panel__open")
+        for i, (_, base, _, _) in enumerate(self.WRITE_EXPECT):
+            self.page.evaluate("() => navigator.clipboard.writeText('reset')")
+            with self.context.expect_page() as popup_info:
+                anchors.nth(i).click()
+            popup = popup_info.value
+            popup.wait_for_load_state("domcontentloaded")
+            self.assertEqual(
+                popup.url,
+                base + "?utm_source=k-grant-radar&utm_medium=hub&utm_campaign=write_bridge&grant=modoo-startup",
+            )
+            popup.close()
+            self.page.wait_for_function(
+                "() => document.querySelector('#g-modoo-startup [data-write-status]').textContent.includes('복사됨')",
+                timeout=3000,
+            )
+            self.assertEqual(panel.locator("[data-write-status]").inner_text(), "공고 정보 복사됨! 붙여넣기 하세요")
+            clip = self.page.evaluate("() => navigator.clipboard.readText()")
+            self.assertTrue(clip.startswith("[모두의 창업 프로젝트]"), f"파트너 {i}: 클립보드")
+            self.assertIn("원문 링크: https://", clip)
+        self.assertEqual(self.errors, [], msg=" | ".join(self.errors))
+
+    def test_clipboard_fallback_textarea_and_failure_message(self):
+        page = self.context.new_page()
+        page.goto(self.server.url + "index.html", wait_until="domcontentloaded")
+        page.wait_for_selector("#g-modoo-startup [data-write-toggle]", timeout=8000)
+        page.evaluate(
+            """() => {
+                window.__fallbackCalls = [];
+                const orig = document.execCommand.bind(document);
+                document.execCommand = (cmd) => { window.__fallbackCalls.push(cmd); return orig(cmd); };
+                Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+            }"""
+        )
+        page.click("#g-modoo-startup [data-write-toggle]")
+        page.click("#g-modoo-startup [data-write-copy]")
+        page.wait_for_function(
+            "() => document.querySelector('#g-modoo-startup [data-write-status]').textContent.includes('복사됨')",
+            timeout=3000,
+        )
+        self.assertEqual(page.inner_text("#g-modoo-startup [data-write-status]"), "공고 정보 복사됨! 붙여넣기 하세요")
+        self.assertIn("copy", page.evaluate("() => window.__fallbackCalls"))
+
+        # 폴백도 실패하면 실패 안내 + 전체 요약 펼침
+        page.evaluate("() => { document.execCommand = () => false; }")
+        page.click("#g-modoo-startup [data-write-copy]")
+        page.wait_for_function(
+            "() => document.querySelector('#g-modoo-startup [data-write-status]').textContent.includes('복사에 실패')",
+            timeout=3000,
+        )
+        self.assertIn("복사에 실패했습니다", page.inner_text("#g-modoo-startup [data-write-status]"))
+        self.assertTrue(page.locator("#g-modoo-startup [data-write-full]").is_visible())
+        page.close()
+
+    def test_live_card_write_toggle_and_copy(self):
+        self.reset_page()
+        self.page.click("#viewTabLive")
+        self.page.wait_for_selector("#liveList .live-card", timeout=5000)
+        card = self.page.locator("#liveList .live-card").first
+        card_id = card.get_attribute("data-id")
+        toggle = card.locator("[data-write-toggle]")
+        self.assertEqual(toggle.inner_text().strip(), "작성")
+        toggle.click()
+        panel = card.locator(".write-panel")
+        panel.wait_for(state="visible", timeout=3000)
+        self.assertIn("중립 허브", panel.inner_text())
+        hrefs = panel.locator("a.write-panel__open").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+        self.assertEqual(len(hrefs), 3)
+        for idx, (_, base, _, _) in enumerate(self.WRITE_EXPECT):
+            self.assertEqual(
+                hrefs[idx],
+                base + "?utm_source=k-grant-radar&utm_medium=hub&utm_campaign=write_bridge&grant=" + card_id,
+            )
+        self.page.evaluate("() => navigator.clipboard.writeText('reset')")
+        panel.locator("[data-write-copy]").click()
+        self.page.wait_for_function(
+            """(id) => {
+                const el = document.querySelector('#liveList .live-card[data-id="' + id + '"] [data-write-status]');
+                return !!el && el.textContent.includes('복사됨');
+            }""",
+            arg=card_id,
+            timeout=3000,
+        )
+        clip = self.page.evaluate("() => navigator.clipboard.readText()")
+        self.assertTrue(clip.startswith("["))
+        self.assertIn("원문 링크: https://", clip)
+        self.assertIn("K-Grant Radar: https://jjoljjol.github.io/k-grant-radar/", clip)
+        self.page.click("#viewTabCore")
+
+    def test_no_horizontal_overflow_mobile_with_write_panel(self):
+        mobile_ctx = self.browser.new_context(viewport={"width": 390, "height": 844})
+        mobile = mobile_ctx.new_page()
+        mobile.goto(self.server.url + "index.html", wait_until="domcontentloaded")
+        mobile.wait_for_selector("#radarBlips .blip", timeout=8000)
+        mobile.wait_for_selector("#g-modoo-startup [data-write-toggle]", timeout=8000)
+        mobile.click("#g-modoo-startup [data-write-toggle]")
+        mobile.wait_for_timeout(150)
+        metrics = mobile.evaluate("() => ({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+        self.assertLessEqual(metrics["sw"], metrics["cw"] + 1, f"가로 넘침: {metrics}")
+        box = mobile.locator("#g-modoo-startup .write-panel").bounding_box()
+        self.assertIsNotNone(box)
+        self.assertGreaterEqual(box["x"], 0)
+        self.assertLessEqual(box["x"] + box["width"], metrics["cw"] + 1)
+        mobile_ctx.close()
+
+    def test_write_buttons_equal_size_aligned_desktop_and_mobile(self):
+        """작성 패널 버튼: 중립 복사 버튼은 별도 한 줄, 파트너 3개는 동일 폭·높이(44px) 그리드 정렬."""
+        self.reset_page()
+        panel = self.open_write_panel()
+        geo = panel.evaluate(
+            """(panel) => {
+                const rect = el => { const r = el.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; };
+                const btns = [...panel.querySelectorAll('.write-panel__actions .btn')].map(b => ({
+                    text: b.innerText.trim(), ...rect(b),
+                    clipped: b.scrollWidth > b.clientWidth + 1
+                }));
+                const cards = [...panel.querySelectorAll('.write-partner')].map(c => {
+                    const r = c.getBoundingClientRect();
+                    const dot = c.querySelector('.write-partner__dot').getBoundingClientRect();
+                    const badge = c.querySelector('.write-partner__badge').getBoundingClientRect();
+                    return {
+                        h: r.height,
+                        dotCenter: Math.round(dot.top + dot.height / 2 - r.top),
+                        badgeCenter: Math.round(badge.top + badge.height / 2 - r.top),
+                        badgeRight: Math.round(r.right - badge.right)
+                    };
+                });
+                return {btns, cards};
+            }"""
+        )
+        btns = geo["btns"]
+        self.assertEqual(len(btns), 4)
+        copy_btn, partners = btns[0], btns[1:]
+        self.assertEqual(copy_btn["text"], "공고 정보만 복사")
+        # 중립 복사 버튼은 단독 한 줄(전체 폭), 파트너 3개는 그 아래 같은 줄·동일 크기
+        self.assertGreater(copy_btn["w"], partners[0]["w"] * 2)
+        self.assertTrue(all(b["y"] > copy_btn["y"] + 20 for b in partners))
+        self.assertEqual(len({round(b["y"]) for b in partners}), 1)
+        self.assertLessEqual(max(b["w"] for b in partners) - min(b["w"] for b in partners), 1)
+        self.assertTrue(all(round(b["h"]) == 44 for b in btns), btns)
+        self.assertTrue(all(not b["clipped"] for b in btns), btns)
+        self.assertLessEqual(max(b["x"] for b in partners) + partners[-1]["w"], copy_btn["x"] + copy_btn["w"] + 1)
+        # 파트너 카드 3개 동일 높이 + 좌측 점·우측 배지 세로 중앙 정렬
+        cards = geo["cards"]
+        self.assertEqual(len(cards), 3)
+        self.assertLessEqual(max(c["h"] for c in cards) - min(c["h"] for c in cards), 1)
+        for c in cards:
+            self.assertLessEqual(abs(c["dotCenter"] - c["badgeCenter"]), 1)
+            self.assertLessEqual(abs(c["dotCenter"] - c["h"] / 2), 1.5)
+
+        # 모바일(<=640px): 4개 버튼이 같은 폭·높이(44px)로 세로 스택
+        mobile_ctx = self.browser.new_context(viewport={"width": 390, "height": 844})
+        mobile = mobile_ctx.new_page()
+        mobile.goto(self.server.url + "index.html", wait_until="domcontentloaded")
+        mobile.wait_for_selector("#radarBlips .blip", timeout=8000)
+        mobile.wait_for_selector("#g-modoo-startup [data-write-toggle]", timeout=8000)
+        mobile.click("#g-modoo-startup [data-write-toggle]")
+        mobile.wait_for_timeout(150)
+        m = mobile.evaluate(
+            """() => {
+                const panel = document.querySelector('#g-modoo-startup .write-panel');
+                return [...panel.querySelectorAll('.write-panel__actions .btn')].map(b => {
+                    const r = b.getBoundingClientRect();
+                    return {x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
+                            clipped: b.scrollWidth > b.clientWidth + 1};
+                });
+            }"""
+        )
+        self.assertEqual(len(m), 4)
+        self.assertTrue(all(x["h"] == 44 for x in m), m)
+        self.assertLessEqual(max(x["w"] for x in m) - min(x["w"] for x in m), 1)
+        self.assertEqual(len({x["x"] for x in m}), 1)
+        self.assertEqual([x["y"] for x in m], sorted(x["y"] for x in m))
+        self.assertEqual(len({x["y"] for x in m}), 4)
+        self.assertTrue(all(not x["clipped"] for x in m), m)
+        mobile_ctx.close()
+
+    def test_no_console_errors(self):
+        self.reset_page()
+        self.open_write_panel()
+        self.page.click("#g-modoo-startup [data-write-more]")
         self.assertEqual(self.errors, [], msg=" | ".join(self.errors))
 
 

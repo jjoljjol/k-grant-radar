@@ -48,6 +48,7 @@
     liveDocs: {},
     openDetails: {},
     openLiveDetails: {},
+    writeOpen: {},
     now: new Date()
   };
 
@@ -226,7 +227,7 @@
     });
 
     var items = Object.keys(byId).map(function (id) {
-      return { id: id, combined: byId[id].sc.combined };
+      return { id: id, combined: byId[id].sc.combined, pin: id === K.TOP_GRANT_ID ? 1 : 0 };
     });
     var pts = K.radarPoints(items, 200, 200, 176);
 
@@ -336,6 +337,235 @@
     return '<div class="detail-block' + (wide ? ' detail-block--wide' : '') + '"><h4>' + esc(title) + '</h4>' + bodyHtml + '</div>';
   }
 
+  /* ---------------- 작성 브리지 (중립 허브) ---------------- */
+
+  var WRITE_PARTNERS = (K && K.WRITE_BRIDGE_PARTNERS) || [];
+
+  function writeKey(kind, id) { return kind + ':' + id; }
+  function writePanelId(key) { return 'write-panel-' + String(key).replace(/[^a-zA-Z0-9_-]/g, '-'); }
+
+  function partnerStyle(p) {
+    return '--brand:' + esc(p.brandColor) + ';--brand-strong:' + esc(p.brandStrong) +
+      ';--brand-text:' + esc(p.brandText) + ';--brand-soft:' + esc(p.brandSoft) + ';';
+  }
+
+  function writePanelHtml(kind, item) {
+    var id = item.id;
+    var key = writeKey(kind, id);
+    var open = !!state.writeOpen[key];
+    var text = kind === 'live'
+      ? K.liveWriteSummary(item, state.data, state.now)
+      : K.writeSummary(item, state.data, state.now);
+    var preview = K.writePreview(text, 5);
+    var pid = writePanelId(key);
+    var spectrum = WRITE_PARTNERS.map(function (p) {
+      return '<i style="background:' + esc(p.brandColor) + '"></i>';
+    }).join('');
+    var dots = WRITE_PARTNERS.map(function (p) {
+      return '<i style="background:' + esc(p.brandColor) + '"></i>';
+    }).join('');
+    var partnerCards = WRITE_PARTNERS.map(function (p) {
+      return '<div class="write-partner" data-write-partner="' + esc(p.id) + '" style="' + partnerStyle(p) + '">' +
+        '<span class="write-partner__dot" aria-hidden="true"></span>' +
+        '<div class="write-partner__body">' +
+          '<span class="write-partner__label">' + esc(K.writePartnerLabel(p)) + '</span>' +
+          '<span class="write-partner__desc">' + esc(p.description || '') + '</span>' +
+        '</div>' +
+        (p.badge ? '<span class="write-partner__badge">' + esc(p.badge) + '</span>' : '') +
+      '</div>';
+    }).join('');
+    var partnerButtons = WRITE_PARTNERS.map(function (p) {
+      var href = K.writePartnerUrl(p.id, id);
+      var shortName = String(p.name || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim() || p.name;
+      return '<a class="btn write-panel__open" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"' +
+        ' data-write-open="' + esc(p.id) + '" data-write-kind="' + esc(kind) + '" data-write-id="' + esc(id) + '"' +
+        ' style="' + partnerStyle(p) + '" title="' + esc('복사하고 ' + p.name + ' 열기') + '"' +
+        ' aria-label="' + esc('공고 정보를 복사하고 ' + p.name + ' 열기 (새 탭)') + '">' + esc('복사하고 ' + shortName + ' 열기 ↗') + '</a>';
+    }).join('');
+    return '<div class="write-bridge" data-write-bridge="' + esc(key) + '">' +
+      '<div class="write-bridge__bar">' +
+        '<button class="write-toggle" type="button" data-write-toggle="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + esc(pid) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>' +
+          '<span class="write-toggle__label">작성</span>' +
+          '<span class="write-toggle__dots" aria-hidden="true">' + dots + '</span>' +
+        '</button>' +
+        '<span class="write-bridge__hint">공고 요약을 복사해 외부 작성 도우미로 연결</span>' +
+      '</div>' +
+      '<div class="write-panel" id="' + esc(pid) + '" data-write-panel="' + esc(key) + '"' + (open ? '' : ' hidden') + '>' +
+        '<span class="write-panel__spectrum" aria-hidden="true">' + spectrum + '</span>' +
+        '<p class="write-panel__notice">지원서는 직접 고민해서 작성하세요 · K-Grant Radar는 공고 요약만 복사해 외부 작성 도우미로 연결하는 중립 허브입니다.</p>' +
+        '<div class="write-panel__partners">' + partnerCards + '</div>' +
+        '<div class="write-panel__preview-wrap">' +
+          '<span class="write-panel__label">복사될 공고 요약</span>' +
+          '<pre class="write-panel__preview" data-write-preview="' + esc(key) + '">' + esc(preview) + '</pre>' +
+          '<button class="write-panel__more" type="button" data-write-more="' + esc(key) + '" aria-expanded="false" aria-controls="' + esc(pid) + '-full">전체 요약 보기</button>' +
+          '<pre class="write-panel__fulltext" id="' + esc(pid) + '-full" data-write-full="' + esc(key) + '" hidden>' + esc(text) + '</pre>' +
+        '</div>' +
+        '<div class="write-panel__actions">' +
+          '<button class="btn write-panel__copy" type="button" data-write-copy="' + esc(key) + '" aria-label="공고 정보만 복사 — 클립보드에 복사">공고 정보만 복사</button>' +
+          partnerButtons +
+        '</div>' +
+        '<p class="write-panel__status" role="status" aria-live="polite" data-write-status="' + esc(key) + '"></p>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.setAttribute('aria-hidden', 'true');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* navigator.clipboard 우선 → 실패·미지원(비보안 컨텍스트·구형 웹뷰)이면 textarea + execCommand 폴백 */
+  function copyTextToClipboard(text) {
+    var value = String(text == null ? '' : text);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        return navigator.clipboard.writeText(value)
+          .then(function () { return true; })
+          .catch(function () { return legacyCopy(value); });
+      } catch (e) {
+        return Promise.resolve(legacyCopy(value));
+      }
+    }
+    return Promise.resolve(legacyCopy(value));
+  }
+
+  function findWritePanel(key) {
+    return document.getElementById(writePanelId(key));
+  }
+
+  function toggleWritePanel(key) {
+    var panel = findWritePanel(key);
+    if (!panel) return;
+    var open = !state.writeOpen[key];
+    state.writeOpen[key] = open;
+    panel.hidden = !open;
+    var bridge = panel.closest('.write-bridge');
+    var toggle = bridge ? $('[data-write-toggle]', bridge) : null;
+    if (toggle) toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    announce(open
+      ? '작성 도우미 패널을 열었습니다. 공고 요약을 복사해 외부 작성 도우미로 연결할 수 있습니다.'
+      : '작성 도우미 패널을 닫았습니다.');
+  }
+
+  function writeTargetFor(key) {
+    var raw = String(key || '');
+    var cut = raw.indexOf(':');
+    var kind = cut === -1 ? 'core' : raw.slice(0, cut);
+    var id = cut === -1 ? raw : raw.slice(cut + 1);
+    if (kind === 'live') {
+      var items = (state.live && Array.isArray(state.live.items)) ? state.live.items : [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id === id) return { kind: 'live', item: items[i], text: K.liveWriteSummary(items[i], state.data, state.now) };
+      }
+      return null;
+    }
+    var grants = (state.data && Array.isArray(state.data.grants)) ? state.data.grants : [];
+    for (var j = 0; j < grants.length; j++) {
+      if (grants[j].id === id) return { kind: 'core', item: grants[j], text: K.writeSummary(grants[j], state.data, state.now) };
+    }
+    return null;
+  }
+
+  function showWriteFull(panel, show) {
+    if (!panel) return;
+    var pre = $('[data-write-full]', panel);
+    var more = $('[data-write-more]', panel);
+    if (pre) pre.hidden = !show;
+    if (more) {
+      more.setAttribute('aria-expanded', show ? 'true' : 'false');
+      more.textContent = show ? '요약 접기' : '전체 요약 보기';
+    }
+  }
+
+  function toggleWriteFull(button) {
+    var panel = button.closest('.write-panel');
+    var pre = panel ? $('[data-write-full]', panel) : null;
+    if (!pre) return;
+    showWriteFull(panel, pre.hidden);
+  }
+
+  function selectWriteText(key) {
+    var panel = findWritePanel(key);
+    var pre = panel ? $('[data-write-full]', panel) : null;
+    if (!pre || !window.getSelection) return;
+    try {
+      showWriteFull(panel, true);
+      var range = document.createRange();
+      range.selectNodeContents(pre);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) { /* 선택 실패는 무시 */ }
+  }
+
+  function setWriteStatus(key, message, ok) {
+    var panel = findWritePanel(key);
+    var el = panel ? $('[data-write-status]', panel) : null;
+    if (el) {
+      el.textContent = message;
+      el.classList.toggle('is-error', !ok);
+    }
+    toast(message);
+    announce(message);
+  }
+
+  function handleWriteCopy(key) {
+    var target = writeTargetFor(key);
+    if (!target) return;
+    copyTextToClipboard(target.text).then(function (ok) {
+      if (ok) {
+        setWriteStatus(key, '공고 정보 복사됨! 붙여넣기 하세요', true);
+      } else {
+        selectWriteText(key);
+        setWriteStatus(key, '복사에 실패했습니다. 표시된 요약을 길게 눌러 직접 복사하세요.', false);
+      }
+    });
+  }
+
+  function handleWriteClick(e) {
+    var toggle = e.target.closest('[data-write-toggle]');
+    if (toggle) {
+      toggleWritePanel(toggle.getAttribute('data-write-toggle'));
+      return true;
+    }
+    var more = e.target.closest('[data-write-more]');
+    if (more) {
+      e.preventDefault();
+      toggleWriteFull(more);
+      return true;
+    }
+    var copy = e.target.closest('[data-write-copy]');
+    if (copy) {
+      e.preventDefault();
+      handleWriteCopy(copy.getAttribute('data-write-copy'));
+      return true;
+    }
+    var opener = e.target.closest('[data-write-open]');
+    if (opener) {
+      /* 앵커 기본 동작(새 탭 + noopener noreferrer)은 그대로 두고 복사만 먼저 실행한다 */
+      handleWriteCopy(writeKey(opener.getAttribute('data-write-kind'), opener.getAttribute('data-write-id')));
+      return true;
+    }
+    return false;
+  }
+
   function cardHtml(row) {
     var g = row.grant;
     var ev = row.ev;
@@ -426,6 +656,7 @@
         '</dl>' +
         renderReasons(ev) +
       '</div>' +
+      writePanelHtml('core', g) +
       detail +
       '</article>';
   }
@@ -560,6 +791,7 @@
           }).join('') +
         '</dl>' +
       '</div>' +
+      writePanelHtml('live', it) +
       liveDeepHtml(it) +
       '</article>';
   }
@@ -959,8 +1191,14 @@
       renderList();
     });
 
+    /* 실시간 공고 카드: 작성 브리지 토글·복사 */
+    $('#liveList').addEventListener('click', function (e) {
+      handleWriteClick(e);
+    });
+
     /* 카드 내부 */
     $('#grants').addEventListener('click', function (e) {
+      if (handleWriteClick(e)) return;
       var star = e.target.closest('[data-star]');
       if (star) {
         e.preventDefault();
@@ -1168,5 +1406,8 @@
   else boot();
 
   /* 테스트에서 내부 상태를 읽을 수 있게 최소 노출 */
-  window.__KGR_APP__ = { state: state, focusGrant: focusGrant, computeRows: computeRows, setView: setView, renderLive: renderLive };
+  window.__KGR_APP__ = {
+    state: state, focusGrant: focusGrant, computeRows: computeRows, setView: setView, renderLive: renderLive,
+    toggleWritePanel: toggleWritePanel, handleWriteCopy: handleWriteCopy, copyTextToClipboard: copyTextToClipboard
+  };
 })();

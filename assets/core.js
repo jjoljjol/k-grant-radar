@@ -46,6 +46,68 @@
   var CAPITAL_REGIONS = ['서울', '경기', '인천'];
   var SCOPE_LABEL = { central: '중앙부처', local: '지자체·TP', ccei: '창조경제혁신센터', private: '대학·민간' };
 
+  /* 기본(적합도) 정렬·레이더에서 최상단 1순위로 고정하는 핵심 공고 */
+  var TOP_GRANT_ID = 'modoo-startup';
+
+  /* ---------------- 쓰기 브리지(중립 허브) 설정 ---------------- */
+
+  var RADAR_URL = 'https://jjoljjol.github.io/k-grant-radar/';
+
+  /**
+   * 외부 작성 도우미 파트너 목록(데이터 기반).
+   * - 서비스가 늘어나면 이 배열에 항목 하나만 추가하면 UI 버튼·UTM 링크·브랜드 색이 자동 반영된다.
+   * - brandColor/brandStrong/brandText/brandSoft는 각 서비스 사이트의 실제 CSS에서 확인한 고유 브랜드 색이다.
+   *   (webiz.im: --primary #1a6fe1 / --primary-strong #0c65d7 / --blue-50 #e8f3ff,
+   *    docshunt.ai: --color-primary #1e6df6 / CTA border #2365d1 / #eaf3ff,
+   *    gendoc.ai: --primary #2563EB / --primary-hover #1D4ED8 / --primary-tint #EFF6FF)
+   * - deepLinkTemplate은 파트너가 공고 딥링크를 지원할 때 사용한다. 예: 'https://partner.example/write?grant={grant}'.
+   *   null이면 파트너 기본 URL에 UTM·grant 파라미터만 붙인다.
+   */
+  var WRITE_BRIDGE_PARTNERS = [
+    {
+      id: 'webiz',
+      name: '위비즈',
+      host: 'webiz.im',
+      url: 'https://webiz.im/',
+      utmCampaign: 'write_bridge',
+      badge: '협업 중',
+      description: '정부지원사업 작성·제출 전 점검 도우미',
+      brandColor: '#1a6fe1',
+      brandStrong: '#0c65d7',
+      brandText: '#ffffff',
+      brandSoft: '#e8f3ff',
+      deepLinkTemplate: null
+    },
+    {
+      id: 'docshunt',
+      name: '독스헌트 (DocsHunt)',
+      host: 'docshunt.ai',
+      url: 'https://docshunt.ai/',
+      utmCampaign: 'write_bridge',
+      badge: '외부 서비스',
+      description: '모두의 창업 AI 솔루션 공급기업 · HWP/HWPX 공식 양식 지원',
+      brandColor: '#1e6df6',
+      brandStrong: '#2365d1',
+      brandText: '#ffffff',
+      brandSoft: '#eaf3ff',
+      deepLinkTemplate: null
+    },
+    {
+      id: 'gendoc',
+      name: 'genDOC',
+      host: 'gendoc.ai',
+      url: 'https://gendoc.ai/',
+      utmCampaign: 'write_bridge',
+      badge: '외부 서비스',
+      description: '모두의 창업 1·2기 연속 공급기업 · HWP 양식·AI 검토',
+      brandColor: '#2563eb',
+      brandStrong: '#1d4ed8',
+      brandText: '#ffffff',
+      brandSoft: '#eff6ff',
+      deepLinkTemplate: null
+    }
+  ];
+
   /* 매칭 포인트(레이더 관점) 한 줄 힌트용 문장 */
   var CATEGORY_ANGLE = {
     '창업사업화': '사업화 자금·발표평가형 — 문제·MVP·매출 계획을 먼저 보여 주세요.',
@@ -302,6 +364,10 @@
   function radarPoints(items, cx, cy, rMax) {
     var n = items.length || 1;
     var sorted = items.slice().sort(function (a, b) {
+      /* pin: 1인 항목(모두의 창업)은 레이더 맨 위(12시 방향) 1순위로 배치한다 */
+      var ap = a && a.pin ? 1 : 0;
+      var bp = b && b.pin ? 1 : 0;
+      if (ap !== bp) return bp - ap;
       if (b.combined !== a.combined) return b.combined - a.combined;
       return String(a.id).localeCompare(String(b.id));
     });
@@ -754,6 +820,195 @@
     };
   }
 
+  /* ---------------- 쓰기 브리지(중립 허브) 순수 함수 ---------------- */
+
+  function getWritePartner(partnerId) {
+    if (partnerId && typeof partnerId === 'object') return partnerId;
+    var id = partnerId || (WRITE_BRIDGE_PARTNERS[0] && WRITE_BRIDGE_PARTNERS[0].id);
+    for (var i = 0; i < WRITE_BRIDGE_PARTNERS.length; i++) {
+      if (WRITE_BRIDGE_PARTNERS[i].id === id) return WRITE_BRIDGE_PARTNERS[i];
+    }
+    return null;
+  }
+
+  /** 패널에 표시할 파트너 라벨: '외부 작성 도우미 · 위비즈 (webiz.im)' */
+  function writePartnerLabel(partner) {
+    var p = getWritePartner(partner);
+    if (!p) return '';
+    var parenthesized = String(p.name || '').indexOf('(') !== -1;
+    return '외부 작성 도우미 · ' + p.name + (parenthesized ? ' · ' + p.host : ' (' + p.host + ')');
+  }
+
+  function _appendQuery(url, query) {
+    if (!query) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + query;
+  }
+
+  /** 파트너 링크 — UTM + grant 파라미터. deepLinkTemplate이 있으면 그 템플릿을 쓴다. */
+  function writePartnerUrl(partner, grantId) {
+    var p = getWritePartner(partner);
+    if (!p) return '';
+    var id = grantId == null ? '' : String(grantId);
+    var base = p.url;
+    if (p.deepLinkTemplate) {
+      base = String(p.deepLinkTemplate)
+        .replace(/\{grant\}/g, encodeURIComponent(id))
+        .replace(/\{id\}/g, encodeURIComponent(id));
+    }
+    var query = 'utm_source=k-grant-radar&utm_medium=hub&utm_campaign=' +
+      encodeURIComponent(p.utmCampaign || 'write_bridge') + '&grant=' + encodeURIComponent(id);
+    return _appendQuery(base, query);
+  }
+
+  function writeBridgeUrl(grantId, partnerId) {
+    return writePartnerUrl(partnerId || (WRITE_BRIDGE_PARTNERS[0] && WRITE_BRIDGE_PARTNERS[0].id), grantId);
+  }
+
+  function radarGrantUrl(grantId, isLive) {
+    if (isLive) return RADAR_URL;
+    return RADAR_URL + '#g-' + encodeURIComponent(String(grantId || ''));
+  }
+
+  function _docNames(ids, data) {
+    var catalog = (data && Array.isArray(data.documents)) ? data.documents : [];
+    var names = [];
+    (ids || []).forEach(function (id) {
+      for (var i = 0; i < catalog.length; i++) {
+        if (catalog[i].id === id) {
+          if (names.indexOf(catalog[i].name) === -1) names.push(catalog[i].name);
+          break;
+        }
+      }
+    });
+    return names;
+  }
+
+  function _dotDate(iso) {
+    return iso ? String(iso).slice(0, 10).replace(/-/g, '.') : '미정';
+  }
+
+  /**
+   * 핵심 18종 공고 → 클립보드용 요약 텍스트(10~15줄).
+   * 개인정보·실명 없이 공고 정보만 담는다.
+   */
+  function writeSummary(grant, data, now) {
+    var g = grant || {};
+    var c = g.cycle || {};
+    var s = g.support || {};
+    var r = g.rules || {};
+    var lines = [];
+
+    lines.push('[' + _shortText(g.name || '지원사업', 80) + ']');
+
+    var summary = _shortText(g.summary, 170);
+    if (summary) lines.push('요약: ' + summary);
+
+    var org = [g.ministry, g.agency].filter(Boolean).join(' · ');
+    if (org) lines.push('주관·운영: ' + org);
+
+    var catBits = [];
+    if (g.category) catBits.push(g.category);
+    if (g.policyTrack) catBits.push('2027 8대 분류: ' + g.policyTrack);
+    if (catBits.length) lines.push('분류: ' + catBits.join(' · '));
+
+    var statusBits = [];
+    if (c.label) statusBits.push(c.label);
+    if (c.nextWindow) statusBits.push('다음 모집: ' + c.nextWindow);
+    if (statusBits.length) lines.push('상태: ' + statusBits.join(' · '));
+
+    var supportBits = [];
+    if (s.amount) supportBits.push(s.amount);
+    if (s.type) supportBits.push(s.type);
+    if (s.selfFunding) supportBits.push('자기부담: ' + s.selfFunding);
+    if (supportBits.length) lines.push('지원 규모·예산: ' + supportBits.join(' · '));
+
+    if (g.scale) lines.push('규모: ' + _shortText(g.scale, 160));
+
+    var qualBits = [];
+    var ageTxt = stageText(r.age);
+    if (ageTxt) qualBits.push(ageTxt);
+    (Array.isArray(r.conditional) ? r.conditional : []).slice(0, 2).forEach(function (x) {
+      qualBits.push(_shortText(x, 120));
+    });
+    if (qualBits.length) lines.push('핵심 자격: ' + qualBits.join(' / '));
+
+    var cautionBits = [];
+    (Array.isArray(g.exclusions) ? g.exclusions : []).slice(0, 2).forEach(function (x) {
+      cautionBits.push(_shortText(x, 90));
+    });
+    if (!cautionBits.length && r.recommendation) cautionBits.push(_shortText(r.recommendation, 120));
+    if (!cautionBits.length && Array.isArray(g.notes) && g.notes.length) cautionBits.push(_shortText(g.notes[0], 120));
+    if (cautionBits.length) lines.push('주의사항: ' + cautionBits.join(' / '));
+
+    var docNames = _docNames(g.documents, data);
+    if (docNames.length) lines.push('구비서류: ' + docNames.join(', '));
+
+    var src = (Array.isArray(g.sources) && g.sources.length) ? g.sources[0] : null;
+    if (src) {
+      lines.push('공식 출처: ' + _shortText(src.title, 140));
+      lines.push('원문 링크: ' + src.url);
+    }
+
+    lines.push('K-Grant Radar: ' + radarGrantUrl(g.id, false));
+
+    var stamp = (data && data.meta && data.meta.checkedAt) ? data.meta.checkedAt : todayKST(now);
+    lines.push('※ 기준일 ' + stamp + ' 정리 · 참고용 요약입니다. 최종 자격·일정·서류는 공고 원문에서 확인하세요.');
+    return lines.join('\n');
+  }
+
+  /** 실시간 공고 → 클립보드용 요약 텍스트 */
+  function liveWriteSummary(item, data, now) {
+    var it = item || {};
+    var lines = [];
+
+    lines.push('[' + _shortText(it.title || '실시간 공고', 120) + ']');
+
+    var orgBits = [];
+    if (it.organization) orgBits.push(it.organization);
+    if (it.agency_type && it.agency_type !== it.organization) orgBits.push(it.agency_type);
+    var metaBits = [];
+    if (SCOPE_LABEL[it.scope]) metaBits.push(SCOPE_LABEL[it.scope]);
+    if (it.region) metaBits.push(it.region);
+    if (it.category) metaBits.push(it.category);
+    if (orgBits.length || metaBits.length) lines.push('기관·분류: ' + orgBits.concat(metaBits).join(' · '));
+
+    var dl = liveDeadline(it, now);
+    var statusWord = dl.kind === 'open' ? '접수중' : dl.kind === 'upcoming' ? '접수 예정' : dl.kind === 'closed' ? '마감' : '일정 미정';
+    if (dl.kind === 'open' && dl.label) statusWord += ' (' + dl.label + ')';
+    var period = (it.starts_on || it.ends_on)
+      ? (_dotDate(it.starts_on) + ' ~ ' + _dotDate(it.ends_on))
+      : '공고문 확인';
+    lines.push('상태: ' + statusWord + ' · 신청기간: ' + period);
+
+    lines.push('지원대상: ' + (it.target ? _shortText(it.target, 220) : '공고 원문에서 확인'));
+    if (it.support) lines.push('지원내용: ' + _shortText(it.support, 240));
+    if (it.excluded) lines.push('제외대상: ' + _shortText(it.excluded, 180));
+
+    var docs = liveDeepDocuments(liveCategory(it).key, data).map(function (d) { return d.name; });
+    if (docs.length) lines.push('예상 구비서류(참고): ' + docs.join(', '));
+
+    var srcLabel = { 'k-startup': 'K-Startup', 'bizinfo': '기업마당', 'ccei': '창조경제혁신센터' }[it.source] || it.source || '공개 목록';
+    lines.push('출처: ' + srcLabel);
+    if (it.url) lines.push('원문 링크: ' + it.url);
+    lines.push('K-Grant Radar: ' + radarGrantUrl(it.id, true));
+    var stamp = (data && data.meta && data.meta.checkedAt) ? data.meta.checkedAt : todayKST(now);
+    lines.push('※ 실시간 공고는 수집된 공개 목록·요약 기반 참고 정보입니다(핵심 기준일 ' + stamp + '). 최종 내용은 공고 원문에서 확인하세요.');
+    return lines.join('\n');
+  }
+
+  function buildWriteSummary(target, data, now) {
+    if (!target) return '';
+    return target.cycle ? writeSummary(target, data, now) : liveWriteSummary(target, data, now);
+  }
+
+  /** 미리보기용 앞 N줄 */
+  function writePreview(text, maxLines) {
+    var lines = String(text || '').split('\n');
+    var n = maxLines || 5;
+    if (lines.length <= n) return lines.join('\n');
+    return lines.slice(0, n).join('\n') + '\n…';
+  }
+
   /** 필터·정렬 */
   function visibleGrants(grants, profile, keywords, bookmarks, state, now) {
     var q = (state.q || '').trim().toLowerCase();
@@ -785,6 +1040,10 @@
         if (da !== db) return da - db;
       }
       if (sort === 'name') return a.grant.name.localeCompare(b.grant.name, 'ko');
+      /* 기본(적합도) 정렬: '모두의 창업 프로젝트'를 최상단 1순위로 고정한다 */
+      var aTop = a.grant.id === TOP_GRANT_ID;
+      var bTop = b.grant.id === TOP_GRANT_ID;
+      if (aTop !== bTop) return aTop ? -1 : 1;
       if (b.sc.fit !== a.sc.fit) return b.sc.fit - a.sc.fit;
       return a.grant.name.localeCompare(b.grant.name, 'ko');
     });
@@ -792,6 +1051,18 @@
   }
 
   return {
+    TOP_GRANT_ID: TOP_GRANT_ID,
+    WRITE_BRIDGE_PARTNERS: WRITE_BRIDGE_PARTNERS,
+    RADAR_URL: RADAR_URL,
+    getWritePartner: getWritePartner,
+    writePartnerLabel: writePartnerLabel,
+    writePartnerUrl: writePartnerUrl,
+    writeBridgeUrl: writeBridgeUrl,
+    radarGrantUrl: radarGrantUrl,
+    writeSummary: writeSummary,
+    liveWriteSummary: liveWriteSummary,
+    buildWriteSummary: buildWriteSummary,
+    writePreview: writePreview,
     STAGE_LABEL: STAGE_LABEL,
     REVENUE: REVENUE,
     EMPLOYEES: EMPLOYEES,
